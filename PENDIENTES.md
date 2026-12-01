@@ -1,0 +1,99 @@
+# Pendientes — Cancha Ya
+
+Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá la fecha. Cada ítem tiene una etiqueta para su tarjeta de Trello (`scripts/trello-sync.mjs` en la raíz).
+
+**Prioridad:**
+- 🔴 Antes de salir con clubes reales.
+- 🟡 MVP: los pilotos lo van a pedir.
+- 🟢 Después del piloto.
+
+**🧭 Decisión tuya:** necesita que lo decidan vos y tu socio antes de programarlo.
+
+Última actualización: 2026-11-30.
+
+---
+
+## Workspace / infraestructura
+
+- [x] 🔴 **Subir los repos a GitHub.** Hecho el 2026-11-30: repos privados en la organización `Cancha-Ya`: `CY-backend` (api), `CY-frontend`, `CY-dashboard` y `CY-admin`, con `main` y `develop`.
+- [x] 🟡 **Versionar la raíz del workspace y `cancha-ya-diseno`.** Hecho el 2026-11-30: repo `Cancha-Ya/CY-workspace`, con `npm run setup` para clonar los repos de código y `npm run dev` para levantar todo.
+- [ ] 🟡 **Proteger `main` y `develop` en GitHub** (PR obligatorio, sin push directo) y darle acceso a tu socio.
+- [ ] 🔴 **CI con GitHub Actions** en cada repo: lint, typecheck, tests y build con Node 24. En la API, también los tests de integración con un servicio de Postgres.
+- [ ] 🔴 **Deploy:**
+  - Frontend, dashboard y admin en Vercel.
+  - La API en Railway, Render o App Runner, **en el mismo dominio** (`api.canchaya.com.ar`, no `*.up.railway.app`), porque si no la cookie de sesión no viaja.
+  - Postgres gestionado en São Paulo.
+  - Bases separadas para preview y producción.
+- [ ] 🔴 **Dominio `canchaya.com.ar`** y subdominios (`panel.`, `api.`, `admin.`).
+- [ ] 🔴 🧭 **Registrar la marca en el INPI** antes de mostrar la app en público (mixta, clases 42 y 9).
+- [ ] 🟡 **Que tu socio instale lo necesario en su máquina:** Node 24 (`nvm use 24`), `npm install -g @upstash/context7-mcp` y Docker Desktop.
+- [ ] 🟢 **E2E en cada repo:** los recorridos completos del jugador y del encargado hoy son scripts sueltos de prueba. Pasarlos a `e2e/` con Playwright (skill `/e2e-playwright`).
+
+## cancha-ya-api
+
+### Seguridad (señalado en la revisión del 2026-11-30)
+
+- [ ] 🔴 🧭 **Freno al acaparamiento de turnos.** Hoy alguien con números de teléfono al azar puede llenar las canchas de un club con reservas falsas. Opciones:
+  - Captcha invisible (Cloudflare Turnstile) al reservar.
+  - Tope de reservas web por club y por hora.
+  - Alerta al encargado y cancelación masiva desde el panel.
+- [ ] 🔴 **TRUST_PROXY_HOPS** en el hosting (Railway y Render suelen ser 1). Sin esto, el límite de intentos bloquea a todos a la vez.
+- [ ] 🟡 **Cerrar la sesión de verdad al hacer logout:** agregar `session_version` en `users`, incluirla en el JWT e incrementarla en el logout. Sumar un bloqueo por cuenta después de varios intentos fallidos de login.
+- [ ] 🟡 **Guardar en cada reserva el nombre que escribió el jugador (snapshot).** Hoy, si alguien usa el teléfono de otro, el turno queda a nombre del dueño real del número.
+- [ ] 🟢 🧭 **Verificar el teléfono del jugador** con un código por SMS o WhatsApp. Tiene costo por mensaje.
+- [ ] 🟢 **No loguear `/public/bookings/*`** cuando se agregue el logging de requests (el token va en la URL).
+
+### Producto (MVP)
+
+- [ ] 🟡 **Alta, baja y edición de canchas y franjas de precio** (`/clubs/:clubId/courts`, `/price-rules`), solo para el dueño. Validar que las franjas de un mismo día no se superpongan.
+- [ ] 🟡 **Alta, baja y edición de turnos fijos:** crear, pausar, dar de baja y saltear una fecha. Endpoint para marcar un conflicto como resuelto.
+- [ ] 🟡 **Aviso al club cuando entra una reserva web.** Email al principio y WhatsApp más adelante (módulo `notifications/`).
+- [ ] 🟡 **Equipo del club:** invitar encargados (rol `staff`) y resetear contraseñas.
+- [ ] 🟡 **Clientes del club:** lista con búsqueda, historial y faltazos.
+- [ ] 🟡 **Estados después del turno:** marcar "no vino" y un job que pase a `completed` los turnos jugados.
+- [ ] 🟢 **Recordatorio al jugador** 2 h antes del turno.
+- [ ] 🟢 **Rutas `/admin/**`** para cancha-ya-admin: `PlatformRoleGuard`, 2FA y `admin_audit_log` (detalle en `cancha-ya-admin/FUNCIONALIDADES.md`).
+- [ ] 🟢 **Fase 2:** seña con Mercado Pago (skill `/mercado-pago`).
+
+### Técnico
+
+- [ ] 🔴 **ESLint:** la API no tiene configuración de ESLint (frontend, dashboard y admin sí). Agregar `eslint.config.mjs` con `typescript-eslint` y el script `lint`.
+- [ ] 🟡 **Test del mapa de acceso** (`auth/tests/access-map.spec.ts`): lista cada ruta con quién puede entrar y falla si alguien abre o cierra una sin querer (skill `/endpoint-seguro`).
+- [ ] 🟡 **Dockerfile** para el deploy y que las migraciones corran en el pipeline (nunca a mano en producción).
+
+## cancha-ya-frontend (jugador)
+
+- [ ] 🟡 **PWA:** manifest, íconos y service worker, y ofrecer "instalar" después de la primera reserva (skill `/pwa`).
+- [ ] 🟡 **Preview del link en WhatsApp:** imagen Open Graph dinámica por club y datos estructurados JSON-LD (skill `/link-whatsapp`).
+- [ ] 🟡 **"Mis turnos":** que el jugador vea sus reservas guardadas en el navegador sin buscar el link.
+- [ ] 🟡 🧭 **Captcha al reservar**, si se elige esa opción en la API.
+- [ ] 🟢 **CSP completa.** Hoy solo están `frame-ancestors`, `nosniff` y `Referrer-Policy`.
+- [ ] 🟢 **Métricas del embudo** (vio el club → eligió horario → reservó), sin datos personales.
+- [ ] 🟢 **Fase 3:** buscador entre clubes con mapa.
+
+## cancha-ya-dashboard (club)
+
+- [ ] 🔴 **Botón "Cerrar sesión".** Hoy no existe en la interfaz (la API ya tiene `POST /auth/logout`).
+- [ ] 🟡 **Pantalla de turnos fijos** (hoy dice "Próximamente"): lista por día, alta con vista previa de las próximas 4 fechas y resolución de conflictos (skill `/turnos-fijos-ui`).
+- [ ] 🟡 **Pantalla de clientes** (hoy dice "Próximamente"): búsqueda, historial y llamar o escribir por WhatsApp.
+- [ ] 🟡 **Editar canchas y precios.** Hoy es solo lectura; depende del ABM de la API.
+- [ ] 🟡 **Marcar "no vino"** desde el detalle del turno.
+- [ ] 🟡 **Selector de club** para usuarios que manejan más de un club.
+- [ ] 🟢 **Vista semana / grilla canchas × horas en desktop** (skill `/agenda-grilla`).
+- [ ] 🟢 **Resumen y métricas del club** (skill `/metricas-club`).
+- [ ] 🟢 **Equipo del club:** invitar encargados, solo para el dueño.
+- [ ] 🟢 **CSP completa.**
+
+## cancha-ya-admin (backoffice del equipo)
+
+- [ ] 🟡 **Conectar con la API real.** Hoy funciona con datos de ejemplo (`NEXT_PUBLIC_API_MOCKS`). Depende de las rutas `/admin/**`.
+- [ ] 🟡 **Login real con 2FA** (hoy es solo la pantalla).
+- [ ] 🟡 **Módulos del MVP:** alta asistida de un club, soporte (buscar reservas, "entrar como el club"), auditoría, sistema y configuración. Detalle y orden en `cancha-ya-admin/FUNCIONALIDADES.md`.
+- [ ] 🟢 **Fase 2:** suscripciones y cobros (con factura de ARCA), ventas y comunicaciones.
+
+## cancha-ya-diseno
+
+- [ ] 🟡 **Corregir los datos de ejemplo de las 12 propuestas.** Dicen "martes 2/12", pero el 2/12/2026 es miércoles (usar "martes 1/12").
+- [ ] 🟡 **`design-system/componentes.html`:** muestrario de los componentes de Pasto (lo pide la skill `/design-system`).
+- [ ] 🟢 🧭 **Logo y marca de Cancha Ya**, que hace falta también para el registro en el INPI.
+- [ ] 🟢 🧭 **Modo oscuro del panel**, para el encargado de noche.

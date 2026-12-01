@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+/**
+ * Crea en Trello una tarjeta por cada ítem pendiente ([ ]) de PENDIENTES.md, con la etiqueta de su repo.
+ * Idempotente: si ya existe una tarjeta abierta con el mismo título, no la duplica.
+ *
+ * Credenciales en `.trello.env` (raíz del workspace, NO se sube a git ni lo lee Claude):
+ *   TRELLO_KEY=...    TRELLO_TOKEN=...
+ *
+ * Uso:
+ *   node scripts/trello-sync.mjs info                          → listas y etiquetas del tablero
+ *   node scripts/trello-sync.mjs sync --list "Pendientes"      → muestra qué crearía (no toca nada)
+ *   node scripts/trello-sync.mjs sync --list "Pendientes" --apply  → crea las tarjetas
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const BOARD = 'xpC7zW81'; // https://trello.com/b/xpC7zW81/codigo
+
+/** Sección de PENDIENTES.md → palabras que buscamos en el nombre de la etiqueta de Trello. */
+const SECTION_LABEL_HINTS = {
+  'Workspace / infraestructura': ['infra', 'workspace', 'general', 'devops'],
+  'cancha-ya-api': ['api', 'back'],
+  'cancha-ya-frontend': ['front', 'jugador', 'web'],
+  'cancha-ya-dashboard': ['dashboard', 'panel', 'club'],
+  'cancha-ya-admin': ['admin', 'backoffice'],
+  'cancha-ya-diseno': ['diseño', 'diseno', 'design', 'ux', 'ui'],
+};
+
+function loadCreds() {
+  let raw;
+  try {
+    raw = readFileSync(join(ROOT, '.trello.env'), 'utf8');
+  } catch {
+    fail('Falta .trello.env en la raíz con TRELLO_KEY y TRELLO_TOKEN (ver GUIA-IA.md → Trello).');
+  }
+  const env = Object.fromEntries(
+    raw
+      .split(/\r?\n/)
+      .filter((l) => /^\s*[A-Z_]+\s*=/.test(l))
+      .map((l) => l.split('=').map((p) => p.trim()))
+      .map(([k, ...v]) => [k, v.join('=')]),
+  );
+  if (!env.TRELLO_KEY || !env.TRELLO_TOKEN) fail('.trello.env tiene que tener TRELLO_KEY y TRELLO_TOKEN.');
+  return env;
+}
+
+function fail(msg) {
+  console.error(`✖ ${msg}`);
+  process.exit(1);
+}
+
+async function trello(creds, method, path, params = {}) {
+  const url = new URL(`https://api.trello.com/1${path}`);
+  for (const [k, v] of Object.entries({ ...params, key: creds.TRELLO_KEY, token: creds.TRELLO_TOKEN })) url.searchParams.set(k, v);
+  const res = await fetch(url, { method, headers: { Accept: 'application/json' } });
+  if (!res.ok) fail(`Trello respondió ${res.status} en ${method} ${path}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+
+/** Parsea PENDIENTES.md: { section, title, desc, priority }[] solo de ítems sin tachar. */
+function parsePending() {
+  const md = readFileSync(join(ROOT, 'PENDIENTES.md'), 'utf8').split(/\r?\n/);
+  const items = [];
+  let section = null;
+  let current = null;
+  for (const line of md) {
+    const h2 = line.match(/^## (.+)$/);
+    if (h2) {
+      // "## cancha-ya-frontend (jugador)" → "cancha-ya-frontend"
+      section = Object.keys(SECTION_LABEL_HINTS).find((k) => h2[1].trim().startsWith(k)) ?? null;
+      current = null;
+      continue;
+    }
+    const item = line.match(/^- \[( |x)\] (.*)$/);
+    if (item) {
+      current = null;
+      if (item[1] === 'x' || !section) continue;
+      const body = item[2];
+      // El cierre ** tiene que ir seguido de espacio o puntuación: "**Rutas `/admin/**`**" no se corta en el medio.
+      const BOLD = /\*\*(.+?)\*\*(?=[\s.,:]|$)/;
+      const title = (body.match(BOLD)?.[1] ?? body).replace(/[.:]\s*$/, '');
+      const priority = body.includes('🔴') ? '🔴' : body.includes('🟡') ? '🟡' : body.includes('🟢') ? '🟢' : '';
+      const decision = body.includes('🧭');
+      const rest = body.replace(BOLD, '').replace(/[🔴🟡🟢🧭]/gu, '').trim();
+      current = { section, title: `${priority} ${title}`.trim(), decision, lines: rest ? [rest] : [] };
+      items.push(current);
+      continue;
+    }
+    if (current && /^\s{2,}\S/.test(line)) current.lines.push(line.trim());
+    else if (line.trim() === '') current = null;
+  }
+  return items.map((i) => ({
+    ...i,
+    desc: [i.decision ? '🧭 Necesita una decisión del equipo antes de programarlo.' : '', ...i.lines, '', `Fuente: PENDIENTES.md → ${i.section}`]
+      .filter((l, idx) => l !== '' || idx > 0)
+      .join('\n')
+      .trim(),
+  }));
+}
+
+/** Etiquetas sin nombre en Trello: se eligen por color (decidido con el equipo el 2026-11-30). */
+const SECTION_LABEL_COLOR_FALLBACK = {
+  'cancha-ya-diseno': 'green',
+};
+
+function matchLabel(labels, section) {
+  const hints = SECTION_LABEL_HINTS[section];
+  const byName = labels.find((l) => hints.some((h) => (l.name || '').toLowerCase().includes(h)));
+  if (byName) return byName;
+  const color = SECTION_LABEL_COLOR_FALLBACK[section];
+  return (color && labels.find((l) => !l.name && l.color === color)) || null;
+}
+
+async function info(creds) {
+  const [lists, labels] = await Promise.all([
+    trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
+    trello(creds, 'GET', `/boards/${BOARD}/labels`, { limit: '100' }),
+  ]);
+  console.log('Listas:');
+  for (const l of lists) console.log(`  - ${l.name}`);
+  console.log('Etiquetas:');
+  for (const l of labels) console.log(`  - ${l.name || '(sin nombre)'} [${l.color ?? 'sin color'}]`);
+  console.log('\nCómo se asignaría cada sección:');
+  for (const s of Object.keys(SECTION_LABEL_HINTS)) {
+    const m = matchLabel(labels, s);
+    console.log(`  ${s} → ${m ? `${m.name} [${m.color}]` : '⚠ sin etiqueta (editá SECTION_LABEL_HINTS)'}`);
+  }
+}
+
+async function sync(creds, listName, apply) {
+  if (!listName) fail('Indicá la lista destino: --list "Nombre de la lista"');
+  const [lists, labels, cards] = await Promise.all([
+    trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
+    trello(creds, 'GET', `/boards/${BOARD}/labels`, { limit: '100' }),
+    trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name,idLabels' }),
+  ]);
+  const list = lists.find((l) => l.name.toLowerCase() === listName.toLowerCase());
+  if (!list) fail(`No existe la lista "${listName}". Listas: ${lists.map((l) => l.name).join(', ')}`);
+  // Mismo título en repos distintos ("Equipo del club" en API y dashboard) son tarjetas distintas: clave = título + etiqueta.
+  const existing = new Set(cards.flatMap((c) => (c.idLabels.length ? c.idLabels : ['']).map((l) => `${c.name.trim()}|${l}`)));
+  const items = parsePending();
+  let created = 0;
+  for (const it of items) {
+    const label = matchLabel(labels, it.section);
+    if (!label) fail(`No encontré etiqueta para "${it.section}". Corré "info" y ajustá SECTION_LABEL_HINTS.`);
+    if (existing.has(`${it.title}|${label.id}`)) {
+      console.log(`= ya existe: ${it.title}`);
+      continue;
+    }
+    console.log(`${apply ? '+ creando' : '· crearía'}: [${label.name}] ${it.title}`);
+    if (apply) {
+      await trello(creds, 'POST', '/cards', { idList: list.id, name: it.title, desc: it.desc, idLabels: label.id, pos: 'bottom' });
+      created++;
+    }
+  }
+  console.log(apply ? `\nListo: ${created} tarjetas creadas.` : `\nNada creado (falta --apply). ${items.length} ítems pendientes.`);
+}
+
+const [cmd, ...args] = process.argv.slice(2);
+const flag = (name) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+if (cmd === 'parse') {
+  // Sin credenciales: muestra qué ítems leería de PENDIENTES.md.
+  for (const it of parsePending()) console.log(`[${it.section}] ${it.title}`);
+} else {
+  const creds = loadCreds();
+  if (cmd === 'info') await info(creds);
+  else if (cmd === 'sync') await sync(creds, flag('--list'), args.includes('--apply'));
+  else fail('Comandos: info | parse | sync --list "Lista" [--apply]');
+}

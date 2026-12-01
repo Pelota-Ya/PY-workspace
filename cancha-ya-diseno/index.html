@@ -1,0 +1,120 @@
+<meta charset="utf-8">
+<title>Cancha Ya · Propuestas de diseño</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: encabezado → cómo elegir → grilla de 12 tarjetas → tabla comparativa → recomendación */
+:root{
+  --bg:#F3F5F1; --surface:#FFFFFF; --fg:#18201B; --muted:#5D6A61; --line:#DCE2DA; --accent:#167A43; --accent-soft:#E2F1E7; --chip:#EEF1EC;
+  --font-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif; --font-body:Inter,ui-sans-serif,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111613;--surface:#19201B;--fg:#E7EEE8;--muted:#9AA89E;--line:#2B352E;--accent:#5BCB8A;--accent-soft:#1D3326;--chip:#222B25;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111613;--surface:#19201B;--fg:#E7EEE8;--muted:#9AA89E;--line:#2B352E;--accent:#5BCB8A;--accent-soft:#1D3326;--chip:#222B25;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.55;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+h1,h2,h3{font-family:var(--font-display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05}
+h2{font-size:26px}
+h3{font-size:20px}
+p{margin:0}
+a{color:var(--accent)}
+.lead{color:var(--muted);font-size:17px;max-width:68ch;margin-top:12px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.how div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.how b{font-family:var(--font-display);font-size:16px}
+.how p{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shots{display:flex;gap:10px;justify-content:center;padding:18px 16px 14px;background:var(--chip)}
+.shots img{height:240px;width:auto;max-width:48%;object-fit:contain}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.num{font-family:var(--font-display);color:var(--muted);font-weight:500}
+.desc{color:var(--muted);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tag{font-size:12px;background:var(--chip);border-radius:999px;padding:3px 10px;color:var(--fg)}
+.go{font-weight:600;font-size:14px;color:var(--accent);margin-top:6px}
+.tablebox{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:880px;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--chip)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-family:var(--font-display);font-weight:600;white-space:nowrap}
+.dots{letter-spacing:2px;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec{background:var(--accent-soft);border-radius:18px;padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.rec > div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.foot{color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion: reduce){.card{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Cancha Ya · Diseño</p>
+    <h1>12 propuestas para elegir cómo se ve Cancha Ya</h1>
+    <p class="lead">Cada propuesta muestra las mismas 13 pantallas con el mismo club de ejemplo (Club Los Aromos, martes 2/12, 21:00), así que se pueden comparar de forma directa. Del lado del jugador: perfil del club, horarios, confirmación, reserva confirmada, cancelación y buscador (futuro). Del lado del panel: login, agenda en el celular, nuevo turno, turnos fijos, canchas y precios, agenda y resumen en desktop.</p>
+  </header>
+
+  <section class="how" aria-label="Cómo elegir">
+    <div><b>1. Mirá el flujo, no solo los colores</b><p>Lo que más cambia entre propuestas es cómo se elige el turno: grilla, barras por cancha, línea de tiempo, chat, mapa de calor o sugerencias.</p></div>
+    <div><b>2. Probalas en el celular</b><p>Abrí el archivo en el teléfono y hacé la tarea "reservar fútbol 5 el martes a las 21". Contá los toques.</p></div>
+    <div><b>3. Mostrale 2 o 3 a los clubes</b><p>Usá la skill <code>/investigacion-ux</code>: dejá que un encargado cargue un turno en el panel de cada una y anotá dónde duda.</p></div>
+    <div><b>4. Se pueden combinar</b><p>Elegí una base visual y tomá ideas de otras: las sugerencias de la 12, la carga por texto de la 8, el QR de la 5.</p></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:18px">
+    <h2>Las propuestas</h2>
+    <div class="grid">
+      <a class="card" href="propuestas/01-pasto.html"><div class="shots"><img src="base/thumbs/01-a.png" alt="Horarios en Pasto"><img src="base/thumbs/01-b.png" alt="Agenda del panel en Pasto"></div><div class="body"><h3><span class="num">01</span> Pasto</h3><p class="desc">Verde cancha, clara y conocida. La opción segura: grilla de horarios y tabs abajo.</p><div class="tags"><span class="tag">Tabs abajo</span><span class="tag">Grilla de horarios</span><span class="tag">Claro</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/02-reflector.html"><div class="shots"><img src="base/thumbs/02-a.png" alt="Horarios en Reflector"><img src="base/thumbs/02-b.png" alt="Agenda del panel en Reflector"></div><div class="body"><h3><span class="num">02</span> Reflector</h3><p class="desc">Modo oscuro con neón, el partido de la noche. Barras por cancha y "deslizá para confirmar".</p><div class="tags"><span class="tag">Dock flotante</span><span class="tag">Barras por cancha</span><span class="tag">Oscuro</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/03-ladrillo.html"><div class="shots"><img src="base/thumbs/03-a.png" alt="Horarios en Polvo de ladrillo"><img src="base/thumbs/03-b.png" alt="Agenda del panel en Polvo de ladrillo"></div><div class="body"><h3><span class="num">03</span> Polvo de ladrillo</h3><p class="desc">Editorial y cálida, con serif. Horarios como una carta y comprobante con sello.</p><div class="tags"><span class="tag">Tabs de texto</span><span class="tag">Lista tipo carta</span><span class="tag">Tenis / clubes sociales</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/04-marcador.html"><div class="shots"><img src="base/thumbs/04-a.png" alt="Horarios en Marcador"><img src="base/thumbs/04-b.png" alt="Agenda del panel en Marcador"></div><div class="body"><h3><span class="num">04</span> Marcador</h3><p class="desc">Brutalista, negro y amarillo como un tablero de estadio. Pasos numerados y mosaico de horas.</p><div class="tags"><span class="tag">Pasos 01-02-03</span><span class="tag">Mosaico</span><span class="tag">Máximo contraste</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/05-vidrio.html"><div class="shots"><img src="base/thumbs/05-a.png" alt="Horarios en Pádel Glass"><img src="base/thumbs/05-b.png" alt="Agenda del panel en Pádel Glass"></div><div class="body"><h3><span class="num">05</span> Pádel Glass</h3><p class="desc">Azul y vidrio esmerilado. Primero la hora en una rueda, después la cancha, y un QR al confirmar.</p><div class="tags"><span class="tag">Barra de vidrio</span><span class="tag">Rueda de horas</span><span class="tag">QR</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/06-suizo.html"><div class="shots"><img src="base/thumbs/06-a.png" alt="Horarios en Suizo"><img src="base/thumbs/06-b.png" alt="Agenda del panel en Suizo"></div><div class="body"><h3><span class="num">06</span> Suizo</h3><p class="desc">Blanco, negro y un rojo. Un asistente con una pregunta por pantalla y números gigantes.</p><div class="tags"><span class="tag">Asistente lineal</span><span class="tag">Sin menú</span><span class="tag">Minimal</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/07-timeline.html"><div class="shots"><img src="base/thumbs/07-a.png" alt="Horarios en Línea de tiempo"><img src="base/thumbs/07-b.png" alt="Agenda del panel en Línea de tiempo"></div><div class="body"><h3><span class="num">07</span> Línea de tiempo</h3><p class="desc">El día como un calendario, con los huecos libres punteados. Botón central flotante.</p><div class="tags"><span class="tag">Tabs + botón central</span><span class="tag">Línea de tiempo</span><span class="tag">Duraciones mixtas</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/08-charla.html"><div class="shots"><img src="base/thumbs/08-a.png" alt="Horarios en Charla"><img src="base/thumbs/08-b.png" alt="Actividad del panel en Charla"></div><div class="body"><h3><span class="num">08</span> Charla</h3><p class="desc">Reservar conversando con el club. El encargado carga turnos escribiendo "rodri jueves 21 c2".</p><div class="tags"><span class="tag">Conversación</span><span class="tag">Respuestas rápidas</span><span class="tag">Carga por texto</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/09-barrio.html"><div class="shots"><img src="base/thumbs/09-a.png" alt="Horarios en Club de barrio"><img src="base/thumbs/09-b.png" alt="Pizarrón del panel en Club de barrio"></div><div class="body"><h3><span class="num">09</span> Club de barrio</h3><p class="desc">Retro de los 70, con escudo y rayas de camiseta. La agenda es un pizarrón con tiza.</p><div class="tags"><span class="tag">Canchas lado a lado</span><span class="tag">Pizarrón</span><span class="tag">Carnet</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/10-material.html"><div class="shots"><img src="base/thumbs/10-a.png" alt="Horarios en Material"><img src="base/thumbs/10-b.png" alt="Agenda del panel en Material"></div><div class="body"><h3><span class="num">10</span> Material</h3><p class="desc">Nativa de Android (Material 3). Calendario y acordeón por cancha; lista y detalle en desktop.</p><div class="tags"><span class="tag">Barra M3 + botón flotante</span><span class="tag">Acordeón</span><span class="tag">Lista / detalle</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/11-mapa-calor.html"><div class="shots"><img src="base/thumbs/11-a.png" alt="Horarios en Mapa de calor"><img src="base/thumbs/11-b.png" alt="Agenda del panel en Mapa de calor"></div><div class="body"><h3><span class="num">11</span> Mapa de calor</h3><p class="desc">La semana entera de un vistazo: días × horas con las canchas libres. Panel con tablas densas.</p><div class="tags"><span class="tag">Selector segmentado</span><span class="tag">Mapa de calor</span><span class="tag">Datos</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+      <a class="card" href="propuestas/12-stickers.html"><div class="shots"><img src="base/thumbs/12-a.png" alt="Sugerencias en Stickers"><img src="base/thumbs/12-b.png" alt="Panel en Stickers"></div><div class="body"><h3><span class="num">12</span> Stickers</h3><p class="desc">Neo-brutalismo pastel. Te sugiere los 3 mejores turnos antes de mostrarte la grilla.</p><div class="tags"><span class="tag">Barra cápsula</span><span class="tag">Sugerencias primero</span><span class="tag">Joven</span></div><span class="go">Ver las 13 pantallas →</span></div></a>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>Comparación</h2>
+    <p class="foot">Puntajes de 1 a 5 según mi criterio, para orientar la charla. Conviene validarlos con clubes y jugadores reales.</p>
+    <div class="tablebox"><table>
+      <thead><tr><th>Propuesta</th><th>Cómo se elige el turno</th><th>Navegación</th><th>Rapidez para reservar</th><th>Legible al sol</th><th>Personalidad</th><th>Facilidad con shadcn</th></tr></thead>
+      <tbody>
+        <tr><td>01 Pasto</td><td>Tira de días + grilla de 3 columnas</td><td>Tabs abajo</td><td class="dots">●●●●○</td><td class="dots">●●●●●</td><td class="dots">●●○○○</td><td class="dots">●●●●●</td></tr>
+        <tr><td>02 Reflector</td><td>Barras por cancha</td><td>Dock flotante</td><td class="dots">●●●●○</td><td class="dots">●●○○○</td><td class="dots">●●●●●</td><td class="dots">●●●○○</td></tr>
+        <tr><td>03 Polvo de ladrillo</td><td>Lista tipo carta</td><td>Tabs de texto arriba</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td><td class="dots">●●●●○</td><td class="dots">●●●●○</td></tr>
+        <tr><td>04 Marcador</td><td>Mosaico de 2 columnas</td><td>Pasos numerados</td><td class="dots">●●●●○</td><td class="dots">●●●●●</td><td class="dots">●●●●●</td><td class="dots">●●●○○</td></tr>
+        <tr><td>05 Pádel Glass</td><td>Rueda de horas → cancha</td><td>Barra de vidrio</td><td class="dots">●●●○○</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td><td class="dots">●●○○○</td></tr>
+        <tr><td>06 Suizo</td><td>Asistente: una pregunta por pantalla</td><td>Sin menú (lineal)</td><td class="dots">●●●○○</td><td class="dots">●●●●●</td><td class="dots">●●●○○</td><td class="dots">●●●●●</td></tr>
+        <tr><td>07 Línea de tiempo</td><td>Línea de tiempo del día</td><td>Tabs + botón central</td><td class="dots">●●●●○</td><td class="dots">●●●●○</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td></tr>
+        <tr><td>08 Charla</td><td>Conversación con respuestas rápidas</td><td>Una conversación</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td><td class="dots">●●●●○</td><td class="dots">●●●○○</td></tr>
+        <tr><td>09 Club de barrio</td><td>Columnas por cancha</td><td>Tabs abajo (parche)</td><td class="dots">●●●●○</td><td class="dots">●●●●○</td><td class="dots">●●●●●</td><td class="dots">●●●○○</td></tr>
+        <tr><td>10 Material</td><td>Calendario + acordeón por cancha</td><td>Barra M3 + botón flotante</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td><td class="dots">●●○○○</td><td class="dots">●●●○○</td></tr>
+        <tr><td>11 Mapa de calor</td><td>Semana días × horas</td><td>Selector + tabs</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td><td class="dots">●●○○○</td><td class="dots">●●●●○</td></tr>
+        <tr><td>12 Stickers</td><td>3 sugerencias, después la grilla</td><td>Barra cápsula</td><td class="dots">●●●●●</td><td class="dots">●●●●●</td><td class="dots">●●●●●</td><td class="dots">●●●○○</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>Mi recomendación para el MVP</h2>
+    <div class="rec">
+      <div><p class="eyebrow">Base visual</p><h3>01 Pasto o 07 Línea de tiempo</h3><p>Son las más fáciles de entender para un club de pueblo y las más rápidas de construir con shadcn. La 07 maneja mejor los turnos de duraciones distintas (pádel de 90 y fútbol de 60) y usa el mismo componente para el jugador y el encargado.</p></div>
+      <div><p class="eyebrow">Ideas para sumar</p><ul><li><b>Sugerencias primero</b> (12): resuelven la mayoría de las reservas en un toque.</li><li><b>Carga rápida por texto</b> (08): el encargado anota mientras atiende el teléfono.</li><li><b>"Repetir último turno"</b> (07): ideal para el que juega siempre a la misma hora.</li><li><b>Canchas lado a lado</b> (09): clarísimo con 2 o 3 canchas.</li></ul></div>
+      <div><p class="eyebrow">Para más adelante</p><ul><li>QR para el check-in y medir los no-shows (05).</li><li>Mapa de calor semanal en el buscador entre clubes (11).</li><li>Versión clara del panel si se elige una estética oscura (02).</li></ul></div>
+    </div>
+  </section>
+
+  <p class="foot">Cuando elijas una, pedile a Claude <code>/design-system &lt;propuesta&gt;</code> para extraer los colores y la tipografía, y después <code>/design-to-code</code> para llevarlos al frontend y al dashboard. Las maquetas son HTML estático, sin lógica.</p>
+</div>

@@ -1,0 +1,14 @@
+{
+  "name": "cancha-ya-workspace",
+  "private": true,
+  "description": "Workspace de Cancha Ya: contexto para Claude, skills, diseño y scripts. Los repos de código se clonan con npm run setup.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "trello": "node scripts/trello-sync.mjs",
+    "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}\""
+  }
+}

@@ -1,0 +1,19 @@
+# Code repos: each one has its own git (clone them with `npm run setup`)
+/cancha-ya-api/
+/cancha-ya-frontend/
+/cancha-ya-dashboard/
+/cancha-ya-admin/
+
+# Secrets: never committed
+.trello.env
+.env
+.env.*
+!.env.example
+*.pem
+
+# Local / generated
+node_modules/
+.claude/settings.local.json
+*.zip
+.DS_Store
+Thumbs.db
