@@ -17,8 +17,8 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 - [x] 🔴 **Subir los repos a GitHub.** Hecho el 2026-11-30: repos privados en la organización `Cancha-Ya`: `CY-backend` (api), `CY-frontend`, `CY-dashboard` y `CY-admin`, con `main` y `develop`.
 - [x] 🟡 **Versionar la raíz del workspace y `cancha-ya-diseno`.** Hecho el 2026-11-30: repo `Cancha-Ya/CY-workspace`, con `npm run setup` para clonar los repos de código y `npm run dev` para levantar todo.
-- [ ] 🟡 **Proteger `main` y `develop` en GitHub** (PR obligatorio, sin push directo) y darle acceso a tu socio.
-- [ ] 🔴 **CI con GitHub Actions** en cada repo: lint, typecheck, tests y build con Node 24. En la API, también los tests de integración con un servicio de Postgres.
+- [ ] 🟡 🧭 **Proteger `main` y `develop` en GitHub** (PR obligatorio, sin push directo, y el check **CI** en verde para mergear) y darle acceso a tu socio. **Bloqueado:** la organización está en el plan Free y GitHub no permite proteger ramas de repos privados. Hace falta pasar a **GitHub Team** (USD 4 por usuario por mes).
+- [x] 🔴 **CI con GitHub Actions** en cada repo: lint, typecheck, tests y build con Node 24. En la API, también los tests de integración con un servicio de Postgres. Hecho el 2026-12-01 (PR #1 de cada repo, en `develop` y `main`). La API además prueba que las migraciones se puedan revertir. El lint de la API entra cuando tenga ESLint (ítem de la API).
 - [ ] 🔴 **Deploy:**
   - Frontend, dashboard y admin en Vercel.
   - La API en Railway, Render o App Runner, **en el mismo dominio** (`api.canchaya.com.ar`, no `*.up.railway.app`), porque si no la cookie de sesión no viaja.
@@ -57,7 +57,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ### Técnico
 
-- [ ] 🔴 **ESLint:** la API no tiene configuración de ESLint (frontend, dashboard y admin sí). Agregar `eslint.config.mjs` con `typescript-eslint` y el script `lint`.
+- [ ] 🔴 **ESLint:** la API no tiene configuración de ESLint (frontend, dashboard y admin sí). Agregar `eslint.config.mjs` con `typescript-eslint` y el script `lint`, y sumar el paso `npm run lint` a `.github/workflows/ci.yml`.
 - [ ] 🟡 **Test del mapa de acceso** (`auth/tests/access-map.spec.ts`): lista cada ruta con quién puede entrar y falla si alguien abre o cierra una sin querer (skill `/endpoint-seguro`).
 - [ ] 🟡 **Dockerfile** para el deploy y que las migraciones corran en el pipeline (nunca a mano en producción).
 
