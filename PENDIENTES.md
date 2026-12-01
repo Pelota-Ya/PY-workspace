@@ -42,7 +42,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
   - Turnstile invisible.
   - Alerta de ráfaga en el panel, con cancelación del lote.
   Incluye también "Estados después del turno" (API) y "Marcar no vino" (dashboard).
-  **2026-12-01: hecho en los tres repos, falta mergear.** PRs #2 de CY-backend, CY-frontend y CY-dashboard, con el CI en verde, revisados y probados de punta a punta a 375 px. **Se mergean juntos:** la API exige el captcha que manda el frontend nuevo.
+  **2026-12-01: hecho en los tres repos.** CY-backend#2 ya está mergeado en `develop`. **Faltan mergear juntos** CY-backend#3 (seguimiento: quién canceló, mensaje del límite y reglas de la carga manual), CY-frontend#2 y CY-dashboard#2. Hasta entonces, en `develop` la reserva web falla: la API exige el captcha que manda el frontend nuevo.
 - [ ] 🔴 **TRUST_PROXY_HOPS** en el hosting (Railway y Render suelen ser 1). Sin esto, el límite de intentos bloquea a todos a la vez.
 - [ ] 🟡 **Cerrar la sesión de verdad al hacer logout:** agregar `session_version` en `users`, incluirla en el JWT e incrementarla en el logout. Sumar un bloqueo por cuenta después de varios intentos fallidos de login.
 - [x] 🟡 **Guardar en cada reserva el nombre que escribió el jugador (snapshot).** Hecho el 2026-12-01 con el freno al acaparamiento: `bookings.submitted_name`, el jugador ve ese nombre y el panel marca `nameMismatch`.
@@ -96,6 +96,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 ## cancha-ya-admin (backoffice del equipo)
 
 - [ ] 🟡 **Conectar con la API real.** Hoy funciona con datos de ejemplo (`NEXT_PUBLIC_API_MOCKS`). Depende de las rutas `/admin/**`. Plan del primer corte (solo lectura) en `docs/planes/2026-12-01-admin-datos-reales.md`.
+- [ ] 🟡 **Admin con datos reales: primer corte de solo lectura (plan listo, arrancar después del freno al acaparamiento).** Login del equipo con sesión separada del panel, Inicio, Clubes (lista y ficha con onboarding), Sistema, registro del uso del panel para "clubes en riesgo" y script `npm run admin:create`. Sin 2FA (ítem aparte, bloqueante del deploy). Unas 6 h. Plan: `docs/planes/2026-12-01-admin-datos-reales.md`.
 - [ ] 🔴 **2FA obligatorio para entrar al admin (TOTP), antes del deploy.** Decidido el 2026-12-01: el primer corte del admin con datos reales entra solo con email y contraseña, para probar en local. **No se despliega el admin sin esto:** ve datos de todos los clubes y jugadores. Código de 6 dígitos de una app (Google Authenticator o similar), con QR para configurarlo la primera vez, códigos de respaldo y "cerrar todas las sesiones". Toca la API (`/admin/auth`) y la pantalla de login del admin.
 - [ ] 🟡 **Módulos del MVP:** alta asistida de un club, soporte (buscar reservas, "entrar como el club"), auditoría, sistema y configuración. Detalle y orden en `cancha-ya-admin/FUNCIONALIDADES.md`.
 - [ ] 🟢 **Fase 2:** suscripciones y cobros (con factura de ARCA), ventas y comunicaciones.
