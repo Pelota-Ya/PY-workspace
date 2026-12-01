@@ -28,7 +28,8 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🔴 **Dominio `canchaya.com.ar`** y subdominios (`panel.`, `api.`, `admin.`).
 - [ ] 🔴 🧭 **Registrar la marca en el INPI** antes de mostrar la app en público (mixta, clases 42 y 9).
 - [ ] 🟡 **Que tu socio instale lo necesario en su máquina:** Node 24 (`nvm use 24`), `npm install -g @upstash/context7-mcp` y Docker Desktop.
-- [ ] 🟢 **E2E en cada repo:** los recorridos completos del jugador y del encargado hoy son scripts sueltos de prueba. Pasarlos a `e2e/` con Playwright (skill `/e2e-playwright`).
+- [ ] 🟢 **E2E en cada repo:** los recorridos completos del jugador y del encargado hoy son scripts sueltos de prueba. Pasarlos a `e2e/` con Playwright (skill `/e2e-playwright`). Incluir el recorrido del freno al acaparamiento (tope, pendiente, aprobar, bloquear, ráfaga). Hoy se prueba con un script suelto que crea un usuario dueño temporal en la base local.
+- [ ] 🟢 **`npm run build` en un repo con `npm run dev` corriendo rompe el servidor de desarrollo:** comparten la carpeta `.next`. Para builds locales, usar otra carpeta (`distDir` por variable de entorno) o parar el dev antes. Si pasa, se arregla parando el dev, borrando `.next` y levantándolo de nuevo.
 
 ## cancha-ya-api
 
@@ -41,7 +42,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
   - Turnstile invisible.
   - Alerta de ráfaga en el panel, con cancelación del lote.
   Incluye también "Estados después del turno" (API) y "Marcar no vino" (dashboard).
-  **2026-12-01: API hecha** (rama `feat/anti-hoarding` de CY-backend, revisada por code-reviewer y security-reviewer). Falta frontend (Turnstile, estado pendiente) y dashboard (marcas, acciones, banner de ráfaga, ajustes).
+  **2026-12-01: hecho en los tres repos, falta mergear.** PRs #2 de CY-backend, CY-frontend y CY-dashboard, con el CI en verde, revisados y probados de punta a punta a 375 px. **Se mergean juntos:** la API exige el captcha que manda el frontend nuevo.
 - [ ] 🔴 **TRUST_PROXY_HOPS** en el hosting (Railway y Render suelen ser 1). Sin esto, el límite de intentos bloquea a todos a la vez.
 - [ ] 🟡 **Cerrar la sesión de verdad al hacer logout:** agregar `session_version` en `users`, incluirla en el JWT e incrementarla en el logout. Sumar un bloqueo por cuenta después de varios intentos fallidos de login.
 - [x] 🟡 **Guardar en cada reserva el nombre que escribió el jugador (snapshot).** Hecho el 2026-12-01 con el freno al acaparamiento: `bookings.submitted_name`, el jugador ve ese nombre y el panel marca `nameMismatch`.
@@ -74,7 +75,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🟡 **PWA:** manifest, íconos y service worker, y ofrecer "instalar" después de la primera reserva (skill `/pwa`).
 - [ ] 🟡 **Preview del link en WhatsApp:** imagen Open Graph dinámica por club y datos estructurados JSON-LD (skill `/link-whatsapp`).
 - [ ] 🟡 **"Mis turnos":** que el jugador vea sus reservas guardadas en el navegador sin buscar el link.
-- [ ] 🟡 **Captcha al reservar (Turnstile invisible) y estado "esperando confirmación del club".** La API ya lo exige (`turnstileToken`). Ver plan del freno al acaparamiento, paso 9.
+- [x] 🟡 **Captcha al reservar (Turnstile invisible) y estado "esperando confirmación del club".** Hecho el 2026-12-01 (CY-frontend#2, falta mergear).
 - [ ] 🟢 **CSP completa.** Hoy solo están `frame-ancestors`, `nosniff` y `Referrer-Policy`.
 - [ ] 🟢 **Métricas del embudo** (vio el club → eligió horario → reservó), sin datos personales.
 - [ ] 🟢 **Fase 3:** buscador entre clubes con mapa.
@@ -85,7 +86,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🟡 **Pantalla de turnos fijos** (hoy dice "Próximamente"): lista por día, alta con vista previa de las próximas 4 fechas y resolución de conflictos (skill `/turnos-fijos-ui`).
 - [ ] 🟡 **Pantalla de clientes** (hoy dice "Próximamente"): búsqueda, historial y llamar o escribir por WhatsApp.
 - [ ] 🟡 **Editar canchas y precios.** Hoy es solo lectura; depende del ABM de la API.
-- [ ] 🟡 **Marcar "no vino"** desde el detalle del turno, más todo el freno al acaparamiento del lado del panel (plan, pasos 10 y 11). Ojo: el resumen del día (`lib/agenda.ts`) solo cuenta turnos `confirmed`; ahora los jugados pasan a `completed` y hay que contarlos también.
+- [x] 🟡 **Marcar "no vino"** desde el detalle del turno, más todo el freno al acaparamiento del lado del panel. Hecho el 2026-12-01 (CY-dashboard#2, falta mergear). El resumen del día ya cuenta los turnos `completed`.
 - [ ] 🟡 **Selector de club** para usuarios que manejan más de un club.
 - [ ] 🟢 **Vista semana / grilla canchas × horas en desktop** (skill `/agenda-grilla`).
 - [ ] 🟢 **Resumen y métricas del club** (skill `/metricas-club`).
