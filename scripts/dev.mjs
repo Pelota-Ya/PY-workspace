@@ -19,7 +19,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import { platform } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -123,6 +123,32 @@ async function ensurePostgres() {
   ok('Postgres acepta conexiones en localhost:5434');
 }
 
+const envKeys = (text) => new Set([...text.matchAll(/^\s*([A-Z0-9_]+)\s*=/gm)].map((m) => m[1]));
+
+/**
+ * Variables nuevas de .env.example que todavía no están en tu .env (alguien sumó una variable obligatoria).
+ * Se agregan solas SOLO si el ejemplo trae un valor (claves de prueba, URLs locales). Si en el ejemplo está vacía
+ * es un secreto: se avisa y no se inventa. Nunca se modifica ni se imprime una variable que ya tenías.
+ */
+function syncNewVars(dir, target, example) {
+  const file = basename(target);
+  const current = readFileSync(target, 'utf8');
+  const have = envKeys(current);
+  const missing = readFileSync(example, 'utf8')
+    .split(/\r?\n/)
+    .map((line) => line.match(/^\s*([A-Z0-9_]+)\s*=(.*)$/))
+    .filter((m) => m && !have.has(m[1]));
+  const withValue = missing.filter((m) => m[2].trim() !== '');
+  const empty = missing.filter((m) => m[2].trim() === '');
+  if (withValue.length) {
+    const sep = current.endsWith('\n') || current === '' ? '' : '\n';
+    writeFileSync(target, `${current}${sep}${withValue.map((m) => m[0].trim()).join('\n')}\n`);
+    warn(`${dir}: agregué a ${file} las variables nuevas de .env.example: ${withValue.map((m) => m[1]).join(', ')}`);
+  }
+  if (empty.length) warn(`${dir}: completá en ${file} (están vacías en .env.example): ${empty.map((m) => m[1]).join(', ')}`);
+  if (!missing.length) ok(`${dir}: ${file} al día`);
+}
+
 function ensureEnvFiles(selected) {
   step('Variables de entorno');
   for (const name of selected) {
@@ -130,7 +156,7 @@ function ensureEnvFiles(selected) {
     const target = join(ROOT, dir, name === 'api' ? '.env' : '.env.local');
     const example = join(ROOT, dir, '.env.example');
     if (existsSync(target)) {
-      ok(`${dir}: ${name === 'api' ? '.env' : '.env.local'} existe`);
+      syncNewVars(dir, target, example);
       continue;
     }
     let content = readFileSync(example, 'utf8');

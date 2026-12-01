@@ -24,6 +24,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
   - La API en Railway, Render o App Runner, **en el mismo dominio** (`api.canchaya.com.ar`, no `*.up.railway.app`), porque si no la cookie de sesión no viaja.
   - Postgres gestionado en São Paulo.
   - Bases separadas para preview y producción.
+  - **Turnstile real:** crear el sitio en Cloudflare (cuenta gratis). En la API, `TURNSTILE_SECRET_KEY` con la clave real y `TURNSTILE_ALLOWED_HOSTNAMES=canchaya.com.ar`. En el frontend, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. La API no arranca en producción con la clave de prueba.
 - [ ] 🔴 **Dominio `canchaya.com.ar`** y subdominios (`panel.`, `api.`, `admin.`).
 - [ ] 🔴 🧭 **Registrar la marca en el INPI** antes de mostrar la app en público (mixta, clases 42 y 9).
 - [ ] 🟡 **Que tu socio instale lo necesario en su máquina:** Node 24 (`nvm use 24`), `npm install -g @upstash/context7-mcp` y Docker Desktop.
@@ -33,14 +34,21 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ### Seguridad (señalado en la revisión del 2026-11-30)
 
-- [ ] 🔴 🧭 **Freno al acaparamiento de turnos.** Hoy alguien con números de teléfono al azar puede llenar las canchas de un club con reservas falsas. Opciones:
-  - Captcha invisible (Cloudflare Turnstile) al reservar.
-  - Tope de reservas web por club y por hora.
-  - Alerta al encargado y cancelación masiva desde el panel.
+- [ ] 🔴 **Freno al acaparamiento de turnos.** Hoy alguien con números de teléfono al azar puede llenar las canchas de un club con reservas falsas. Decidido el 2026-12-01, plan en `docs/planes/2026-12-01-freno-acaparamiento.md`:
+  - Niveles de confianza por número: nuevo 2, conocido 7, de confianza sin tope. Configurables por club.
+  - Strikes por "no vino"; 2 en 90 días bloquean el número para la web.
+  - Modo opcional "aprobar números nuevos".
+  - Turnstile invisible.
+  - Alerta de ráfaga en el panel, con cancelación del lote.
+  Incluye también "Estados después del turno" (API) y "Marcar no vino" (dashboard).
+  **2026-12-01: API hecha** (rama `feat/anti-hoarding` de CY-backend, revisada por code-reviewer y security-reviewer). Falta frontend (Turnstile, estado pendiente) y dashboard (marcas, acciones, banner de ráfaga, ajustes).
 - [ ] 🔴 **TRUST_PROXY_HOPS** en el hosting (Railway y Render suelen ser 1). Sin esto, el límite de intentos bloquea a todos a la vez.
 - [ ] 🟡 **Cerrar la sesión de verdad al hacer logout:** agregar `session_version` en `users`, incluirla en el JWT e incrementarla en el logout. Sumar un bloqueo por cuenta después de varios intentos fallidos de login.
-- [ ] 🟡 **Guardar en cada reserva el nombre que escribió el jugador (snapshot).** Hoy, si alguien usa el teléfono de otro, el turno queda a nombre del dueño real del número.
-- [ ] 🟢 🧭 **Verificar el teléfono del jugador** con un código por SMS o WhatsApp. Tiene costo por mensaje.
+- [x] 🟡 **Guardar en cada reserva el nombre que escribió el jugador (snapshot).** Hecho el 2026-12-01 con el freno al acaparamiento: `bookings.submitted_name`, el jugador ve ese nombre y el panel marca `nameMismatch`.
+- [ ] 🟡 🧭 **Verificar el teléfono del jugador** con un código por SMS o WhatsApp. Tiene costo por mensaje. Sube de prioridad con los strikes: hoy alguien puede reservar con el número de otro, faltar dos veces y dejarlo bloqueado para la web. `nameMismatch` ayuda al encargado a darse cuenta, pero no lo evita.
+- [ ] 🟡 **Tope de reservas web por IP y por club.** Con números inventados (2 reservas cada uno) y un servicio que resuelve captchas, se puede seguir acaparando. La alerta de ráfaga avisa pero no frena. Opción: guardar un hash de la IP en la reserva y contarlo en la misma transacción, o activar "aprobar números nuevos" solo mientras haya una ráfaga sin revisar.
+- [ ] 🟡 **Auditoría de cancelaciones del club:** guardar `cancelled_by_user_id` en cancelaciones del panel, rechazos y cancelación en lote (hoy solo queda `cancelled_by = 'club'`).
+- [ ] 🟢 **Alerta cuando Turnstile no responde.** Si Cloudflare se cae, las reservas pasan sin captcha (a propósito) y solo queda un warning en los logs. Sumar una métrica o aviso cuando pase seguido.
 - [ ] 🟢 **No loguear `/public/bookings/*`** cuando se agregue el logging de requests (el token va en la URL).
 
 ### Producto (MVP)
@@ -50,7 +58,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🟡 **Aviso al club cuando entra una reserva web.** Email al principio y WhatsApp más adelante (módulo `notifications/`).
 - [ ] 🟡 **Equipo del club:** invitar encargados (rol `staff`) y resetear contraseñas.
 - [ ] 🟡 **Clientes del club:** lista con búsqueda, historial y faltazos.
-- [ ] 🟡 **Estados después del turno:** marcar "no vino" y un job que pase a `completed` los turnos jugados.
+- [x] 🟡 **Estados después del turno:** marcar "no vino" y un job que pase a `completed` los turnos jugados. Hecho en la API el 2026-12-01 (freno al acaparamiento).
 - [ ] 🟢 **Recordatorio al jugador** 2 h antes del turno.
 - [ ] 🟢 **Rutas `/admin/**`** para cancha-ya-admin: `PlatformRoleGuard`, 2FA y `admin_audit_log` (detalle en `cancha-ya-admin/FUNCIONALIDADES.md`).
 - [ ] 🟢 **Fase 2:** seña con Mercado Pago (skill `/mercado-pago`).
@@ -58,7 +66,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 ### Técnico
 
 - [ ] 🔴 **ESLint:** la API no tiene configuración de ESLint (frontend, dashboard y admin sí). Agregar `eslint.config.mjs` con `typescript-eslint` y el script `lint`, y sumar el paso `npm run lint` a `.github/workflows/ci.yml`.
-- [ ] 🟡 **Test del mapa de acceso** (`auth/tests/access-map.spec.ts`): lista cada ruta con quién puede entrar y falla si alguien abre o cierra una sin querer (skill `/endpoint-seguro`).
+- [ ] 🟡 **Test del mapa de acceso** (`auth/tests/access-map.spec.ts`): lista cada ruta con quién puede entrar y falla si alguien abre o cierra una sin querer (skill `/endpoint-seguro`). Incluir las rutas nuevas del freno al acaparamiento: `settings/web-bookings` solo dueño y `customers/:id/trust` con `trust`/`reset` solo dueño (hoy se prueban a nivel de servicio, no por HTTP con un usuario staff).
 - [ ] 🟡 **Dockerfile** para el deploy y que las migraciones corran en el pipeline (nunca a mano en producción).
 
 ## cancha-ya-frontend (jugador)
@@ -66,7 +74,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🟡 **PWA:** manifest, íconos y service worker, y ofrecer "instalar" después de la primera reserva (skill `/pwa`).
 - [ ] 🟡 **Preview del link en WhatsApp:** imagen Open Graph dinámica por club y datos estructurados JSON-LD (skill `/link-whatsapp`).
 - [ ] 🟡 **"Mis turnos":** que el jugador vea sus reservas guardadas en el navegador sin buscar el link.
-- [ ] 🟡 🧭 **Captcha al reservar**, si se elige esa opción en la API.
+- [ ] 🟡 **Captcha al reservar (Turnstile invisible) y estado "esperando confirmación del club".** La API ya lo exige (`turnstileToken`). Ver plan del freno al acaparamiento, paso 9.
 - [ ] 🟢 **CSP completa.** Hoy solo están `frame-ancestors`, `nosniff` y `Referrer-Policy`.
 - [ ] 🟢 **Métricas del embudo** (vio el club → eligió horario → reservó), sin datos personales.
 - [ ] 🟢 **Fase 3:** buscador entre clubes con mapa.
@@ -77,7 +85,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🟡 **Pantalla de turnos fijos** (hoy dice "Próximamente"): lista por día, alta con vista previa de las próximas 4 fechas y resolución de conflictos (skill `/turnos-fijos-ui`).
 - [ ] 🟡 **Pantalla de clientes** (hoy dice "Próximamente"): búsqueda, historial y llamar o escribir por WhatsApp.
 - [ ] 🟡 **Editar canchas y precios.** Hoy es solo lectura; depende del ABM de la API.
-- [ ] 🟡 **Marcar "no vino"** desde el detalle del turno.
+- [ ] 🟡 **Marcar "no vino"** desde el detalle del turno, más todo el freno al acaparamiento del lado del panel (plan, pasos 10 y 11). Ojo: el resumen del día (`lib/agenda.ts`) solo cuenta turnos `confirmed`; ahora los jugados pasan a `completed` y hay que contarlos también.
 - [ ] 🟡 **Selector de club** para usuarios que manejan más de un club.
 - [ ] 🟢 **Vista semana / grilla canchas × horas en desktop** (skill `/agenda-grilla`).
 - [ ] 🟢 **Resumen y métricas del club** (skill `/metricas-club`).
