@@ -95,8 +95,8 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ## cancha-ya-admin (backoffice del equipo)
 
-- [ ] 🟡 **Conectar con la API real.** Hoy funciona con datos de ejemplo (`NEXT_PUBLIC_API_MOCKS`). Depende de las rutas `/admin/**`.
-- [ ] 🟡 **Login real con 2FA** (hoy es solo la pantalla).
+- [ ] 🟡 **Conectar con la API real.** Hoy funciona con datos de ejemplo (`NEXT_PUBLIC_API_MOCKS`). Depende de las rutas `/admin/**`. Plan del primer corte (solo lectura) en `docs/planes/2026-12-01-admin-datos-reales.md`.
+- [ ] 🔴 **2FA obligatorio para entrar al admin (TOTP), antes del deploy.** Decidido el 2026-12-01: el primer corte del admin con datos reales entra solo con email y contraseña, para probar en local. **No se despliega el admin sin esto:** ve datos de todos los clubes y jugadores. Código de 6 dígitos de una app (Google Authenticator o similar), con QR para configurarlo la primera vez, códigos de respaldo y "cerrar todas las sesiones". Toca la API (`/admin/auth`) y la pantalla de login del admin.
 - [ ] 🟡 **Módulos del MVP:** alta asistida de un club, soporte (buscar reservas, "entrar como el club"), auditoría, sistema y configuración. Detalle y orden en `cancha-ya-admin/FUNCIONALIDADES.md`.
 - [ ] 🟢 **Fase 2:** suscripciones y cobros (con factura de ARCA), ventas y comunicaciones.
 
