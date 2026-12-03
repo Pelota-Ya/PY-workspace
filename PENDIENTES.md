@@ -98,6 +98,16 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 - [ ] 🔴 **Avisarle al jugador cuando el club cancela su turno.** Hoy el turno se cancela y nadie le avisa: se presenta igual. Después de cancelar (o rechazar), ofrecer "Avisarle por WhatsApp" con el mensaje ya escrito. No tiene costo.
 - [ ] 🔴 **Bloquear todo el día o varias canchas juntas (lluvia).** Hoy un bloqueo dura 2 horas como máximo y es de una sola cancha: un día de lluvia son decenas de cargas. Elegir canchas y rango (o "todo el día") y, si ya hay turnos, mostrarlos para cancelarlos y avisar. Toca también la API.
+- [ ] 🟡 **Contador del turno en juego.** Los turnos casi nunca empiezan a la hora: arrancan 5, 10 o 15 minutos tarde, y hoy el encargado no tiene cómo saber cuándo se termina el tiempo de cada cancha.
+  **Qué hay que hacer:**
+  - En la agenda del día, cada turno tiene un botón "Empezó". El encargado lo toca cuando los jugadores entran a la cancha.
+  - Arranca un contador con la duración del turno (60, 90… minutos), contada desde ese momento y no desde la hora reservada. Se ve en la tarjeta del turno: "Faltan 23 min".
+  - La hora real de inicio se guarda en la reserva (la API necesita un campo nuevo y un endpoint para marcarla). Así el contador sigue igual si se recarga la página o se abre en otro dispositivo, y a futuro sirve para medir cuánto se atrasan los turnos.
+  - Se puede corregir si se tocó sin querer.
+  - Se ve bien en el celular, que es donde lo mira el encargado.
+  **Está lista cuando** el encargado toca "Empezó" a las 21:12 en un turno de 60 minutos, y el contador marca el final a las 22:12, aunque recargue la página.
+  **A decidir entre los dos:** qué pasa si el turno que sigue en esa cancha ya está por empezar. ¿El contador avisa que se pisa con el próximo, o se juega igual el tiempo completo?
+  **Después (no entra en esta tarjeta):** cuando el contador llega a cero, sonar por el parlante de la computadora y mostrar una notificación del sistema ("Cancha 2: terminó el turno"). Necesita que el navegador dé permiso para notificar y que el panel esté abierto.
 - [ ] 🔴 **Pulir el panel antes del piloto.** Encontrado probando el 2026-12-02:
   - En "Nuevo", el precio dice "Se precarga el de la franja" pero queda vacío (sí se precarga al tocar un hueco).
   - Las canceladas no se pueden ver en la agenda.
