@@ -189,6 +189,28 @@ async function rename(creds, from, to) {
   console.log(`✔ ${from} → ${to}`);
 }
 
+/** Registra un trabajo hecho: mueve su tarjeta a la lista (o la crea si no tenía) y deja un comentario con la nota. */
+async function log(creds, { title, list: listName, repo, note }) {
+  const section = MVP_SECTIONS[repo];
+  if (!title || !note || !section) fail('Uso: log --title "…" --list "Develop" --repo api --note "qué se hizo y el PR"');
+  const [lists, labels, all] = await Promise.all([
+    trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
+    trello(creds, 'GET', `/boards/${BOARD}/labels`, { limit: '100' }),
+    trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name,idList,idLabels' }),
+  ]);
+  const list = lists.find((l) => l.name === listName);
+  const label = matchLabel(labels, section);
+  if (!list || !label) fail(`No encontré la lista "${listName}" o la etiqueta de ${repo}.`);
+  const found = all.filter((c) => bare(c.name) === title && c.idLabels.includes(label.id));
+  if (found.length > 1) fail(`Hay ${found.length} tarjetas "${title}".`);
+  if (found[0]?.idList === list.id) return console.log(`= ya estaba en ${listName}: ${title}`);
+  const card = found[0]
+    ? await trello(creds, 'PUT', `/cards/${found[0].id}`, { idList: list.id, pos: 'bottom' })
+    : await trello(creds, 'POST', '/cards', { idList: list.id, name: title, idLabels: label.id, pos: 'bottom' });
+  await trello(creds, 'POST', `/cards/${card.id}/actions/comments`, { text: note });
+  console.log(`✔ ${found[0] ? 'movida' : 'creada'} en ${listName}: ${title}`);
+}
+
 /** Pone las tareas de MVP1.md, en ese orden, en la lista MVP1. Mueve las que están en "Tareas" y crea las que faltan. */
 async function mvp(creds, apply) {
   const steps = [...readFileSync(join(ROOT, 'MVP1.md'), 'utf8').matchAll(/^(\d+)\. \[(.+?)\] \*\*(.+)\*\*\s*$/gm)].map(
@@ -308,8 +330,10 @@ if (cmd === 'parse') {
   const creds = loadCreds();
   if (cmd === 'info') await info(creds);
   else if (cmd === 'cards') await cards(creds);
+  else if (cmd === 'log')
+    await log(creds, { title: flag('--title'), list: flag('--list'), repo: flag('--repo'), note: flag('--note') });
   else if (cmd === 'rename') await rename(creds, ...args);
   else if (cmd === 'mvp') await mvp(creds, args.includes('--apply'));
   else if (cmd === 'sync') await sync(creds, flag('--list'), args.includes('--apply'));
-  else fail('Comandos: info | cards | parse | mvp [--apply] | sync --list "Lista" [--apply]');
+  else fail('Comandos: info | cards | parse | mvp [--apply] | rename | log | sync --list "Lista" [--apply]');
 }
