@@ -86,8 +86,9 @@ function parsePending() {
       const title = (body.match(BOLD)?.[1] ?? body).replace(/[.:]\s*$/, '');
       const priority = body.includes('🔴') ? '🔴' : body.includes('🟡') ? '🟡' : body.includes('🟢') ? '🟢' : '';
       const decision = body.includes('🧭');
+      // Si el título es el comienzo de la oración ("**CI** en cada repo"), se deja para que la frase no quede cortada.
       const rest = body
-        .replace(BOLD, '')
+        .replace(BOLD, (_, bold) => (/[.:]$/.test(bold) ? '' : bold))
         .replace(/[🔴🟡🟢🧭]/gu, '')
         .trim();
       current = { section, title: `${priority} ${title}`.trim(), decision, lines: rest ? [rest] : [] };
@@ -99,13 +100,8 @@ function parsePending() {
   }
   return items.map((i) => ({
     ...i,
-    desc: [
-      i.decision ? '🧭 Necesita una decisión del equipo antes de programarlo.' : '',
-      ...i.lines,
-      '',
-      `Fuente: PENDIENTES.md → ${i.section}`,
-    ]
-      .filter((l, idx) => l !== '' || idx > 0)
+    // La tarjeta se tiene que entender sola: nada de mandar a leer PENDIENTES.md.
+    desc: [...i.lines, ...(i.decision ? ['', '**A decidir entre los dos** antes de programarlo.'] : [])]
       .join('\n')
       .trim(),
   }));
@@ -141,12 +137,12 @@ async function info(creds) {
 }
 
 /** Tarjetas abiertas por lista, en orden (solo lectura). */
-async function cards(creds) {
+async function cards(creds, withDesc) {
   const [lists, all] = await Promise.all([
     trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
     trello(creds, 'GET', `/boards/${BOARD}/cards`, {
       filter: 'open',
-      fields: 'name,idList,pos,labels,badges,idMembers',
+      fields: 'name,desc,idList,pos,labels,badges,idMembers',
     }),
   ]);
   for (const l of lists) {
@@ -162,6 +158,7 @@ async function cards(creds) {
       console.log(
         `- [${c.labels.map((x) => x.name || x.color).join(',') || 'sin etiqueta'}] ${c.name}${extra.length ? ` (${extra.join(', ')})` : ''}`,
       );
+      if (withDesc && c.desc) console.log(c.desc.replace(/^/gm, '    '));
     }
   }
 }
@@ -181,7 +178,9 @@ const MVP_SECTIONS = {
 
 /** Cambia el título de una tarjeta (cuando cambia el alcance de una tarea que creó este script). */
 async function rename(creds, from, to) {
-  const found = (await trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name' })).filter((c) => c.name === from);
+  const found = (await trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name' })).filter(
+    (c) => c.name === from,
+  );
   if (found.length !== 1 || !to) fail(`Uso: rename "título actual" "título nuevo". Encontré ${found.length} tarjetas.`);
   const item = parsePending().find((p) => p.title === to);
   if (!item) fail('El título nuevo tiene que estar en PENDIENTES.md.');
@@ -192,7 +191,8 @@ async function rename(creds, from, to) {
 /** Registra un trabajo hecho: mueve su tarjeta a la lista (o la crea si no tenía) y deja un comentario con la nota. */
 async function log(creds, { title, list: listName, repo, note }) {
   const section = MVP_SECTIONS[repo];
-  if (!title || !note || !section) fail('Uso: log --title "…" --list "Develop" --repo api --note "qué se hizo y el PR"');
+  if (!title || !note || !section)
+    fail('Uso: log --title "…" --list "Develop" --repo api --note "qué se hizo y el PR"');
   const [lists, labels, all] = await Promise.all([
     trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
     trello(creds, 'GET', `/boards/${BOARD}/labels`, { limit: '100' }),
@@ -209,6 +209,33 @@ async function log(creds, { title, list: listName, repo, note }) {
     : await trello(creds, 'POST', '/cards', { idList: list.id, name: title, idLabels: label.id, pos: 'bottom' });
   await trello(creds, 'POST', `/cards/${card.id}/actions/comments`, { text: note });
   console.log(`✔ ${found[0] ? 'movida' : 'creada'} en ${listName}: ${title}`);
+}
+
+/**
+ * Escribe las descripciones de un archivo con secciones "## repo | título exacto". Solo pisa las que generó este
+ * script (o las vacías): lo que escribió o editó el equipo no se toca.
+ */
+async function describe(creds, file, apply) {
+  if (!file) fail('Uso: describe archivo.md [--apply]');
+  const [labels, all] = await Promise.all([
+    trello(creds, 'GET', `/boards/${BOARD}/labels`, { limit: '100' }),
+    trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name,desc,idLabels' }),
+  ]);
+  const generated = (c) => !c.desc || /Fuente: PENDIENTES\.md/.test(c.desc);
+  let n = 0;
+  for (const block of readFileSync(file, 'utf8').split('\r').join('').split(/^## /m).slice(1)) {
+    const [head, ...body] = block.split('\n');
+    const [repo, title] = head.split(' | ');
+    const label = matchLabel(labels, MVP_SECTIONS[repo]);
+    const found = all.filter((c) => c.name === title && c.idLabels.includes(label?.id));
+    if (found.length !== 1) console.log(`⚠ ${found.length} tarjetas: ${head}`);
+    else if (!generated(found[0])) console.log(`= editada por el equipo, no se toca: ${title}`);
+    else {
+      n++;
+      if (apply) await trello(creds, 'PUT', `/cards/${found[0].id}`, { desc: body.join('\n').trim() });
+    }
+  }
+  console.log(`${n} descripciones ${apply ? 'actualizadas' : 'para actualizar (falta --apply)'}.`);
 }
 
 /** Pone las tareas de MVP1.md, en ese orden, en la lista MVP1. Mueve las que están en "Tareas" y crea las que faltan. */
@@ -329,11 +356,12 @@ if (cmd === 'parse') {
 } else {
   const creds = loadCreds();
   if (cmd === 'info') await info(creds);
-  else if (cmd === 'cards') await cards(creds);
+  else if (cmd === 'cards') await cards(creds, args.includes('--desc'));
   else if (cmd === 'log')
     await log(creds, { title: flag('--title'), list: flag('--list'), repo: flag('--repo'), note: flag('--note') });
+  else if (cmd === 'describe') await describe(creds, args[0], args.includes('--apply'));
   else if (cmd === 'rename') await rename(creds, ...args);
   else if (cmd === 'mvp') await mvp(creds, args.includes('--apply'));
   else if (cmd === 'sync') await sync(creds, flag('--list'), args.includes('--apply'));
-  else fail('Comandos: info | cards | parse | mvp [--apply] | rename | log | sync --list "Lista" [--apply]');
+  else fail('Comandos: info | cards | parse | mvp [--apply] | rename | log | describe | sync --list "Lista" [--apply]');
 }

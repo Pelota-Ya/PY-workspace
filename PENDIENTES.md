@@ -2,6 +2,8 @@
 
 Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá la fecha. Cada ítem tiene una etiqueta para su tarjeta de Trello (`scripts/trello-sync.mjs` en la raíz).
 
+**Cómo escribir un ítem:** su texto pasa a ser la descripción de la tarjeta, así que se tiene que entender sin abrir este archivo. Contá qué pasa hoy, qué hay que hacer y cuándo está listo. Las tarjetas que ya existen se editan en Trello.
+
 **Prioridad:**
 - 🔴 Antes de salir con clubes reales.
 - 🟡 MVP: los pilotos lo van a pedir.
