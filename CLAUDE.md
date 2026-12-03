@@ -128,6 +128,7 @@ Las rutas sin carpeta están en `.claude/skills/` de la raíz. Después de imple
 
 ## Ramas y git
 
+- **Antes de escribir código, traer lo último de GitHub** (el socio también sube cambios): `npm run pull` en la raíz actualiza el workspace y los 4 repos, incluidas `develop` y `main`. Corre solo al abrir la sesión (hook SessionStart). Si la sesión ya venía abierta, correrlo de nuevo al empezar cada tarea con código. Si avisa que una rama se separó de GitHub, que hay cambios sin commitear que chocan o que `develop` tiene commits que la rama no tiene, contárselo al usuario antes de seguir. Nunca resolverlo por cuenta propia con `reset`, `stash` o merges.
 - `main` = producción, `develop` = integración. PR de `develop` → `main`.
 - Branches: `feat/…`, `fix/…`, `chore/…` (slug en inglés).
 - **Commits y PRs (título y descripción) SIEMPRE en inglés**, en imperativo ("Add recurring bookings screen"). Regla del equipo desde 2026-11-30; los commits anteriores en español quedan como están. Lo hacen cumplir `.claude/hooks/english-git.cjs` (hook de Claude) y `.githooks/commit-msg` en cada repo (se activa con `npm install`). Nunca usar `--no-verify` para saltearlo.

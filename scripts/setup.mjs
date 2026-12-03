@@ -13,15 +13,9 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ORG, REPOS } from './repos.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ORG = 'Cancha-Ya';
-const REPOS = {
-  'cancha-ya-api': 'CY-backend',
-  'cancha-ya-frontend': 'CY-frontend',
-  'cancha-ya-dashboard': 'CY-dashboard',
-  'cancha-ya-admin': 'CY-admin',
-};
 
 const c = (code, s) => `\x1b[${code}m${s}\x1b[0m`;
 const git = (args, cwd = ROOT, inherit = false) => {
