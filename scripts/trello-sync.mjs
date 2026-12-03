@@ -8,6 +8,8 @@
  *
  * Uso:
  *   node scripts/trello-sync.mjs info                          → listas y etiquetas del tablero
+ *   node scripts/trello-sync.mjs cards                         → tarjetas de cada lista
+ *   node scripts/trello-sync.mjs mvp [--apply]                  → ordena la columna MVP1 según MVP1.md
  *   node scripts/trello-sync.mjs sync --list "Pendientes"      → muestra qué crearía (no toca nada)
  *   node scripts/trello-sync.mjs sync --list "Pendientes" --apply  → crea las tarjetas
  */
@@ -53,7 +55,8 @@ function fail(msg) {
 
 async function trello(creds, method, path, params = {}) {
   const url = new URL(`https://api.trello.com/1${path}`);
-  for (const [k, v] of Object.entries({ ...params, key: creds.TRELLO_KEY, token: creds.TRELLO_TOKEN })) url.searchParams.set(k, v);
+  for (const [k, v] of Object.entries({ ...params, key: creds.TRELLO_KEY, token: creds.TRELLO_TOKEN }))
+    url.searchParams.set(k, v);
   const res = await fetch(url, { method, headers: { Accept: 'application/json' } });
   if (!res.ok) fail(`Trello respondió ${res.status} en ${method} ${path}: ${(await res.text()).slice(0, 200)}`);
   return res.json();
@@ -83,7 +86,10 @@ function parsePending() {
       const title = (body.match(BOLD)?.[1] ?? body).replace(/[.:]\s*$/, '');
       const priority = body.includes('🔴') ? '🔴' : body.includes('🟡') ? '🟡' : body.includes('🟢') ? '🟢' : '';
       const decision = body.includes('🧭');
-      const rest = body.replace(BOLD, '').replace(/[🔴🟡🟢🧭]/gu, '').trim();
+      const rest = body
+        .replace(BOLD, '')
+        .replace(/[🔴🟡🟢🧭]/gu, '')
+        .trim();
       current = { section, title: `${priority} ${title}`.trim(), decision, lines: rest ? [rest] : [] };
       items.push(current);
       continue;
@@ -93,7 +99,12 @@ function parsePending() {
   }
   return items.map((i) => ({
     ...i,
-    desc: [i.decision ? '🧭 Necesita una decisión del equipo antes de programarlo.' : '', ...i.lines, '', `Fuente: PENDIENTES.md → ${i.section}`]
+    desc: [
+      i.decision ? '🧭 Necesita una decisión del equipo antes de programarlo.' : '',
+      ...i.lines,
+      '',
+      `Fuente: PENDIENTES.md → ${i.section}`,
+    ]
       .filter((l, idx) => l !== '' || idx > 0)
       .join('\n')
       .trim(),
@@ -129,6 +140,121 @@ async function info(creds) {
   }
 }
 
+/** Tarjetas abiertas por lista, en orden (solo lectura). */
+async function cards(creds) {
+  const [lists, all] = await Promise.all([
+    trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
+    trello(creds, 'GET', `/boards/${BOARD}/cards`, {
+      filter: 'open',
+      fields: 'name,idList,pos,labels,badges,idMembers',
+    }),
+  ]);
+  for (const l of lists) {
+    const own = all.filter((c) => c.idList === l.id).sort((a, b) => a.pos - b.pos);
+    console.log(`
+## ${l.name} (${own.length})`);
+    for (const c of own) {
+      const extra = [
+        c.idMembers.length && 'con responsable',
+        c.badges.comments && `${c.badges.comments} comentarios`,
+        c.badges.checkItems && 'checklist',
+      ].filter(Boolean);
+      console.log(
+        `- [${c.labels.map((x) => x.name || x.color).join(',') || 'sin etiqueta'}] ${c.name}${extra.length ? ` (${extra.join(', ')})` : ''}`,
+      );
+    }
+  }
+}
+
+/** La prioridad (🔴🟡🟢) puede cambiar: no forma parte de la identidad de una tarjeta. */
+const bare = (title) => title.replace(/^[🔴🟡🟢]\s*/u, '').trim();
+
+const MVP_LIST = 'MVP1';
+const MVP_SECTIONS = {
+  infra: 'Workspace / infraestructura',
+  api: 'cancha-ya-api',
+  frontend: 'cancha-ya-frontend',
+  dashboard: 'cancha-ya-dashboard',
+  admin: 'cancha-ya-admin',
+  diseño: 'cancha-ya-diseno',
+};
+
+/** Cambia el título de una tarjeta (cuando cambia el alcance de una tarea que creó este script). */
+async function rename(creds, from, to) {
+  const found = (await trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name' })).filter((c) => c.name === from);
+  if (found.length !== 1 || !to) fail(`Uso: rename "título actual" "título nuevo". Encontré ${found.length} tarjetas.`);
+  const item = parsePending().find((p) => p.title === to);
+  if (!item) fail('El título nuevo tiene que estar en PENDIENTES.md.');
+  await trello(creds, 'PUT', `/cards/${found[0].id}`, { name: to, desc: item.desc });
+  console.log(`✔ ${from} → ${to}`);
+}
+
+/** Pone las tareas de MVP1.md, en ese orden, en la lista MVP1. Mueve las que están en "Tareas" y crea las que faltan. */
+async function mvp(creds, apply) {
+  const steps = [...readFileSync(join(ROOT, 'MVP1.md'), 'utf8').matchAll(/^(\d+)\. \[(.+?)\] \*\*(.+)\*\*\s*$/gm)].map(
+    (m) => ({ n: Number(m[1]), repo: m[2], title: m[3] }),
+  );
+  const pending = parsePending();
+  const [lists, labels, cards] = await Promise.all([
+    trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
+    trello(creds, 'GET', `/boards/${BOARD}/labels`, { limit: '100' }),
+    trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name,idList,idLabels,pos' }),
+  ]);
+  const inbox = lists.find((l) => l.name === 'Tareas');
+  if (!inbox) fail('No existe la lista "Tareas".');
+
+  // Primero se resuelve TODO: si algo no cierra, no se toca el tablero.
+  const plan = steps.map((s) => {
+    const own = s.repo === 'trello'; // tarjeta escrita por el equipo: se mueve tal cual
+    const section = MVP_SECTIONS[s.repo];
+    if (!own && !section) fail(`MVP1.md, tarea ${s.n}: no conozco [${s.repo}].`);
+    const label = own ? null : matchLabel(labels, section);
+    const item = own ? null : pending.find((p) => p.section === section && bare(p.title) === s.title);
+    const found = cards.filter((c) => bare(c.name) === s.title && (own || c.idLabels.includes(label?.id)));
+    if (found.length > 1) fail(`Tarea ${s.n}: hay ${found.length} tarjetas "${s.title}". Archivá la que sobra.`);
+    if (!found.length && !item) fail(`Tarea ${s.n}: "${s.title}" no está en Trello ni en PENDIENTES.md.`);
+    return { ...s, label, item, card: found[0] };
+  });
+
+  let list = lists.find((l) => l.name === MVP_LIST);
+  if (!list && apply) {
+    const next = lists[lists.indexOf(inbox) + 1];
+    list = await trello(creds, 'POST', '/lists', {
+      name: MVP_LIST,
+      idBoard: inbox.idBoard,
+      pos: String(next ? (inbox.pos + next.pos) / 2 : 'bottom'),
+    });
+  }
+  // Cada tarea nueva queda justo después de la anterior de MVP1.md, sin reordenar lo que el equipo ya acomodó.
+  let last = 0;
+  for (const p of plan) {
+    if (p.card && p.card.idList !== inbox.id) {
+      if (p.card.idList === list?.id) last = p.card.pos;
+      console.log(`${p.n}. = queda donde está: ${p.title}`);
+      continue;
+    }
+    console.log(`${p.n}. ${p.card ? 'mover' : 'crear'}: ${p.item?.title ?? p.title}`);
+    if (!apply) continue;
+    last += 64;
+    const pos = String(last);
+    if (p.card)
+      await trello(creds, 'PUT', `/cards/${p.card.id}`, {
+        idList: list.id,
+        pos,
+        ...(p.item && { name: p.item.title }),
+      });
+    else
+      await trello(creds, 'POST', '/cards', {
+        idList: list.id,
+        name: p.item.title,
+        desc: p.item.desc,
+        idLabels: p.label.id,
+        pos,
+      });
+  }
+  console.log(apply ? '\nListo.' : '\nNada cambió (falta --apply).');
+}
+
 async function sync(creds, listName, apply) {
   if (!listName) fail('Indicá la lista destino: --list "Nombre de la lista"');
   const [lists, labels, cards] = await Promise.all([
@@ -139,23 +265,35 @@ async function sync(creds, listName, apply) {
   const list = lists.find((l) => l.name.toLowerCase() === listName.toLowerCase());
   if (!list) fail(`No existe la lista "${listName}". Listas: ${lists.map((l) => l.name).join(', ')}`);
   // Mismo título en repos distintos ("Equipo del club" en API y dashboard) son tarjetas distintas: clave = título + etiqueta.
-  const existing = new Set(cards.flatMap((c) => (c.idLabels.length ? c.idLabels : ['']).map((l) => `${c.name.trim()}|${l}`)));
+  const existing = new Set(
+    cards.flatMap((c) => (c.idLabels.length ? c.idLabels : ['']).map((l) => `${bare(c.name)}|${l}`)),
+  );
   const items = parsePending();
   let created = 0;
   for (const it of items) {
     const label = matchLabel(labels, it.section);
     if (!label) fail(`No encontré etiqueta para "${it.section}". Corré "info" y ajustá SECTION_LABEL_HINTS.`);
-    if (existing.has(`${it.title}|${label.id}`)) {
+    if (existing.has(`${bare(it.title)}|${label.id}`)) {
       console.log(`= ya existe: ${it.title}`);
       continue;
     }
     console.log(`${apply ? '+ creando' : '· crearía'}: [${label.name}] ${it.title}`);
     if (apply) {
-      await trello(creds, 'POST', '/cards', { idList: list.id, name: it.title, desc: it.desc, idLabels: label.id, pos: 'bottom' });
+      await trello(creds, 'POST', '/cards', {
+        idList: list.id,
+        name: it.title,
+        desc: it.desc,
+        idLabels: label.id,
+        pos: 'bottom',
+      });
       created++;
     }
   }
-  console.log(apply ? `\nListo: ${created} tarjetas creadas.` : `\nNada creado (falta --apply). ${items.length} ítems pendientes.`);
+  console.log(
+    apply
+      ? `\nListo: ${created} tarjetas creadas.`
+      : `\nNada creado (falta --apply). ${items.length} ítems pendientes.`,
+  );
 }
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -169,6 +307,9 @@ if (cmd === 'parse') {
 } else {
   const creds = loadCreds();
   if (cmd === 'info') await info(creds);
+  else if (cmd === 'cards') await cards(creds);
+  else if (cmd === 'rename') await rename(creds, ...args);
+  else if (cmd === 'mvp') await mvp(creds, args.includes('--apply'));
   else if (cmd === 'sync') await sync(creds, flag('--list'), args.includes('--apply'));
-  else fail('Comandos: info | parse | sync --list "Lista" [--apply]');
+  else fail('Comandos: info | cards | parse | mvp [--apply] | sync --list "Lista" [--apply]');
 }

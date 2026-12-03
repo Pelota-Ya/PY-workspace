@@ -165,8 +165,6 @@ function ensureEnvFiles(selected) {
         .replace(/^JWT_SECRET=.*$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`)
         .replace(/^SEED_OWNER_PASSWORD=.*$/m, `SEED_OWNER_PASSWORD=${randomBytes(9).toString('base64url')}`);
     }
-    // El admin todavía no tiene rutas /admin en la API: en local arranca con datos de ejemplo.
-    if (name === 'admin') content = content.replace(/^NEXT_PUBLIC_API_MOCKS=.*$/m, 'NEXT_PUBLIC_API_MOCKS=true');
     writeFileSync(target, content);
     warn(`${dir}: creé ${name === 'api' ? '.env (secretos aleatorios; la contraseña del seed está en SEED_OWNER_PASSWORD)' : '.env.local'}`);
   }
