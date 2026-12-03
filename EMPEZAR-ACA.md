@@ -146,7 +146,13 @@ npm install
 cp .env.example .env.local
 ```
 
-Por ahora el admin funciona con datos de ejemplo: poné `NEXT_PUBLIC_API_MOCKS=true` en `.env.local`. Después corré:
+Para entrar necesitás un usuario del equipo. Crealo una vez desde `cancha-ya-api` (te pide la contraseña en la terminal):
+
+```bash
+npm run admin:create -- tu@email.com "Tu nombre"
+```
+
+Después, en `cancha-ya-admin`:
 
 ```bash
 npm run dev
