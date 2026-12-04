@@ -59,6 +59,10 @@ const ROUTES = {
     ['soporte', '/soporte', true],
     ['auditoria', '/auditoria', true],
     ['sistema', '/sistema', true],
+    ['configuracion', '/configuracion', true],
+    ['suscripciones', '/suscripciones', true],
+    ['ventas', '/ventas', true],
+    ['comunicaciones', '/comunicaciones', true],
   ],
 };
 
