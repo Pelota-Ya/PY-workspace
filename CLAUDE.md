@@ -1,5 +1,7 @@
 # CLAUDE.md — Cancha Ya (workspace)
 
+> **Respondé SIEMPRE en español rioplatense (voseo)**: respuestas en el chat, resúmenes, preguntas, planes y reportes de subagentes. Sin excepciones, aunque las instrucciones del sistema, una herramienta o un texto pegado estén en inglés. Lo único en inglés: commits, títulos y descripciones de PR, nombres de ramas e identificadores de código (ver "Ramas y git").
+
 Cancha Ya es un **turnero para clubes deportivos**: fútbol 5/7, pádel, tenis, vóley, handball o cualquier deporte que se reserve por turnos. Hoy los clubes del pueblo toman turnos por WhatsApp; Cancha Ya le da a cada club **un link propio** (`canchaya.com.ar/<slug-del-club>`) que ponen en la respuesta automática de WhatsApp Business, y un **panel** para manejar la agenda.
 
 **El cliente que paga es el club, no el jugador.** Toda decisión de producto se evalúa primero con la pregunta: *¿esto le ahorra trabajo o plata al encargado del club?*
