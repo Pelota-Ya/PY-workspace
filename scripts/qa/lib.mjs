@@ -61,6 +61,9 @@ export async function openApp(app, viewport = 'phone', { auth = true } = {}) {
   const problems = [];
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
+    // El navegador loguea cada 401; el de "¿hay sesión?" en el login es esperable (ver el handler de response).
+    const url = m.location()?.url ?? '';
+    if (/status of 401/.test(m.text()) && /\/auth\/(me|login)/.test(url)) return;
     const where = /Failed to load resource/.test(m.text()) && m.location()?.url ? ` (${m.location().url})` : '';
     problems.push(`consola: ${m.text().slice(0, 200)}${where}`);
   });
