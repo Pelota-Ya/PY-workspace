@@ -106,7 +106,7 @@ Antes de responder o tocar código, **evaluá qué skills aplican al pedido y ca
 | Métricas, resumen, gráficos | `cancha-ya-dashboard/.claude/skills/metricas-club` |
 | Backoffice interno / admin / gestión de clubes / soporte del equipo | `cancha-ya-admin/.claude/skills/admin-modulo` (+ `nest-modulo` y `endpoint-seguro` para la parte de API) |
 | Suspender, impersonar, cancelar a pedido, borrar datos (desde el admin) | `cancha-ya-admin/.claude/skills/accion-sensible` |
-| Probar en navegador, E2E, screenshots | `e2e-playwright` |
+| Probar en navegador, E2E, screenshots | `e2e-playwright` (+ subagente `ui-tester`) |
 | Diseño nuevo, rediseño, "que se vea mejor" | `cancha-ya-diseno/.claude/skills/direccion-visual` + `mockup-html` |
 | "¿Qué te parece?", comparar diseños | `cancha-ya-diseno/.claude/skills/critica-ux` |
 | Eligió una propuesta / tokens / colores | `cancha-ya-diseno/.claude/skills/design-system` → `design-to-code` |
@@ -118,12 +118,14 @@ Antes de responder o tocar código, **evaluá qué skills aplican al pedido y ca
 
 Las rutas sin carpeta están en `.claude/skills/` de la raíz. Después de implementar, usar los subagentes `code-reviewer` / `security-reviewer` / `ux-reviewer` cuando corresponda, sin que haga falta pedirlo.
 
+**Cambios visibles en frontend, dashboard o admin → subagente `ui-tester` antes de commitear, siempre.** Pantallas, componentes, estilos, textos, formularios o navegación. Usa la app de verdad con Playwright en celular chico, celular, tablet y compu: recorre los flujos que cambiaron y busca cualquier error (diseño roto, botones chicos, consola, red, accesibilidad, estados, microcopy). Pasarle qué apps y qué flujos cambiaron. Si encuentra algo, arreglarlo y volver a llamarlo. El hook `ui-test-gate.cjs` frena el commit si no se probó después del último cambio visible. Herramientas: `scripts/qa/` (`npm run qa:setup` crea los datos de prueba en la base local, `npm run qa` recorre todas las pantallas). Todo lo generado va a `.qa/`, que no se commitea.
+
 ## Flujo de trabajo recomendado con Claude
 
 1. Feature nueva o ambigua → `/entrevista-y-plan` (me hace preguntas y escribe un plan antes de tocar código).
 2. Feature que cruza repos → `/feature-fullstack` (orden: API → contrato → dashboard/frontend → E2E).
 3. Bug → `/debug-sistematico` (reproducir, aislar, test que falla, fix de la causa).
-4. Antes de PR → subagentes `code-reviewer` y `security-reviewer` (en `.claude/agents/`).
+4. Cambio visible en un front → subagente `ui-tester` antes del commit. Antes de PR → subagentes `code-reviewer` y `security-reviewer` (en `.claude/agents/`).
 5. Sesión larga → `/handoff` para dejar un resumen y seguir en una sesión nueva.
 
 ## Ramas y git
