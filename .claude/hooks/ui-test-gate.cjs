@@ -26,10 +26,13 @@ function run({ tool_input: { command = '' } = {}, cwd = process.cwd() }) {
   const skip = command.match(/QA_SKIP=(["'])(.{10,}?)\1/);
   if (skip) return;
 
-  // Repos del commit: los nombrados en el comando (cd o -C), o el de la carpeta actual.
-  const named = Object.entries(APPS).filter(([, dir]) => command.includes(dir));
-  const fromCwd = Object.entries(APPS).filter(([, dir]) => resolve(cwd).toLowerCase().includes(dir));
-  const targets = named.length ? named : fromCwd;
+  // Repos del commit: las carpetas de los `cd` / `git -C` del comando; sin ninguno, la carpeta actual. Un `cd` a la API o
+  // a la raíz manda aunque la carpeta actual sea un front (y un nombre de repo en el texto del PR no cuenta).
+  const dirs = [...command.matchAll(/(?:\bcd|\bgit\s+-C)\s+("[^"]+"|'[^']+'|\S+)/g)].map((m) =>
+    m[1].replace(/^["']|["']$/g, '').toLowerCase(),
+  );
+  const inDirs = (list) => Object.entries(APPS).filter(([, dir]) => list.some((d) => d.includes(dir)));
+  const targets = dirs.length ? inDirs(dirs) : inDirs([resolve(cwd).toLowerCase()]);
   if (!targets.length) return;
 
   const runs = existsSync(join(ROOT, '.qa', 'last-run.json'))

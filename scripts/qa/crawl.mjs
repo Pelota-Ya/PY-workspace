@@ -11,7 +11,6 @@
  * están acá: los escribe el subagente ui-tester según lo que cambió.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { API, APPS, audit, closeBrowser, openApp, QA, state, VIEWPORTS, writeReport } from './lib.mjs';
 
@@ -28,8 +27,8 @@ const up = (url) =>
 for (const [name, url] of [['api', API + '/health'], ...targets.map((a) => [a, APPS[a].url])])
   if (!(await up(url)))
     throw new Error(`${name} no responde (${url}). Levantalo con: npm run dev -- api ${targets.join(' ')}`);
-if (!existsSync(join(QA, 'state.json')))
-  spawnSync('node', [join(import.meta.dirname, 'setup.mjs')], { stdio: 'inherit' });
+// Siempre: si faltan datos (base reseteada, club nuevo en el setup) los crea; si están, no toca nada.
+spawnSync('node', [join(import.meta.dirname, 'setup.mjs')], { stdio: 'inherit' });
 
 const s = state();
 /** Pantallas por app: [nombre de la captura, ruta, necesita sesión, opciones]. notFound: el 404 es lo esperado. */
@@ -39,11 +38,14 @@ const ROUTES = {
     ['club-seed', '/los-aromos', false],
     ['club-qa', `/${s.club.slug}`, false],
     ['reservar', `/${s.club.slug}/reservar`, false],
+    ['club-grande', `/${s.bigClub.slug}`, false],
+    ['reservar-grande', `/${s.bigClub.slug}/reservar`, false],
     ['club-inexistente', '/no-existe-este-club', false, { notFound: true }],
   ],
   dashboard: [
     ['login', '/login', false],
     ['hoy', `/${s.club.id}/hoy`, true],
+    ['hoy-grande', `/${s.bigClub.id}/hoy`, true],
     ['turnos-fijos', `/${s.club.id}/turnos-fijos`, true],
     ['club', `/${s.club.id}/club`, true],
     ['clientes', `/${s.club.id}/clientes`, true],
