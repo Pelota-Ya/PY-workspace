@@ -13,7 +13,7 @@ Cancha Ya/                      ← abrí Claude Code ACÁ (la raíz)
 ├── .claude/
 │   ├── settings.json           Permisos, bloqueo de .env y hook de Prettier
 │   ├── hooks/format.js         Formatea con Prettier cada archivo que edita Claude
-│   ├── agents/                 Subagentes revisores: code-reviewer, security-reviewer, ux-reviewer
+│   ├── agents/                 Subagentes: code-reviewer, security-reviewer, ux-reviewer (revisan código) y ui-tester (usa la app en el navegador)
 │   └── skills/                 Skills compartidas por todos los repos (11)
 ├── cancha-ya-api/              Backend NestJS · CLAUDE.md + 6 skills
 ├── cancha-ya-frontend/         Web del jugador (Next.js PWA) · CLAUDE.md + 3 skills
@@ -67,6 +67,8 @@ Se invocan con `/nombre`. Claude también las usa solo cuando detecta que aplica
 ## Subagentes revisores
 
 Pedile a Claude: *"revisá los cambios con el code-reviewer"*, *"pasale el security-reviewer al endpoint de reservas"* o *"usá el ux-reviewer en la pantalla de horarios"*. Solo reportan; no editan archivos.
+
+**ui-tester:** abre las apps en un navegador real (celular chico, celular, tablet y compu), recorre los flujos que cambiaron y reporta cualquier error visible, con capturas en `.qa/shots/`. Claude lo llama solo antes de commitear un cambio visible en frontend, dashboard o admin, y un hook no deja commitear sin esa prueba. También podés pedirlo: *"probá con el ui-tester la pantalla de turnos fijos"*. Para un recorrido rápido de todas las pantallas sin el agente: `npm run qa` (con `npm run dev` corriendo).
 
 ## Flujo de trabajo sugerido
 
