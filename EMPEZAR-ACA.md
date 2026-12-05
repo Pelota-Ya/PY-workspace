@@ -66,7 +66,7 @@ npm run setup
 
 `npm run setup` clona los 4 repos de código adentro, en la rama `develop`, y activa el hook de commits en inglés. Si alguno ya existe, no lo toca.
 
-Para traer lo último más adelante, corré `git pull` en la raíz y en cada repo.
+Para traer lo último de GitHub: `npm run pull` (la raíz y los 4 repos). No hace falta acordarse, porque `npm run dev` y Claude lo corren solos al arrancar. Solo hace avances rápidos, así que nunca pisa tus cambios: si algo no se puede actualizar solo, te avisa.
 
 ### 4.2 Todo con un comando (recomendado)
 
@@ -146,7 +146,13 @@ npm install
 cp .env.example .env.local
 ```
 
-Por ahora el admin funciona con datos de ejemplo: poné `NEXT_PUBLIC_API_MOCKS=true` en `.env.local`. Después corré:
+Para entrar necesitás un usuario del equipo. Crealo una vez desde `cancha-ya-api` (te pide la contraseña en la terminal):
+
+```bash
+npm run admin:create -- tu@email.com "Tu nombre"
+```
+
+Después, en `cancha-ya-admin`:
 
 ```bash
 npm run dev

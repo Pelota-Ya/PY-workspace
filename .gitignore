@@ -17,3 +17,6 @@ node_modules/
 *.zip
 .DS_Store
 Thumbs.db
+
+# QA visual (scripts/qa): capturas, reportes, sesiones y contraseñas de prueba locales
+.qa/

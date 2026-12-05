@@ -5,8 +5,10 @@
  *   npm run dev                       → Docker + Postgres + migraciones + api, frontend, dashboard y admin
  *   npm run dev -- api dashboard      → solo esas apps (Postgres se levanta si está la api)
  *   npm run dev -- --skip-install     → no corre npm install aunque falte node_modules
+ *   npm run dev -- --no-pull          → no trae lo último de GitHub antes de arrancar
  *
  * Qué hace, en orden:
+ *   0. Trae lo último de GitHub en todos los repos (scripts/pull.mjs: solo avances rápidos, no pisa nada local).
  *   1. Chequea Node 24.
  *   2. Si Docker no responde, abre Docker Desktop y espera a que arranque.
  *   3. Levanta el Postgres del proyecto (docker compose de cancha-ya-api) y espera a que acepte conexiones.
@@ -165,8 +167,6 @@ function ensureEnvFiles(selected) {
         .replace(/^JWT_SECRET=.*$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`)
         .replace(/^SEED_OWNER_PASSWORD=.*$/m, `SEED_OWNER_PASSWORD=${randomBytes(9).toString('base64url')}`);
     }
-    // El admin todavía no tiene rutas /admin en la API: en local arranca con datos de ejemplo.
-    if (name === 'admin') content = content.replace(/^NEXT_PUBLIC_API_MOCKS=.*$/m, 'NEXT_PUBLIC_API_MOCKS=true');
     writeFileSync(target, content);
     warn(`${dir}: creé ${name === 'api' ? '.env (secretos aleatorios; la contraseña del seed está en SEED_OWNER_PASSWORD)' : '.env.local'}`);
   }
@@ -258,6 +258,10 @@ async function main() {
   let selected = asked.length ? asked : Object.keys(APPS);
 
   console.log(c(1, '\n⚽ Cancha Ya — entorno local'));
+  if (!args.includes('--no-pull')) {
+    step('GitHub');
+    run(`node "${join(ROOT, 'scripts', 'pull.mjs')}"`, { inherit: true });
+  }
   checkNode();
 
   step('Puertos');
