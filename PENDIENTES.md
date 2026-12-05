@@ -11,7 +11,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 **🧭 Decisión tuya:** necesita que lo decidan vos y tu socio antes de programarlo.
 
-Última actualización: 2026-12-02. **El orden del primer MVP está en `MVP1.md`** (columna MVP1 de Trello).
+Última actualización: 2026-12-05. **El orden del primer MVP está en `MVP1.md`** (columna MVP1 de Trello).
 
 ---
 
@@ -20,7 +20,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [x] 🔴 **Subir los repos a GitHub.** Hecho el 2026-11-30: repos privados en la organización `Cancha-Ya`: `CY-backend` (api), `CY-frontend`, `CY-dashboard` y `CY-admin`, con `main` y `develop`.
 - [x] 🟡 **Versionar la raíz del workspace y `cancha-ya-diseno`.** Hecho el 2026-11-30: repo `Cancha-Ya/CY-workspace`, con `npm run setup` para clonar los repos de código y `npm run dev` para levantar todo.
 - [ ] 🟡 🧭 **Proteger `main` y `develop` en GitHub** (PR obligatorio, sin push directo, y el check **CI** en verde para mergear) y darle acceso a tu socio. **Bloqueado:** la organización está en el plan Free y GitHub no permite proteger ramas de repos privados. Hace falta pasar a **GitHub Team** (USD 4 por usuario por mes).
-- [x] 🔴 **CI con GitHub Actions** en cada repo: lint, typecheck, tests y build con Node 24. En la API, también los tests de integración con un servicio de Postgres. Hecho el 2026-12-01 (PR #1 de cada repo, en `develop` y `main`). La API además prueba que las migraciones se puedan revertir. El lint de la API entra cuando tenga ESLint (ítem de la API).
+- [x] 🔴 **CI con GitHub Actions** en cada repo: lint, typecheck, tests y build con Node 24. En la API, también los tests de integración con un servicio de Postgres. Hecho el 2026-12-01 (PR #1 de cada repo, en `develop` y `main`). La API además prueba que las migraciones se puedan revertir. El lint de la API se sumó el 2026-12-05 (CY-backend#8).
 - [ ] 🔴 **Deploy:**
   - Frontend, dashboard y admin en Vercel.
   - La API en Railway, Render o App Runner, **en el mismo dominio** (`api.canchaya.com.ar`, no `*.up.railway.app`), porque si no la cookie de sesión no viaja.
@@ -32,6 +32,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🔴 **Prueba completa con celulares reales.** En el entorno de prueba publicado (no en local), con un Android y un iPhone: reservar desde un link de WhatsApp, cancelar, cargar un turno por teléfono, bloquear por lluvia, crear un turno fijo y recibir el aviso. Anotar cada problema como tarea.
 - [ ] 🔴 **Backups de la base y aviso si algo se cae.** Backup diario automático y una restauración probada de verdad. Monitoreo de `/health` con aviso al celular, y registro de errores de la API y las webs (por ejemplo Sentry), sin datos personales.
 - [ ] 🔴 **Cargar los clubes piloto y acompañar la primera semana.** Dar de alta cada club, cargar canchas, precios y turnos fijos con el encargado al lado, dejar el link en la respuesta automática de WhatsApp Business y hablar con el club todos los días de la primera semana.
+- [ ] 🔴 **Cargar el WhatsApp del equipo en el panel al deployar.** El "Escribinos" del login del panel ("¿Te olvidaste la contraseña?") y el de "tu usuario no tiene ningún club" ya son links a WhatsApp con el mensaje escrito, pero leen `NEXT_PUBLIC_SUPPORT_WHATSAPP` y hoy está vacía, así que se ven como texto. Al deployar el dashboard: elegir el número del equipo (con código de país, ej. `+5491123456789`) y cargarlo en Vercel para preview y producción. Está listo cuando en producción "Escribinos" abre WhatsApp con el número del equipo.
 - [ ] 🔴 **Dominio `canchaya.com.ar`** y subdominios (`panel.`, `api.`, `admin.`).
 - [ ] 🔴 🧭 **Registrar la marca en el INPI** antes de mostrar la app en público (mixta, clases 42 y 9).
 - [ ] 🟡 **Que tu socio instale lo necesario en su máquina:** Node 24 (`nvm use 24`), `npm install -g @upstash/context7-mcp` y Docker Desktop.
@@ -61,9 +62,9 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ### Producto (MVP)
 
-- [ ] 🔴 **Alta de clubes desde el admin.** Decidido el 2026-12-02: se completa en el celular durante la visita de venta. Datos, dueño, canchas, horarios y precios; editar, suspender y dar de baja. **Hecho en la rama `feat/admin-clubs-crud`** de CY-backend y CY-admin: falta probarlo y mergearlo.
+- [x] 🔴 **Alta de clubes desde el admin.** Decidido el 2026-12-02: se completa en el celular durante la visita de venta. Datos, dueño, canchas, horarios y precios; editar, suspender y dar de baja. **Hecho y mergeado en `develop` entre el 2026-12-02 y el 2026-12-04** (CY-backend#4 y #7, CY-admin#2, #3 y #4). Con el club suspendido, la web del jugador muestra una pantalla de "club pausado" con el WhatsApp del club (CY-frontend#5).
 - [ ] 🔴 **Link para que el dueño cree o cambie su contraseña.** Hoy la escribe en el celular del vendedor, y si se la olvida no hay forma de recuperarla (el login dice "Escribinos y te la reseteamos"). Mandarle por WhatsApp un link de un solo uso: la elige en su teléfono y queda adentro de su panel.
-- [ ] 🟡 **Alta, baja y edición de canchas y franjas de precio** (`/clubs/:clubId/courts`, `/price-rules`), solo para el dueño. Validar que las franjas de un mismo día no se superpongan.
+- [x] 🟡 **Alta, baja y edición de canchas y franjas de precio**, solo para el dueño. Hecho el 2026-12-05 (CY-backend#9): `POST` y `PUT /clubs/:clubId/courts`, con las franjas dentro de la cancha. Para dar de baja una cancha se la desactiva. Rechaza franjas que se pisan el mismo día (`SCHEDULE_OVERLAP`). Si al achicar el horario quedan reservas afuera, responde 409 `BOOKINGS_OUTSIDE_SCHEDULE` hasta que el dueño confirme; esas reservas conservan su precio. La edición de canchas que usaba el admin pasó a un `CourtEditorService` compartido.
 - [ ] 🟡 **Alta, baja y edición de turnos fijos:** crear, pausar, dar de baja y saltear una fecha. Endpoint para marcar un conflicto como resuelto.
 - [ ] 🟡 **Aviso al club cuando entra una reserva web.** Email al principio y WhatsApp más adelante (módulo `notifications/`).
 - [ ] 🟡 **Equipo del club:** invitar encargados (rol `staff`) y resetear contraseñas.
@@ -75,7 +76,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ### Técnico
 
-- [ ] 🔴 **ESLint:** la API no tiene configuración de ESLint (frontend, dashboard y admin sí). Agregar `eslint.config.mjs` con `typescript-eslint` y el script `lint`, y sumar el paso `npm run lint` a `.github/workflows/ci.yml`.
+- [x] 🔴 **ESLint en la API.** Hecho el 2026-12-05 (CY-backend#8): `eslint.config.mjs` con las reglas de `typescript-eslint` que usan los tipos, `npm run lint` y el paso Lint en CI.
 - [ ] 🟡 **Test del mapa de acceso** (`auth/tests/access-map.spec.ts`): lista cada ruta con quién puede entrar y falla si alguien abre o cierra una sin querer (skill `/endpoint-seguro`). Incluir las rutas nuevas del freno al acaparamiento: `settings/web-bookings` solo dueño y `customers/:id/trust` con `trust`/`reset` solo dueño (hoy se prueban a nivel de servicio, no por HTTP con un usuario staff).
 - [ ] 🟡 **Dockerfile** para el deploy y que las migraciones corran en el pipeline (nunca a mano en producción).
 
@@ -84,7 +85,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🔴 **Pulir la web del jugador antes del piloto.** Encontrado probando el 2026-12-02:
   - Un horario libre que empieza en menos de 30 minutos dice "Ocupado". Tiene que decir que se reserva llamando al club.
   - En la portada, "¿Tenés un club? Escribinos para sumarlo" no es un link.
-  - No hay ícono de la app ni página de error propia.
+  - No hay página de error propia. El ícono provisorio (`app/icon.svg`) ya está desde el 2026-12-04 (CY-frontend#3); falta el definitivo cuando haya logo.
 - [ ] 🔴 🧭 **Política de privacidad y términos.** Pedimos nombre y celular, así que hace falta decir para qué se usan, quién los ve y cómo pedir que se borren (Ley 25.326). Página propia y link al confirmar el turno. Consultar con alguien que sepa si hay que inscribir la base de datos en la AAIP.
 - [ ] 🟡 **PWA:** manifest, íconos y service worker, y ofrecer "instalar" después de la primera reserva (skill `/pwa`).
 - [ ] 🟡 **Preview del link en WhatsApp:** imagen Open Graph dinámica por club y datos estructurados JSON-LD (skill `/link-whatsapp`).
@@ -108,18 +109,20 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
   **Está lista cuando** el encargado toca "Empezó" a las 21:12 en un turno de 60 minutos, y el contador marca el final a las 22:12, aunque recargue la página.
   **A decidir entre los dos:** qué pasa si el turno que sigue en esa cancha ya está por empezar. ¿El contador avisa que se pisa con el próximo, o se juega igual el tiempo completo?
   **Después (no entra en esta tarjeta):** cuando el contador llega a cero, sonar por el parlante de la computadora y mostrar una notificación del sistema ("Cancha 2: terminó el turno"). Necesita que el navegador dé permiso para notificar y que el panel esté abierto.
-- [ ] 🔴 **Pulir el panel antes del piloto.** Encontrado probando el 2026-12-02:
-  - En "Nuevo", el precio dice "Se precarga el de la franja" pero queda vacío (sí se precarga al tocar un hueco).
-  - Las canceladas no se pueden ver en la agenda.
-  - "Clientes" está en el menú y solo dice "Próximamente": esconderlo hasta que exista.
-  - "Escribinos" en el login no es un link, y dice "1 turnos".
+- [x] 🔴 **Pulir el panel antes del piloto.** Hecho el 2026-12-05 (rama `fix/panel-pilot-polish` de CY-dashboard):
+  - En "Nuevo", el precio se precarga de la franja al elegir la hora, la cancha o el día, salvo que el encargado lo haya escrito a mano.
+  - Botón "Ver canceladas (n)" en la agenda, con la marca "Cancelado" en la tarjeta y en el detalle.
+  - "Clientes" salió del menú y se borró la página "Próximamente" hasta que exista la pantalla.
+  - "Escribinos" es un link a WhatsApp (falta cargar el número al deployar, ítem de Workspace) y el resumen dice "1 turno".
+- [ ] 🔴 **El precio del turno manual se guarda mal con punto de miles.** Hoy, si el encargado escribe "38.000" en el precio de "Nuevo", se guarda $38. Si escribe algo inválido ("-500", "abc"), "Guardar turno" no hace nada y no muestra ningún mensaje, porque el formulario no muestra el error del precio. Hay que aceptar el punto de miles, mostrar el error debajo del campo y sumar tests del esquema (`lib/schemas/booking.ts` y `new-booking-sheet.tsx`). Está listo cuando "38.000" guarda $38.000 y "-500" muestra el error. Encontrado por el ui-tester el 2026-12-05.
+- [ ] 🟡 **Contraste de los toasts del panel.** Los avisos de sonner ("Turno guardado" y los demás) son verde sobre verde claro y no llegan al contraste AA (lo marca axe). Ajustar los colores del `Toaster` con los tokens de Pasto. Está listo cuando axe no marca los toasts.
 - [ ] 🟢 **Mover un turno** de hora o de cancha sin cancelarlo y cargarlo de nuevo.
-- [ ] 🔴 **Botón "Cerrar sesión".** Hoy no existe en la interfaz (la API ya tiene `POST /auth/logout`).
+- [x] 🔴 **Botón "Cerrar sesión".** Hecho el 2026-12-05 (CY-dashboard#5): está en la barra lateral en la compu, en "Tu club" en el celular y en la pantalla de "No tenés acceso". Cerrar la sesión de verdad del lado del servidor sigue pendiente en la API (`session_version`).
 - [ ] 🟡 **Pantalla de turnos fijos** (hoy dice "Próximamente"): lista por día, alta con vista previa de las próximas 4 fechas y resolución de conflictos (skill `/turnos-fijos-ui`).
-- [ ] 🟡 **Pantalla de clientes** (hoy dice "Próximamente"): búsqueda, historial y llamar o escribir por WhatsApp.
-- [ ] 🟡 **Editar canchas y precios.** Hoy es solo lectura; depende del ABM de la API.
+- [ ] 🟡 **Pantalla de clientes** (hoy no hay ruta ni ítem en el menú; al hacerla, volver a sumarla al menú y a `scripts/qa/crawl.mjs`): búsqueda, historial y llamar o escribir por WhatsApp.
+- [x] 🟡 **Editar canchas y precios.** Hecho el 2026-12-05 (CY-dashboard#6 y #7). En la pantalla Club, el dueño puede agregar o editar una cancha, con sus franjas y precios, y desactivarla. Antes de guardar, el panel pide confirmar si hay precios en $0 o si quedan reservas fuera del nuevo horario. El staff solo puede verlas.
 - [x] 🟡 **Marcar "no vino"** desde el detalle del turno, más todo el freno al acaparamiento del lado del panel. Hecho el 2026-12-01 (CY-dashboard#2). El resumen del día ya cuenta los turnos `completed`.
-- [ ] 🟡 **Selector de club** para usuarios que manejan más de un club.
+- [x] 🟡 **Selector de club** para usuarios que manejan más de un club. Hecho el 2026-12-04 (CY-dashboard#4): página `/clubes`, y se recuerda el último club que se usó.
 - [ ] 🟢 **Vista semana / grilla canchas × horas en desktop** (skill `/agenda-grilla`).
 - [ ] 🟢 **Resumen y métricas del club** (skill `/metricas-club`).
 - [ ] 🟢 **Equipo del club:** invitar encargados, solo para el dueño.
@@ -127,7 +130,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ## cancha-ya-admin (backoffice del equipo)
 
-- [ ] 🟡 **Conectar con la API real.** Login, Inicio y Clubes ya usan datos reales (rama `feat/admin-clubs-crud`, falta mergear).
+- [ ] 🟡 **Conectar con la API real.** Login, Inicio y Clubes ya usan datos reales, mergeados en `develop` el 2026-12-02 (CY-admin#2). Faltan los demás módulos (soporte, auditoría, sistema).
 - [ ] 🔴 **2FA obligatorio para entrar al admin (TOTP), antes del deploy.** El admin entra solo con email y contraseña, para probar en local. **Entra en el MVP 1** porque el admin se usa en las visitas a los clubes. **No se despliega el admin sin esto:** ve datos de todos los clubes y jugadores. Código de 6 dígitos de una app (Google Authenticator o similar), con QR para configurarlo la primera vez, códigos de respaldo y "cerrar todas las sesiones". Toca la API (`/admin/auth`) y la pantalla de login del admin.
 - [ ] 🟡 **Módulos del MVP:** alta asistida de un club, soporte (buscar reservas, "entrar como el club"), auditoría, sistema y configuración. Detalle y orden en `cancha-ya-admin/FUNCIONALIDADES.md`.
 - [ ] 🟢 **Fase 2:** suscripciones y cobros (con factura de ARCA), ventas y comunicaciones.
