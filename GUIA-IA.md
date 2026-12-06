@@ -97,6 +97,7 @@ Ver `SKILLS-EXTERNAS.md`. Las de este proyecto ya cubren lo esencial; instalá l
 ## Pendientes y Trello
 
 - Todo lo que falta está en `PENDIENTES.md`, separado por repo y con prioridad (🔴 antes de salir con clubes · 🟡 MVP · 🟢 después del piloto · 🧭 requiere una decisión del equipo).
+- **Trello va siempre en español:** títulos, descripciones y comentarios. Aunque el commit y el PR estén en inglés, la tarjeta no copia ese título: se escribe en español.
 - `scripts/trello-sync.mjs` crea una tarjeta en Trello por cada pendiente, con la etiqueta del repo. No duplica: si la tarjeta ya existe, la saltea.
 
 **Configurar Trello (una vez por máquina):**
