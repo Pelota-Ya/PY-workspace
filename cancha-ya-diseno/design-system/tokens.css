@@ -48,6 +48,14 @@
 
   --success: #0f7a3d;
   --warning: #e8a317;
+  --warning-foreground: #7a5200; /* texto sobre fondo amarillo suave */
+  --warning-ink: #3b2a00;        /* texto sobre --warning */
+  --warning-soft: #fff6e3;
+  --destructive-soft: #fdecea;
+  /* Sobre fondo oscuro (barra en vivo, aviso de "Empezó") */
+  --on-dark-muted: #c3d4c8;
+  --on-dark-warning: #ffcb52;
+  --on-dark-destructive: #ff8a80;
 }
 
 /*

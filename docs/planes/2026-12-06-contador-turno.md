@@ -98,7 +98,11 @@ Los turnos arrancan tarde. El encargado marca **"Empezó"** cuando los jugadores
 ## Decisiones tomadas al implementar (2026-12-06)
 - **Configuración** vive en Club → "Turnos en juego: cómo ver Hoy" (el panel no tiene pantalla de configuración aparte). Se guarda en `localStorage` (`cy:vista-hoy`).
 - El selector "Agenda | Canchas" cambia la vista solo en el momento; la que queda fija es la de Configuración.
-- El aviso "Deshacer / ¿Empezaron antes?" sale **arriba** (donde salen todos los avisos del panel), no abajo como en F3: abajo chocaba con la barra en vivo y la navegación.
+- El aviso "Deshacer / ¿Empezaron antes?" sale **abajo** como en F3, pero arriba de la navegación y la barra en vivo (los demás avisos del panel siguen saliendo arriba). Dura 8 s.
+- De madrugada (antes de las 6), si ayer quedan turnos con contador (un 23:30–00:30), "Hoy" abre en ayer hasta que terminen.
+- Con mouse, un click en "Deslizá: empezaron" alcanza; con el dedo hay que deslizar.
+- En un turno ya terminado, la hora solo se corrige a "A la hora" (las opciones "hace N'" se calculan desde ahora).
+- Colores nuevos como tokens (`--warning-foreground`, `--warning-soft`, `--destructive-soft`, `--on-dark-*`) en `cancha-ya-diseno/design-system/tokens.css` y en el `globals.css` del dashboard.
 - La hora de inicio se acepta hasta **15 min antes** del turno (no 2 h como decía el plan): es la misma ventana en la que aparece el botón.
 - "Empezó" y su corrección tienen el mismo tope que "no vino": turnos de hasta 7 días atrás.
 - Dar de baja un turno fijo no cancela una fecha que ya marcaron "Empezó".
