@@ -48,7 +48,6 @@ const ROUTES = {
     ['hoy-grande', `/${s.bigClub.id}/hoy`, true],
     ['turnos-fijos', `/${s.club.id}/turnos-fijos`, true],
     ['club', `/${s.club.id}/club`, true],
-    ['clientes', `/${s.club.id}/clientes`, true],
   ],
   admin: [
     ['login', '/login', false],
