@@ -203,6 +203,7 @@ function prepareDatabase() {
 
 // ───────────────────────── apps ─────────────────────────
 const children = [];
+const CLEAR_SCREEN = /\x1b\[[0-3]?J|\x1b\[H|\x1bc/g;
 
 function startApp(name) {
   const { dir, cmd, color } = APPS[name];
@@ -219,7 +220,11 @@ function startApp(name) {
       buf += d;
       const lines = buf.split(/\r?\n/);
       buf = lines.pop();
-      for (const l of lines) if (l.trim()) out.write(`${tag} ${l}\n`);
+      for (let l of lines) {
+        // tsc --watch limpia la pantalla y el historial (ESC[2J ESC[3J ESC[H) en cada compilación: se descarta.
+        l = l.replace(CLEAR_SCREEN, '');
+        if (l.trim()) out.write(`${tag} ${l}\n`);
+      }
     });
   };
   pipe(child.stdout, process.stdout);
