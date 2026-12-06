@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Pasto — Contador del turno (v3, estaciones + agenda en vivo + configuración) — Cancha Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<style>
+.app{--bg:#F5F6F0;--card:#fff;--ink:#14231A;--mute:#5E6B62;--line:#E1E5DB;--g:#0F7A3D;--free:#E9F5EC;--lime:#C8F25A;
+  --warn:#E8A317;--warnbg:#FFF3D6;--warnfg:#7A5200;--red:#C4372C;--redbg:#FDECEA;
+  --web:#1F5FBF;--webbg:#E3F0FF;--man:#8A5A00;--manbg:#FFF3D6;--rec:#5B3BB5;--recbg:#EEE6FF;
+  font-family:Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+.app h1,.app h2,.app .disp{font-family:"Barlow Condensed",sans-serif;margin:0;letter-spacing:.01em}
+.app p{margin:0}
+.app .mute{color:var(--mute)} .app .sm{font-size:13px} .app .xs{font-size:12px}
+.app .num{font-variant-numeric:tabular-nums}
+.app .top{padding:4px 20px 8px;flex:none}
+.app .top h1{font-size:28px}
+.app .row{display:flex;align-items:center;gap:8px} .app .between{justify-content:space-between}
+.app .badge{display:inline-flex;align-items:center;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;white-space:nowrap}
+.app .b-web{background:var(--webbg);color:var(--web)} .app .b-man{background:var(--manbg);color:var(--man)} .app .b-rec{background:var(--recbg);color:var(--rec)}
+.app .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:12px;border:0;font:700 15px Barlow;padding:0 14px;cursor:pointer}
+.app .btn.go{background:var(--g);color:#fff} .app .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)} .app .btn.full{width:100%}
+.app .chip{height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:600 13px Barlow;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.app .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.app .chip b{font-variant-numeric:tabular-nums}
+.app .scrim{position:absolute;inset:0;background:rgba(20,35,26,.45);z-index:5}
+.app .sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px 34px}
+.app .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+
+/* ===== D · Línea de tiempo por cancha (estilo calendario con "línea de ahora") ===== */
+.tl-head{display:grid;grid-template-columns:34px repeat(5,1fr);gap:4px;padding:0 12px 6px}
+.tl-head span{font:700 12px Barlow;text-align:center;color:var(--mute)}
+.tl-head span small{display:block;font-weight:500;font-size:10px}
+.tl{position:relative;display:grid;grid-template-columns:34px repeat(5,1fr);gap:4px;padding:0 12px;flex:1;overflow:hidden}
+.tl .axis{position:relative}
+.tl .axis i{position:absolute;right:4px;font:600 11px Barlow;color:var(--mute);font-style:normal;transform:translateY(-50%)}
+.tl .lane{position:relative;background:repeating-linear-gradient(to bottom,transparent 0 89px,var(--line) 89px 90px);border-radius:6px}
+.tl .blk{position:absolute;left:0;right:0;border-radius:8px;padding:4px 5px;font-size:11px;line-height:1.15;overflow:hidden;border:1.5px solid transparent}
+.tl .blk b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .blk .big{font:800 22px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;margin-top:2px;display:block}
+.tl .reserved{border:1.5px dashed #9aa79f;background:transparent;color:var(--mute)}
+.tl .play{background:var(--g);color:#fff}
+.tl .soon{background:var(--warnbg);border-color:var(--warn);color:var(--warnfg)}
+.tl .over{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.tl .wait{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.tl .wait .go{display:grid;place-items:center;margin-top:6px;height:34px;border-radius:8px;background:var(--g);color:#fff;font:700 12px Barlow}
+.tl .next{background:#fff;border:1.5px solid var(--line);border-left-width:4px}
+.tl .clash{background:repeating-linear-gradient(135deg,rgba(196,55,44,.75) 0 4px,rgba(196,55,44,.25) 4px 8px);border-radius:0;padding:0;border:0;z-index:2}
+.tl .now{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:3}
+.tl .now::before{content:attr(data-t);position:absolute;left:-2px;top:-9px;background:var(--red);color:#fff;font:700 10px Barlow;padding:2px 4px;border-radius:4px}
+
+/* ===== E · Estaciones (como los paneles de cyber/pool: una tarjeta por puesto, ordenadas por urgencia) ===== */
+.filters{flex:none;display:flex;gap:6px;padding:0 20px 10px;overflow:hidden}
+.stations{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.st{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
+.st .hd{display:flex;justify-content:space-between;align-items:center}
+.st .hd b{font-size:14px}
+.st .state{font:700 10px Barlow;letter-spacing:.06em;border-radius:6px;padding:2px 6px}
+.st .ring{position:relative;width:76px;height:76px;margin:2px auto}
+.st .ring svg{width:76px;height:76px;transform:rotate(-90deg)}
+.st .ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:800 26px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.st .ring .v small{display:block;font:600 11px Barlow;color:var(--mute)}
+.st .who{font-size:12px;text-align:center;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .nx{border-top:1px dashed var(--line);padding-top:6px;font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:4px}
+.st .nx b{color:var(--ink);font-variant-numeric:tabular-nums}
+.st.over{border-color:var(--red);box-shadow:0 0 0 3px rgba(196,55,44,.15)} .st.over .state{background:var(--red);color:#fff}
+.st.soon{border-color:var(--warn)} .st.soon .state{background:var(--warn);color:#3b2a00}
+.st.play .state{background:var(--free);color:var(--g)}
+.st.wait .state{background:#EEF0EA;color:var(--mute)}
+.st.wait .ring .v{font-size:20px}
+.st .warnline{font-size:11px;color:var(--warnfg);background:var(--warnbg);border-radius:6px;padding:3px 6px;text-align:center}
+
+/* ===== F · Barra en vivo (como las "actividades en vivo" del celular) + deslizar para empezar ===== */
+.agenda{display:flex;flex-direction:column;gap:8px;padding:0 20px;flex:1;overflow:hidden}
+.hour{font:700 12px Barlow;letter-spacing:.08em;color:var(--mute);margin-top:4px}
+.it{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.it .l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.it .l1 b{font-size:15px}
+.it .slim{height:4px;border-radius:2px;background:#e6ebe3;overflow:hidden} .it .slim i{display:block;height:100%;background:var(--g)}
+.it .slim.soon i{background:var(--warn)} .it .slim.over i{background:var(--red)}
+.slide{position:relative;height:48px;border-radius:999px;background:var(--free);border:1.5px solid #cfe6d6;display:flex;align-items:center;overflow:hidden}
+.slide .knob{width:42px;height:42px;margin-left:2px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 18px Barlow;flex:none}
+.slide .txt{flex:1;text-align:center;font:700 14px Barlow;color:var(--g);letter-spacing:.02em}
+.slide .txt span{opacity:.5}
+.live{position:absolute;left:12px;right:12px;bottom:26px;z-index:4;background:#0f1a14;color:#fff;border-radius:22px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.live .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);flex:none;box-shadow:0 0 0 4px rgba(200,242,90,.2)}
+.live .t{flex:1;line-height:1.2} .live .t small{display:block;color:#a9c3b2;font-size:12px}
+.live .m{font:800 28px/1 "Barlow Condensed";color:#FFCB52;font-variant-numeric:tabular-nums}
+.livelist{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.lrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lrow .m{font:800 30px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;grid-row:span 2}
+.lrow .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#e6ebe3;overflow:hidden;margin-top:4px} .lrow .bar i{display:block;height:100%;background:var(--g)}
+.lrow.soon .m{color:var(--warnfg)} .lrow.soon .bar i{background:var(--warn)}
+.lrow.over .m{color:var(--red)} .lrow.over .bar i{background:var(--red)}
+.snack{position:absolute;left:12px;right:12px;bottom:26px;z-index:7;background:#14231A;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.snack .undo{color:var(--lime);font-weight:700;background:none;border:0;font-size:14px;min-height:44px;padding:0 4px}
+.snack .chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.snack .chips span{height:34px;padding:0 10px;border-radius:999px;border:1.5px solid #3a5243;font:600 13px Barlow;display:inline-flex;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== v3: variantes extra ===== */
+.mring{width:48px;height:48px;position:relative;flex:none}
+.mring svg{width:48px;height:48px;transform:rotate(-90deg)}
+.mring span{position:absolute;inset:0;display:grid;place-items:center;font:800 16px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.slist{display:flex;flex-direction:column;gap:8px;padding:0 20px}
+.srow{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px}
+.srow .n b{font-size:15px} .srow .n p{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.srow .right{text-align:right;font-size:11px;color:var(--mute);line-height:1.3}
+.srow .right b{display:block;color:var(--ink);font-size:12px}
+.srow.over{border-color:var(--red);background:#fffafa} .srow.soon{border-color:var(--warn);background:#fffdf6}
+.sec{font:700 12px Barlow;letter-spacing:.08em;color:var(--mute);padding:6px 20px 4px;display:flex;justify-content:space-between}
+.wide{margin:0 20px 8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.wide .top2{display:flex;justify-content:space-between;align-items:baseline}
+.wide .mm{font:800 30px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.wide .bar{height:8px;border-radius:4px;background:#e6ebe3;overflow:hidden;margin:6px 0 4px} .wide .bar i{display:block;height:100%;background:var(--g)}
+.wide.over{border-color:var(--red)} .wide.over .mm{color:var(--red)} .wide.over .bar i{background:var(--red)}
+.wide.soon{border-color:var(--warn)} .wide.soon .mm{color:var(--warnfg)} .wide.soon .bar i{background:var(--warn)}
+.wide .foot{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.kt{border-radius:18px;padding:12px;min-height:150px;display:flex;flex-direction:column;gap:2px;border:1.5px solid transparent}
+.kt .c{font:700 14px Barlow;opacity:.85} .kt .w{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt .big{font:800 52px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;margin-top:auto}
+.kt .big small{font-size:18px}
+.kt .s{font-size:11px;opacity:.85;border-top:1px solid currentColor;padding-top:5px;margin-top:4px}
+.kt.over{background:var(--red);color:#fff} .kt.soon{background:#F2B233;color:#2a1d00} .kt.play{background:var(--g);color:#fff}
+.kt.wait{background:#fff;border-color:var(--line);color:var(--ink)} .kt.wait .big{font-size:30px;color:var(--mute)}
+.kt .btn{height:40px;margin-top:6px}
+.strip{display:flex;gap:8px;padding:0 20px 10px;overflow:hidden;flex:none}
+.sc{flex:none;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px}
+.sc .mring,.sc .mring svg{width:40px;height:40px} .sc .mring span{font-size:14px}
+.sc b{font-size:13px;display:block;line-height:1.1} .sc small{font-size:11px;color:var(--mute)}
+.sc.over{border-color:var(--red);background:var(--redbg)} .sc.soon{border-color:var(--warn);background:var(--warnbg)}
+.hold{position:relative;height:48px;border-radius:12px;background:var(--g);color:#fff;font:700 15px Barlow;display:flex;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+.hold i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.22)}
+.hold span{position:relative}
+.it .rt{display:flex;align-items:center;gap:10px}
+.pills{position:absolute;left:12px;right:12px;bottom:26px;z-index:4;display:flex;gap:8px}
+.pl{flex:1;border-radius:20px;padding:10px 12px;display:flex;align-items:center;gap:8px;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.pl b{display:block;font-size:13px;line-height:1.1} .pl small{font-size:11px;opacity:.85}
+.pl .m{font:800 26px/1 "Barlow Condensed";margin-left:auto;font-variant-numeric:tabular-nums}
+.pl.over{background:var(--red)} .pl.soon{background:#0f1a14} .pl.soon .m{color:#FFCB52}
+.pl.more{flex:none;background:#0f1a14;width:52px;justify-content:center;font:700 14px Barlow}
+.seg{display:flex;background:#E6E9E1;border-radius:12px;padding:3px;margin:0 20px 10px;flex:none}
+.seg span{flex:1;height:38px;display:grid;place-items:center;border-radius:10px;font:700 14px Barlow;color:var(--mute)}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.opt{margin:0 20px 10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:24px 1fr 88px;gap:10px;align-items:center}
+.opt.on{border-color:var(--g);box-shadow:0 0 0 3px rgba(15,122,61,.12)}
+.opt .rb{width:22px;height:22px;border-radius:50%;border:2px solid #9aa79f}
+.opt.on .rb{border:7px solid var(--g)}
+.opt b{font-size:15px} .opt p{font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px}
+.opt .pv{height:70px;border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:5px;display:grid;gap:3px}
+.pv.st4{grid-template-columns:1fr 1fr} .pv.st4 i{border-radius:5px;background:#fff;border:1px solid var(--line)}
+.pv.st4 i:nth-child(1){background:var(--redbg);border-color:var(--red)} .pv.st4 i:nth-child(2){background:var(--warnbg);border-color:var(--warn)}
+.pv.ag{grid-template-rows:repeat(3,1fr) 14px} .pv.ag i{border-radius:4px;background:#fff;border:1px solid var(--line)} .pv.ag i:last-child{background:#0f1a14;border-radius:7px}
+.cfg-l{font:700 12px Barlow;letter-spacing:.08em;color:var(--mute);padding:10px 20px 6px}
+.radios{margin:0 20px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.radios div{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 12px;border-bottom:1px solid var(--line);font-size:14px}
+.radios div:last-child{border-bottom:0}
+.radios .ck{color:var(--g);font-weight:800}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Todas las propuestas</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">01 ·</span> Pasto — contador del turno, v3</h1>
+    <p class="concept">Más variantes de <b>E · Estaciones</b> y <b>F · Agenda con barra en vivo</b>, y la pantalla de <b>Configuración</b> donde el club elige cómo verlo. Mismo ejemplo: Club Los Aromos, martes 2/12, 21:35. Las anteriores siguen en <a href="01-pasto-contador-turno.html">v1</a> y <a href="01-pasto-contador-turno-v2.html">v2</a>.</p>
+    <dl>
+      <dt>Estaciones</dt><dd>E3 lista compacta (para clubes con muchas canchas) · E4 agrupada por deporte con barra · E5 tarjetas a todo color, como una pantalla de cocina.</dd>
+      <dt>Agenda en vivo</dt><dd>F4 tira de contadores arriba · F5 "mantené apretado" para empezar, con el contador en la tarjeta · F6 dos pastillas abajo cuando hay más de una cosa urgente.</dd>
+      <dt>Configuración</dt><dd>C1 elegir la vista y cómo se marca "Empezó" · C2 cambiar de vista rápido desde la misma agenda.</dd>
+    </dl>
+  </div>
+  <div>
+    <h3>Cómo conviven las dos</h3>
+    <ul class="pros"><li>Las dos usan los mismos datos y el mismo contador: solo cambia la forma de mostrarlo.</li><li>En Configuración se elige la vista <b>por defecto</b>; arriba de la agenda hay un selector "Agenda / Canchas" para cambiar en el momento.</li><li>"Empezó" se puede marcar tocando, deslizando o manteniendo apretado: también se elige en Configuración.</li></ul>
+    <h3>A decidir</h3>
+    <ul class="cons"><li>¿La elección es de cada encargado/dispositivo (el del mostrador usa Canchas, el dueño en el celular usa Agenda) o una sola para todo el club? Propuesta: por dispositivo.</li></ul>
+  </div>
+</header>
+
+<!-- ============ E ============ -->
+<section class="canvas-section">
+  <h2>Estaciones: más variantes</h2>
+  <div class="frames">
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos · 21:35</p><h1>En cancha</h1></div>
+        <div class="seg"><span>Agenda</span><span class="on">Canchas</span></div>
+        <div class="slist" id="e3"></div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">E3 · Lista compacta <span>— una fila por cancha, entran 8–10 sin scrollear</span></p>
+    </div>
+
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos · 21:35</p><h1>En cancha</h1></div>
+        <div class="seg"><span>Agenda</span><span class="on">Canchas</span></div>
+        <p class="sec"><span>FÚTBOL 5</span><span>2 canchas</span></p>
+        <div class="wide"><div class="top2"><span><b>Cancha 1</b> <span class="sm mute">· Martín Gómez</span></span><span class="mm">37'</span></div><div class="bar"><i style="width:38%"></i></div><div class="foot"><span>termina 22:12 · <span style="color:var(--warnfg)">⚠ se pisa 12'</span></span><span>sigue <b style="color:var(--ink)">22:00</b></span></div></div>
+        <div class="wide"><div class="top2"><span><b>Cancha 2</b> <span class="sm mute">· Rodrigo Paz</span></span><button class="btn go" style="height:40px">▶ Empezó</button></div><div class="foot" style="margin-top:6px"><span style="color:var(--warnfg);font-weight:600">reservado 21:00 · hace 35'</span><span>sigue <b style="color:var(--ink)">22:00</b></span></div></div>
+        <p class="sec"><span>PÁDEL</span><span>2 canchas</span></p>
+        <div class="wide soon"><div class="top2"><span><b>Cancha 3</b> <span class="sm mute">· Lucía Fernández</span></span><span class="mm">3'</span></div><div class="bar"><i style="width:97%"></i></div><div class="foot"><span>termina 21:38</span><span>sigue <b style="color:var(--ink)">23:00</b></span></div></div>
+        <div class="wide"><div class="top2"><span><b>Cancha 4</b> <span class="sm mute">· Sofía Ruiz</span></span><button class="btn go" style="height:40px">▶ Empezó</button></div><div class="foot" style="margin-top:6px"><span>reservado 21:30 · hace 5'</span><span>nada más hoy</span></div></div>
+        <p class="sec"><span>TENIS</span><span>1 cancha</span></p>
+        <div class="wide over"><div class="top2"><span><b>Cancha 5</b> <span class="sm mute">· Juan Pérez</span></span><span class="mm">+4'</span></div><div class="bar"><i style="width:100%"></i></div><div class="foot"><span style="color:var(--red)">terminó 21:31</span><span>sigue <b style="color:var(--ink)">22:00</b></span></div></div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">E4 · Agrupada por deporte <span>— barra en vez de anillo, en el orden de las canchas</span></p>
+    </div>
+
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos · 21:35</p><h1>En cancha</h1></div>
+        <div class="seg"><span>Agenda</span><span class="on">Canchas</span></div>
+        <div class="kgrid">
+          <div class="kt over"><span class="c">Cancha 5 · TERMINÓ</span><span class="w">Juan Pérez</span><span class="big">+4<small>'</small></span><span class="s">Sigue 22:00 · Carla M.</span></div>
+          <div class="kt soon"><span class="c">Cancha 3 · TERMINA</span><span class="w">Lucía Fernández</span><span class="big">3<small>'</small></span><span class="s">Sigue 23:00 · Pablo D.</span></div>
+          <div class="kt play"><span class="c">Cancha 1 · EN JUEGO</span><span class="w">Martín · ⚠ se pisa 12'</span><span class="big">37<small>'</small></span><span class="s">Sigue 22:00 · Los del laburo</span></div>
+          <div class="kt wait"><span class="c">Cancha 2 · ESPERANDO</span><span class="w">Rodrigo Paz</span><span class="big">21:00</span><button class="btn go">▶ Empezó</button></div>
+          <div class="kt wait"><span class="c">Cancha 4 · ESPERANDO</span><span class="w">Sofía Ruiz</span><span class="big">21:30</span><button class="btn go">▶ Empezó</button></div>
+        </div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">E5 · A todo color <span>— el estado se ve de lejos; también dice el estado en texto</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ F ============ -->
+<section class="canvas-section">
+  <h2>Agenda con barra en vivo: más variantes</h2>
+  <div class="frames">
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos</p><h1>Hoy · mar 2/12</h1></div>
+        <div class="seg"><span class="on">Agenda</span><span>Canchas</span></div>
+        <div class="strip" id="f4"></div>
+        <div class="agenda">
+          <p class="hour">21:00</p>
+          <div class="it"><div class="l1"><b>Martín Gómez</b><span class="disp num" style="font-size:22px">37 min</span></div><p class="sm mute">Cancha 1 · termina 22:12 · <span style="color:var(--warnfg)">⚠ se pisa 12'</span></p><div class="slim"><i style="width:38%"></i></div></div>
+          <div class="it"><div class="l1"><b>Rodrigo Paz</b><button class="btn go" style="height:40px">▶ Empezó</button></div><p class="sm mute">Cancha 2 · 21:00–22:00 · <span style="color:var(--warnfg);font-weight:600">hace 35'</span></p></div>
+          <p class="hour">21:30</p>
+          <div class="it"><div class="l1"><b>Sofía Ruiz</b><button class="btn go" style="height:40px">▶ Empezó</button></div><p class="sm mute">Cancha 4 · 21:30–23:00</p></div>
+          <p class="hour">22:00</p>
+          <div class="it"><div class="l1"><b>Los del laburo</b><span class="badge b-rec">Turno fijo</span></div><p class="sm mute">Cancha 1 · 22:00–23:00</p></div>
+        </div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">F4 · Tira de contadores arriba <span>— lo que está en juego queda pegado arriba al scrollear</span></p>
+    </div>
+
+    <div class="frame">
+      <div class="phone"><div class="screen app" style="position:relative">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos</p><h1>Hoy · mar 2/12</h1></div>
+        <div class="seg"><span class="on">Agenda</span><span>Canchas</span></div>
+        <div class="agenda">
+          <p class="hour">20:00 – 20:30</p>
+          <div class="it" style="border-color:var(--red)"><div class="l1"><div><b>Juan Pérez</b><p class="sm mute">Cancha 5 · terminó 21:31</p></div><div class="mring" id="r1"></div></div></div>
+          <div class="it" style="border-color:var(--warn)"><div class="l1"><div><b>Lucía Fernández</b><p class="sm mute">Cancha 3 · termina 21:38</p></div><div class="mring" id="r2"></div></div></div>
+          <p class="hour">21:00</p>
+          <div class="it"><div class="l1"><div><b>Martín Gómez</b><p class="sm mute">Cancha 1 · termina 22:12 · <span style="color:var(--warnfg)">⚠ se pisa</span></p></div><div class="mring" id="r3"></div></div></div>
+          <div class="it"><div class="l1"><div><b>Rodrigo Paz</b><p class="sm mute">Cancha 2 · 21:00 · <span style="color:var(--warnfg);font-weight:600">hace 35'</span></p></div></div>
+            <div class="hold"><i style="width:58%"></i><span>Mantené apretado: empezaron</span></div></div>
+          <p class="hour">21:30</p>
+          <div class="it"><div class="l1"><div><b>Sofía Ruiz</b><p class="sm mute">Cancha 4 · 21:30</p></div></div><div class="hold"><span>Mantené apretado: empezaron</span></div></div>
+        </div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">F5 · Mantener apretado <span>— el botón se llena en 1 s; soltar antes no marca nada</span></p>
+    </div>
+
+    <div class="frame">
+      <div class="phone"><div class="screen app" style="position:relative">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos</p><h1>Hoy · mar 2/12</h1></div>
+        <div class="seg"><span class="on">Agenda</span><span>Canchas</span></div>
+        <div class="agenda">
+          <p class="hour">21:00</p>
+          <div class="it"><div class="l1"><b>Martín Gómez</b><span class="disp num" style="font-size:22px">37 min</span></div><p class="sm mute">Cancha 1 · termina 22:12 · <span style="color:var(--warnfg)">⚠ se pisa 12'</span></p><div class="slim"><i style="width:38%"></i></div></div>
+          <div class="it"><div class="l1"><b>Rodrigo Paz</b><button class="btn go" style="height:40px">▶ Empezó</button></div><p class="sm mute">Cancha 2 · 21:00–22:00 · <span style="color:var(--warnfg);font-weight:600">hace 35'</span></p></div>
+          <p class="hour">21:30</p>
+          <div class="it"><div class="l1"><b>Sofía Ruiz</b><button class="btn go" style="height:40px">▶ Empezó</button></div><p class="sm mute">Cancha 4 · 21:30–23:00</p></div>
+          <p class="hour">22:00</p>
+          <div class="it"><div class="l1"><b>Los del laburo</b><span class="badge b-rec">Turno fijo</span></div><p class="sm mute">Cancha 1 · 22:00–23:00</p></div>
+        </div>
+        <div class="pills">
+          <div class="pl over"><div><b>Cancha 5</b><small>terminó</small></div><span class="m">+4'</span></div>
+          <div class="pl soon"><div><b>Cancha 3</b><small>termina</small></div><span class="m">3'</span></div>
+          <div class="pl more">+1</div>
+        </div>
+        <div class="homebar" style="color:#fff"></div>
+      </div></div>
+      <p class="frame-label">F6 · Dos pastillas <span>— si hay una pasada y otra por terminar, se ven las dos</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Configuración ============ -->
+<section class="canvas-section">
+  <h2>Configuración <small>el club elige cómo lo ve</small></h2>
+  <div class="frames">
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">‹ Configuración</p><h1>Turnos en juego</h1></div>
+        <p class="cfg-l">CÓMO QUERÉS VER LA AGENDA DE HOY</p>
+        <div class="opt"><span class="rb"></span><div><b>Agenda con barra en vivo</b><p>La lista de turnos de siempre, con lo que termina primero fijo abajo.</p></div><div class="pv ag"><i></i><i></i><i></i><i></i></div></div>
+        <div class="opt on"><span class="rb"></span><div><b>Canchas</b><p>Una tarjeta por cancha con su contador. Ideal para la compu o tablet del mostrador.</p></div><div class="pv st4"><i></i><i></i><i></i><i></i></div></div>
+        <p class="cfg-l">PARA MARCAR "EMPEZÓ"</p>
+        <div class="radios"><div>Tocar el botón <span></span></div><div>Deslizar <span class="ck">✓</span></div><div>Mantener apretado <span></span></div></div>
+        <p class="cfg-l">AVISAR CUANDO FALTAN</p>
+        <div class="radios"><div>5 minutos <span class="ck">✓</span></div><div>10 minutos <span></span></div></div>
+        <p class="sm mute" style="padding:10px 20px">Se guarda en este celular. Cada encargado puede elegir la suya.</p>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">C1 · Elegir la vista <span>— con un dibujito de cada una</span></p>
+    </div>
+
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos</p><h1>Hoy · mar 2/12</h1></div>
+        <div class="seg"><span>Agenda</span><span class="on">Canchas</span></div>
+        <div class="stations" id="c2"></div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">C2 · Cambiar en el momento <span>— el selector arriba de la agenda; Configuración solo fija cuál abre primero</span></p>
+    </div>
+  </div>
+</section>
+
+<script>
+const C = (r) => 2 * Math.PI * r;
+const ring = (size, r, w, pct, color, dashed) => `<svg viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#e6ebe3" stroke-width="${w}" ${dashed ? 'stroke-dasharray="4 4"' : ''}/>${pct ? `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C(r)}" stroke-dashoffset="${C(r) * (1 - pct)}"/>` : ''}</svg>`;
+const mini = (pct, color, txt, dashed) => `<div class="mring">${ring(48, 20, 6, pct, color, dashed)}<span style="color:${color === 'var(--g)' ? 'var(--ink)' : color}">${txt}</span></div>`;
+const rows = [
+  ['over', 1, 'var(--red)', "+4'", 'Cancha 5', 'Juan Pérez · terminó 21:31', '22:00', 'Carla M.'],
+  ['soon', .03, 'var(--warnfg)', "3'", 'Cancha 3', 'Lucía Fernández · 21:38', '23:00', 'Pablo D.'],
+  ['play', .62, 'var(--g)', "37'", 'Cancha 1', 'Martín · ⚠ se pisa 12\'', '22:00', 'Los del laburo'],
+  ['wait', 0, '', '', 'Cancha 2', 'Rodrigo Paz · 21:00, hace 35\'', '22:00', 'Ana T.'],
+  ['wait', 0, '', '', 'Cancha 4', 'Sofía Ruiz · 21:30, hace 5\'', '', ''],
+];
+document.getElementById('e3').innerHTML = rows.map(([c, p, col, t, n, w, nh, nw]) => `<div class="srow ${c}">${c === 'wait' ? mini(0, '', '', true) : mini(p, col, t)}<div class="n"><b>${n}</b><p>${w}</p></div>${c === 'wait' ? '<button class="btn go" style="height:40px;padding:0 10px">▶ Empezó</button>' : `<div class="right">sigue<b>${nh} ${nw}</b></div>`}</div>`).join('');
+document.getElementById('f4').innerHTML = rows.filter((r) => r[0] !== 'wait').map(([c, p, col, t, n, w]) => `<div class="sc ${c}">${mini(p, col, t)}<div><b>${n}</b><small>${w.split(' · ')[0]}</small></div></div>`).join('');
+document.getElementById('r1').outerHTML = mini(1, 'var(--red)', "+4'");
+document.getElementById('r2').outerHTML = mini(.03, 'var(--warnfg)', "3'");
+document.getElementById('r3').outerHTML = mini(.62, 'var(--g)', "37'");
+/* C2: las estaciones de la v2, chicas. */
+const C76 = C(32), big = (pct, color) => `<svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="#e6ebe3" stroke-width="8"/><circle cx="38" cy="38" r="32" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C76}" stroke-dashoffset="${C76 * (1 - pct)}"/></svg>`;
+document.getElementById('c2').innerHTML = [
+  ['over', 'Cancha 5', 'PASADO', big(1, 'var(--red)'), "+4'<small>21:31</small>", 'Juan Pérez'],
+  ['soon', 'Cancha 3', 'TERMINA', big(.03, 'var(--warn)'), "3'<small>21:38</small>", 'Lucía Fernández'],
+  ['play', 'Cancha 1', 'EN JUEGO', big(.62, 'var(--g)'), "37'<small>22:12</small>", 'Martín Gómez'],
+  ['wait', 'Cancha 2', 'ESPERANDO', '<svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="#e6ebe3" stroke-width="8" stroke-dasharray="6 6"/></svg>', "21:00<small>hace 35'</small>", 'Rodrigo Paz'],
+].map(([c, n, s, r, v, who]) => `<div class="st ${c}"><div class="hd"><b>${n}</b><span class="state">${s}</span></div><div class="ring">${r}<div class="v"><span>${v}</span></div></div><p class="who">${who}</p></div>`).join('');
+</script>
+</body>
+</html>

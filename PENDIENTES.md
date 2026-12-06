@@ -112,16 +112,13 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🟢 **Marca de pedido de turno fijo en la tarjeta de la agenda.** Hoy el pedido solo se ve al abrir el detalle del turno; una marca chica (ícono) lo haría visible de un vistazo.
 - [x] 🔴 **Avisarle al jugador cuando el club cancela su turno.** Hecho el 2026-12-05 (CY-dashboard#10): después de cancelar o rechazar desde el detalle, el panel muestra "Avisarle por WhatsApp" con el mensaje ya escrito (día, hora, cancha y club), sin costo. No se ofrece en la cancelación en lote de la alerta de ráfaga (son reservas sospechosas) ni al reabrir una cancelada después: para eso la API tendría que mandar `cancelledBy` en la vista del panel.
 - [ ] 🔴 **Bloquear todo el día o varias canchas juntas (lluvia).** Hoy un bloqueo dura 2 horas como máximo y es de una sola cancha: un día de lluvia son decenas de cargas. Elegir canchas y rango (o "todo el día") y, si ya hay turnos, mostrarlos para cancelarlos y avisar. Toca también la API.
-- [ ] 🟡 **Contador del turno en juego.** Los turnos casi nunca empiezan a la hora: arrancan 5, 10 o 15 minutos tarde, y hoy el encargado no tiene cómo saber cuándo se termina el tiempo de cada cancha.
-  **Qué hay que hacer:**
-  - En la agenda del día, cada turno tiene un botón "Empezó". El encargado lo toca cuando los jugadores entran a la cancha.
-  - Arranca un contador con la duración del turno (60, 90… minutos), contada desde ese momento y no desde la hora reservada. Se ve en la tarjeta del turno: "Faltan 23 min".
-  - La hora real de inicio se guarda en la reserva (la API necesita un campo nuevo y un endpoint para marcarla). Así el contador sigue igual si se recarga la página o se abre en otro dispositivo, y a futuro sirve para medir cuánto se atrasan los turnos.
-  - Se puede corregir si se tocó sin querer.
-  - Se ve bien en el celular, que es donde lo mira el encargado.
-  **Está lista cuando** el encargado toca "Empezó" a las 21:12 en un turno de 60 minutos, y el contador marca el final a las 22:12, aunque recargue la página.
-  **A decidir entre los dos:** qué pasa si el turno que sigue en esa cancha ya está por empezar. ¿El contador avisa que se pisa con el próximo, o se juega igual el tiempo completo?
-  **Después (no entra en esta tarjeta):** cuando el contador llega a cero, sonar por el parlante de la computadora y mostrar una notificación del sistema ("Cancha 2: terminó el turno"). Necesita que el navegador dé permiso para notificar y que el panel esté abierto.
+- [ ] 🟡 **Contador del turno en juego.** En revisión (2026-12-06): CY-backend#16 (API) y CY-dashboard#15 (panel), plan y diseños en CY-workspace#16 (`docs/planes/2026-12-06-contador-turno.md`). Marcar hecho al mergear.
+  - El encargado marca "Empezó" (deslizando en la agenda, con un toque en Canchas) y el contador cuenta la duración del turno desde ahí. La hora real queda guardada en la reserva: sobrevive a recargas y se ve en otros dispositivos.
+  - Dos vistas que cada dispositivo elige en Club: **Agenda con barra en vivo** y **Canchas** (una tarjeta por cancha, la más urgente primero). Selector "Agenda | Canchas" en Hoy.
+  - Decidido: si se pisa con el siguiente turno se juega completo y el panel solo avisa; "Empezó" cuenta como "vino"; un turno pasado se sigue viendo hasta que empieza el siguiente o 30 min después.
+- [ ] 🟢 **Avisos verdes del panel con poco contraste.** Los avisos de éxito (`richColors` de sonner) dan 4,25:1 (verde sobre verde claro a 13 px) y AA pide 4,5:1. Ya estaba antes del contador. Se arregla con un color de éxito propio o sacando `richColors` del `Toaster` en `app/providers.tsx`.
+- [ ] 🟢 **Aviso de arriba estirado un instante.** Si sale un aviso arriba mientras está el de "Empezó" abajo, durante la animación de entrada (~0,4 s) el de arriba se ve como una caja vacía alta. Opción: un segundo `Toaster` con `id` para los avisos de abajo.
+- [ ] 🟢 **Aviso con sonido cuando termina un turno.** Cuando el contador llega a cero, sonar por el parlante de la computadora y mostrar una notificación del sistema ("Cancha 2: terminó el turno"). Necesita permiso del navegador para notificar y el panel abierto. Va después del contador.
 - [x] 🔴 **Pulir el panel antes del piloto.** Hecho el 2026-12-05 (CY-dashboard#8):
   - En "Nuevo", el precio se precarga de la franja al elegir la hora, la cancha o el día, salvo que el encargado lo haya escrito a mano.
   - Botón "Ver canceladas (n)" en la agenda, con la marca "Cancelado" en la tarjeta y en el detalle.
