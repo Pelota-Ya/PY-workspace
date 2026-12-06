@@ -94,3 +94,13 @@ Los turnos arrancan tarde. El encargado marca **"Empezó"** cuando los jugadores
 ## Riesgos
 - Reloj del dispositivo atrasado/adelantado: el contador se calcula con la hora local. Si aparece el problema, calcular el desfase con la hora del servidor (header `Date`).
 - Deslizar puede ser incómodo para algunos encargados: si en la prueba con clubes piloto molesta, sumar la opción "tocar" de la v3.
+
+## Decisiones tomadas al implementar (2026-12-06)
+- **Configuración** vive en Club → "Turnos en juego: cómo ver Hoy" (el panel no tiene pantalla de configuración aparte). Se guarda en `localStorage` (`cy:vista-hoy`).
+- El selector "Agenda | Canchas" cambia la vista solo en el momento; la que queda fija es la de Configuración.
+- El aviso "Deshacer / ¿Empezaron antes?" sale **arriba** (donde salen todos los avisos del panel), no abajo como en F3: abajo chocaba con la barra en vivo y la navegación.
+- La hora de inicio se acepta hasta **15 min antes** del turno (no 2 h como decía el plan): es la misma ventana en la que aparece el botón.
+- "Empezó" y su corrección tienen el mismo tope que "no vino": turnos de hasta 7 días atrás.
+- Dar de baja un turno fijo no cancela una fecha que ya marcaron "Empezó".
+- En Canchas, si el turno anterior está pasado y el siguiente ya se puede empezar, la tarjeta muestra "Empezó <nombre>" para el siguiente.
+- El aviso rojo "X terminó" se cierra con "Listo" en ese dispositivo hasta recargar.
