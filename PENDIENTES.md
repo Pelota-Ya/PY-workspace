@@ -32,7 +32,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🔴 **Prueba completa con celulares reales.** En el entorno de prueba publicado (no en local), con un Android y un iPhone: reservar desde un link de WhatsApp, cancelar, cargar un turno por teléfono, bloquear por lluvia, crear un turno fijo y recibir el aviso. Anotar cada problema como tarea.
 - [ ] 🔴 **Backups de la base y aviso si algo se cae.** Backup diario automático y una restauración probada de verdad. Monitoreo de `/health` con aviso al celular, y registro de errores de la API y las webs (por ejemplo Sentry), sin datos personales.
 - [ ] 🔴 **Cargar los clubes piloto y acompañar la primera semana.** Dar de alta cada club, cargar canchas, precios y turnos fijos con el encargado al lado, dejar el link en la respuesta automática de WhatsApp Business y hablar con el club todos los días de la primera semana.
-- [ ] 🔴 **Cargar el WhatsApp del equipo en el panel al deployar.** El "Escribinos" del login del panel ("¿Te olvidaste la contraseña?") y el de "tu usuario no tiene ningún club" ya son links a WhatsApp con el mensaje escrito, pero leen `NEXT_PUBLIC_SUPPORT_WHATSAPP` y hoy está vacía, así que se ven como texto. Al deployar el dashboard: elegir el número del equipo (con código de país, ej. `+5491123456789`) y cargarlo en Vercel para preview y producción. Está listo cuando en producción "Escribinos" abre WhatsApp con el número del equipo.
+- [ ] 🔴 **Cargar el WhatsApp del equipo en el panel al deployar.** El "Escribinos" del login del panel ("¿Te olvidaste la contraseña?"), el de "tu usuario no tiene ningún club" y el de la portada de la web del jugador ("¿Tenés un club? Escribinos para sumarlo") ya son links a WhatsApp con el mensaje escrito, pero leen `NEXT_PUBLIC_SUPPORT_WHATSAPP` y hoy está vacía, así que se ven como texto. Al deployar el dashboard y el frontend: elegir el número del equipo (con código de país, ej. `+5491123456789`) y cargarlo en Vercel en los dos proyectos, para preview y producción. Está listo cuando en producción "Escribinos" abre WhatsApp con el número del equipo.
 - [ ] 🔴 **Dominio `canchaya.com.ar`** y subdominios (`panel.`, `api.`, `admin.`).
 - [ ] 🔴 🧭 **Registrar la marca en el INPI** antes de mostrar la app en público (mixta, clases 42 y 9).
 - [ ] 🟡 **Que tu socio instale lo necesario en su máquina:** Node 24 (`nvm use 24`), `npm install -g @upstash/context7-mcp` y Docker Desktop.
@@ -65,7 +65,11 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [x] 🔴 **Alta de clubes desde el admin.** Decidido el 2026-12-02: se completa en el celular durante la visita de venta. Datos, dueño, canchas, horarios y precios; editar, suspender y dar de baja. **Hecho y mergeado en `develop` entre el 2026-12-02 y el 2026-12-04** (CY-backend#4 y #7, CY-admin#2, #3 y #4). Con el club suspendido, la web del jugador muestra una pantalla de "club pausado" con el WhatsApp del club (CY-frontend#5).
 - [ ] 🔴 **Link para que el dueño cree o cambie su contraseña.** Hoy la escribe en el celular del vendedor, y si se la olvida no hay forma de recuperarla (el login dice "Escribinos y te la reseteamos"). Mandarle por WhatsApp un link de un solo uso: la elige en su teléfono y queda adentro de su panel.
 - [x] 🟡 **Alta, baja y edición de canchas y franjas de precio**, solo para el dueño. Hecho el 2026-12-05 (CY-backend#9): `POST` y `PUT /clubs/:clubId/courts`, con las franjas dentro de la cancha. Para dar de baja una cancha se la desactiva. Rechaza franjas que se pisan el mismo día (`SCHEDULE_OVERLAP`). Si al achicar el horario quedan reservas afuera, responde 409 `BOOKINGS_OUTSIDE_SCHEDULE` hasta que el dueño confirme; esas reservas conservan su precio. La edición de canchas que usaba el admin pasó a un `CourtEditorService` compartido.
-- [ ] 🟡 **Alta, baja y edición de turnos fijos:** crear, pausar, dar de baja y saltear una fecha. Endpoint para marcar un conflicto como resuelto.
+- [x] 🟡 **Alta, baja y edición de turnos fijos:** crear, dar de baja y saltear una fecha. Endpoint para marcar un conflicto como resuelto. Decidido el 2026-12-05: no hay "pausar" (para vacaciones se saltean fechas), y si alguna fecha choca con otro turno, un bloqueo u otro turno fijo, no se crea y se dice con cuál choca (`RECURRING_CLASH`). Hecho en la API el 2026-12-05 (rama `feat/recurring-bookings-crud`): `/clubs/:clubId/recurring-bookings` (listar, crear, `/end`, `/skip`) y `/recurring-conflicts/:id/resolve`, con las fechas agendadas en el momento. La edición va aparte (ítem siguiente).
+- [ ] 🟡 **Editar un turno fijo.** Cambiar día, hora, duración, cancha, cliente, nombre o precio de un turno fijo que ya existe, sin darlo de baja y crearlo de nuevo.
+  **Qué hay que hacer:** si cambia día, hora, duración o cancha, se cancelan sus fechas futuras ya agendadas y se agendan las nuevas en el momento. Si alguna fecha nueva choca, no se guarda nada y se dice con qué turno choca (mismo criterio que el alta). Si cambia solo el nombre, el cliente o el precio, se actualizan las fechas futuras sin cancelarlas.
+  **Está lista cuando** el encargado puede pasar "los del martes 21:00" al jueves 22:00 por la API, y en la agenda aparecen las nuevas fechas y desaparecen las viejas.
+- [ ] 🟢 **Avisar si una reserva o un bloqueo lejano choca con un turno fijo.** Un turno fijo no se crea si choca con algo, pero al revés no pasa lo mismo: una reserva manual o un bloqueo cargado a más de 4 semanas sobre el horario de un turno fijo se guarda sin aviso, y el choque recién aparece cuando el job llega a esa fecha. Al cargarlo, avisar con qué turno fijo choca (o no dejar, como en el alta). Señalado por el code-reviewer el 2026-12-05.
 - [ ] 🟡 **Aviso al club cuando entra una reserva web.** Email al principio y WhatsApp más adelante (módulo `notifications/`).
 - [ ] 🟡 **Equipo del club:** invitar encargados (rol `staff`) y resetear contraseñas.
 - [ ] 🟡 **Clientes del club:** lista con búsqueda, historial y faltazos.
@@ -76,19 +80,27 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ### Técnico
 
+- [ ] 🟢 **Limpiar pedidos de turno fijo que quedan pendientes.** Si la reserva se cancela o ya se jugó, `bookings.recurring_request` queda en `pending` en la base (la API ya no los muestra: `recurringRequestOf` los lee como null).
+  **Qué hay que hacer:** pasarlos a null al cancelar o desde el job de estados después del turno, y simplificar `recurringRequestOf`.
+  **Está lista cuando** no queda ninguna reserva inactiva con `recurring_request = 'pending'`.
+
 - [x] 🔴 **ESLint en la API.** Hecho el 2026-12-05 (CY-backend#8): `eslint.config.mjs` con las reglas de `typescript-eslint` que usan los tipos, `npm run lint` y el paso Lint en CI.
 - [ ] 🟡 **Test del mapa de acceso** (`auth/tests/access-map.spec.ts`): lista cada ruta con quién puede entrar y falla si alguien abre o cierra una sin querer (skill `/endpoint-seguro`). Incluir las rutas nuevas del freno al acaparamiento: `settings/web-bookings` solo dueño y `customers/:id/trust` con `trust`/`reset` solo dueño (hoy se prueban a nivel de servicio, no por HTTP con un usuario staff).
 - [ ] 🟡 **Dockerfile** para el deploy y que las migraciones corran en el pipeline (nunca a mano en producción).
 
 ## cancha-ya-frontend (jugador)
 
-- [ ] 🔴 **Pulir la web del jugador antes del piloto.** Encontrado probando el 2026-12-02:
-  - Un horario libre que empieza en menos de 30 minutos dice "Ocupado". Tiene que decir que se reserva llamando al club.
-  - En la portada, "¿Tenés un club? Escribinos para sumarlo" no es un link.
-  - No hay página de error propia. El ícono provisorio (`app/icon.svg`) ya está desde el 2026-12-04 (CY-frontend#3); falta el definitivo cuando haya logo.
+- [x] 🔴 **Pulir la web del jugador antes del piloto.** Hecho el 2026-12-05 (CY-frontend#6 y CY-backend#10):
+  - Un horario libre que empieza en menos de la anticipación del club ya no dice "Ocupado": dice "Llamá al club" y llama con un toque. La API manda en cada horario `unavailable` (`taken`, `past` o `too_soon`).
+  - "Escribinos para sumarlo" de la portada es un link a WhatsApp (falta cargar el número al deployar, ítem de Workspace).
+  - Página de error propia (`app/error.tsx`). Falta el ícono definitivo cuando haya logo.
+- [ ] 🟡 **Skeletons de carga en la web del jugador.** Hoy, mientras cargan los datos, la web muestra un "Cargando…" suelto y después la pantalla salta de golpe. En un celular con 4G, que es como llega el jugador desde WhatsApp, se nota. Reemplazarlo por skeletons con la forma real de cada pantalla (bloques grises que pulsan, respetando `prefers-reduced-motion`), con `loading.tsx` donde corresponda. Las pantallas van en la checklist de la tarjeta. Está lista cuando ninguna pantalla muestra "Cargando…" y el contenido aparece sin saltos.
 - [ ] 🔴 🧭 **Política de privacidad y términos.** Pedimos nombre y celular, así que hace falta decir para qué se usan, quién los ve y cómo pedir que se borren (Ley 25.326). Página propia y link al confirmar el turno. Consultar con alguien que sepa si hay que inscribir la base de datos en la AAIP.
 - [ ] 🟡 **PWA:** manifest, íconos y service worker, y ofrecer "instalar" después de la primera reserva (skill `/pwa`).
 - [ ] 🟡 **Preview del link en WhatsApp:** imagen Open Graph dinámica por club y datos estructurados JSON-LD (skill `/link-whatsapp`).
+- [x] 🟡 **Pedir un turno fijo desde la web del jugador.** (2026-12-06: casilla al reservar, pedidos en Turnos fijos con WhatsApp de respuesta, estado en la página de la reserva.) Hoy un turno fijo solo lo carga el club desde el panel: el jugador que quiere "todos los martes a las 21" tiene que pedirlo por WhatsApp y el encargado lo carga a mano.
+  **Qué hay que hacer:** en la web del jugador, al reservar, poder pedir ese horario todas las semanas. El pedido le llega al club para aprobarlo o rechazarlo en el panel (Turnos fijos). Si lo aprueba, se crea el turno fijo con las mismas reglas que el alta del panel (no se crea si alguna fecha choca). El jugador se entera de si se aprobó o no.
+  **Está lista cuando** un jugador pide un turno fijo desde el link del club, el encargado lo aprueba en el panel y las fechas aparecen en la agenda. Toca API, web del jugador y panel.
 - [ ] 🟡 **"Mis turnos":** que el jugador vea sus reservas guardadas en el navegador sin buscar el link.
 - [x] 🟡 **Captcha al reservar (Turnstile invisible) y estado "esperando confirmación del club".** Hecho el 2026-12-01 (CY-frontend#2).
 - [ ] 🟢 **CSP completa.** Hoy solo están `frame-ancestors`, `nosniff` y `Referrer-Policy`.
@@ -97,7 +109,8 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ## cancha-ya-dashboard (club)
 
-- [ ] 🔴 **Avisarle al jugador cuando el club cancela su turno.** Hoy el turno se cancela y nadie le avisa: se presenta igual. Después de cancelar (o rechazar), ofrecer "Avisarle por WhatsApp" con el mensaje ya escrito. No tiene costo.
+- [ ] 🟢 **Marca de pedido de turno fijo en la tarjeta de la agenda.** Hoy el pedido solo se ve al abrir el detalle del turno; una marca chica (ícono) lo haría visible de un vistazo.
+- [x] 🔴 **Avisarle al jugador cuando el club cancela su turno.** Hecho el 2026-12-05 (CY-dashboard#10): después de cancelar o rechazar desde el detalle, el panel muestra "Avisarle por WhatsApp" con el mensaje ya escrito (día, hora, cancha y club), sin costo. No se ofrece en la cancelación en lote de la alerta de ráfaga (son reservas sospechosas) ni al reabrir una cancelada después: para eso la API tendría que mandar `cancelledBy` en la vista del panel.
 - [ ] 🔴 **Bloquear todo el día o varias canchas juntas (lluvia).** Hoy un bloqueo dura 2 horas como máximo y es de una sola cancha: un día de lluvia son decenas de cargas. Elegir canchas y rango (o "todo el día") y, si ya hay turnos, mostrarlos para cancelarlos y avisar. Toca también la API.
 - [ ] 🟡 **Contador del turno en juego.** Los turnos casi nunca empiezan a la hora: arrancan 5, 10 o 15 minutos tarde, y hoy el encargado no tiene cómo saber cuándo se termina el tiempo de cada cancha.
   **Qué hay que hacer:**
@@ -109,13 +122,14 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
   **Está lista cuando** el encargado toca "Empezó" a las 21:12 en un turno de 60 minutos, y el contador marca el final a las 22:12, aunque recargue la página.
   **A decidir entre los dos:** qué pasa si el turno que sigue en esa cancha ya está por empezar. ¿El contador avisa que se pisa con el próximo, o se juega igual el tiempo completo?
   **Después (no entra en esta tarjeta):** cuando el contador llega a cero, sonar por el parlante de la computadora y mostrar una notificación del sistema ("Cancha 2: terminó el turno"). Necesita que el navegador dé permiso para notificar y que el panel esté abierto.
-- [x] 🔴 **Pulir el panel antes del piloto.** Hecho el 2026-12-05 (rama `fix/panel-pilot-polish` de CY-dashboard):
+- [x] 🔴 **Pulir el panel antes del piloto.** Hecho el 2026-12-05 (CY-dashboard#8):
   - En "Nuevo", el precio se precarga de la franja al elegir la hora, la cancha o el día, salvo que el encargado lo haya escrito a mano.
   - Botón "Ver canceladas (n)" en la agenda, con la marca "Cancelado" en la tarjeta y en el detalle.
   - "Clientes" salió del menú y se borró la página "Próximamente" hasta que exista la pantalla.
   - "Escribinos" es un link a WhatsApp (falta cargar el número al deployar, ítem de Workspace) y el resumen dice "1 turno".
-- [ ] 🔴 **El precio del turno manual se guarda mal con punto de miles.** Hoy, si el encargado escribe "38.000" en el precio de "Nuevo", se guarda $38. Si escribe algo inválido ("-500", "abc"), "Guardar turno" no hace nada y no muestra ningún mensaje, porque el formulario no muestra el error del precio. Hay que aceptar el punto de miles, mostrar el error debajo del campo y sumar tests del esquema (`lib/schemas/booking.ts` y `new-booking-sheet.tsx`). Está listo cuando "38.000" guarda $38.000 y "-500" muestra el error. Encontrado por el ui-tester el 2026-12-05.
+- [x] 🔴 **El precio del turno manual se guarda mal con punto de miles.** Hecho el 2026-12-05 (CY-dashboard#9): "38.000" y "$ 38.000" guardan $38.000, el campo muestra su error (negativos, letras, centavos, tope) y el turno manual y el editor de canchas comparten `pesosSchema()` (`lib/schemas/price.ts`), con tests.
 - [ ] 🟡 **Contraste de los toasts del panel.** Los avisos de sonner ("Turno guardado" y los demás) son verde sobre verde claro y no llegan al contraste AA (lo marca axe). Ajustar los colores del `Toaster` con los tokens de Pasto. Está listo cuando axe no marca los toasts.
+- [ ] 🟡 **Campos con error en rojo y asociados al mensaje.** Hoy, cuando un campo del panel tiene error, solo aparece el texto rojo debajo: el borde no cambia, porque `inputClass` (`components/ui-pasto.tsx`) no tiene estilo para `aria-invalid`. Además, en el editor de canchas (`components/club/schedule-fields.tsx`) el error del precio no tiene `id` y el campo no tiene `aria-describedby`, así que un lector de pantalla no los asocia. Sumar `aria-[invalid=true]:border-destructive` a `inputClass` y asociar los errores. También: la tarjeta de un turno "No vino" en la agenda usa `opacity-70` y no llega al contraste AA; atenuarla con colores, como ya se hizo con las canceladas. Está listo cuando un campo con error se ve rojo y axe no marca nada en la agenda. Encontrado por el ui-tester el 2026-12-05.
 - [ ] 🟢 **Mover un turno** de hora o de cancha sin cancelarlo y cargarlo de nuevo.
 - [x] 🔴 **Botón "Cerrar sesión".** Hecho el 2026-12-05 (CY-dashboard#5): está en la barra lateral en la compu, en "Tu club" en el celular y en la pantalla de "No tenés acceso". Cerrar la sesión de verdad del lado del servidor sigue pendiente en la API (`session_version`).
 - [ ] 🟡 **Pantalla de turnos fijos** (hoy dice "Próximamente"): lista por día, alta con vista previa de las próximas 4 fechas y resolución de conflictos (skill `/turnos-fijos-ui`).
@@ -123,7 +137,14 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [x] 🟡 **Editar canchas y precios.** Hecho el 2026-12-05 (CY-dashboard#6 y #7). En la pantalla Club, el dueño puede agregar o editar una cancha, con sus franjas y precios, y desactivarla. Antes de guardar, el panel pide confirmar si hay precios en $0 o si quedan reservas fuera del nuevo horario. El staff solo puede verlas.
 - [x] 🟡 **Marcar "no vino"** desde el detalle del turno, más todo el freno al acaparamiento del lado del panel. Hecho el 2026-12-01 (CY-dashboard#2). El resumen del día ya cuenta los turnos `completed`.
 - [x] 🟡 **Selector de club** para usuarios que manejan más de un club. Hecho el 2026-12-04 (CY-dashboard#4): página `/clubes`, y se recuerda el último club que se usó.
-- [ ] 🟢 **Vista semana / grilla canchas × horas en desktop** (skill `/agenda-grilla`).
+- [ ] 🟢 **Vista semanal y mensual en la Agenda.** Hoy la Agenda muestra un solo día: para ver cómo viene la semana o el mes, el encargado tiene que pasar día por día con las flechas. Sumar un selector Día / Semana / Mes, como en Google Calendar:
+  - **Semana:** columnas con los 7 días y filas por hora, con los turnos y bloqueos ubicados a su hora (en la compu, también la grilla canchas × horas de un día). Tocar un turno abre su detalle y tocar un hueco abre "Nuevo" con día y hora precargados.
+  - **Mes:** calendario con los días del mes y, en cada día, cuántos turnos y huecos libres hay. Tocar un día abre esa fecha en la vista Día.
+  - La vista elegida y la fecha van en la URL (`?vista=semana&fecha=…`), así se puede recargar o compartir.
+  - En el celular, la semana tiene que entrar en 375 px (por ejemplo, 3 días a la vista con deslizamiento) y el mes se tiene que leer sin zoom.
+  - Probablemente hace falta un endpoint de agenda por rango de fechas en la API (hoy es por día), con su test.
+  Está lista cuando el encargado puede ver la semana y el mes desde el celular y la compu, y saltar de ahí al día o al turno. Skill `/agenda-grilla`.
+- [ ] 🟡 **Skeletons de carga en el panel.** Hoy, mientras cargan los datos, el panel muestra un "Cargando…" suelto y después la pantalla salta de golpe. Reemplazarlo por skeletons con la forma real de cada pantalla (bloques grises que pulsan, respetando `prefers-reduced-motion`), con `loading.tsx` donde corresponda. Las pantallas van en la checklist de la tarjeta. Está lista cuando ninguna pantalla del panel muestra "Cargando…" y el contenido aparece sin saltos.
 - [ ] 🟢 **Resumen y métricas del club** (skill `/metricas-club`).
 - [ ] 🟢 **Equipo del club:** invitar encargados, solo para el dueño.
 - [ ] 🟢 **CSP completa.**
@@ -133,6 +154,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🟡 **Conectar con la API real.** Login, Inicio y Clubes ya usan datos reales, mergeados en `develop` el 2026-12-02 (CY-admin#2). Faltan los demás módulos (soporte, auditoría, sistema).
 - [ ] 🔴 **2FA obligatorio para entrar al admin (TOTP), antes del deploy.** El admin entra solo con email y contraseña, para probar en local. **Entra en el MVP 1** porque el admin se usa en las visitas a los clubes. **No se despliega el admin sin esto:** ve datos de todos los clubes y jugadores. Código de 6 dígitos de una app (Google Authenticator o similar), con QR para configurarlo la primera vez, códigos de respaldo y "cerrar todas las sesiones". Toca la API (`/admin/auth`) y la pantalla de login del admin.
 - [ ] 🟡 **Módulos del MVP:** alta asistida de un club, soporte (buscar reservas, "entrar como el club"), auditoría, sistema y configuración. Detalle y orden en `cancha-ya-admin/FUNCIONALIDADES.md`.
+- [ ] 🟡 **Skeletons de carga en el admin.** Hoy las pantallas con datos reales muestran "Cargando…" (`components/common/query-state.tsx`) y después saltan de golpe. Reemplazarlo por skeletons con la forma real de cada pantalla, con `loading.tsx` donde corresponda. Las pantallas van en la checklist de la tarjeta; los módulos que todavía usan datos de ejemplo suman su skeleton cuando se conecten a la API. Está lista cuando ninguna pantalla con datos reales muestra "Cargando…".
 - [ ] 🟢 **Fase 2:** suscripciones y cobros (con factura de ARCA), ventas y comunicaciones.
 
 ## cancha-ya-diseno
