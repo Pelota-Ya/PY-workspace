@@ -68,6 +68,8 @@ npm run setup
 
 Para traer lo último de GitHub: `npm run pull` (la raíz y los 4 repos). No hace falta acordarse, porque `npm run dev` y Claude lo corren solos al arrancar. Solo hace avances rápidos, así que nunca pisa tus cambios: si algo no se puede actualizar solo, te avisa.
 
+Para volver a `develop` en la raíz y los 4 repos (por ejemplo, después de mergear tus PRs): `npm run develop`. Después trae lo último, como `npm run pull`. Un repo con cambios sin commitear queda en su rama y te avisa.
+
 ### 4.2 Todo con un comando (recomendado)
 
 Desde la raíz `Cancha Ya/`:
