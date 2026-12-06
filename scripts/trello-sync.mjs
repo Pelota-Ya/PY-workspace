@@ -3,6 +3,8 @@
  * Crea en Trello una tarjeta por cada ítem pendiente ([ ]) de PENDIENTES.md, con la etiqueta de su repo.
  * Idempotente: si ya existe una tarjeta abierta con el mismo título, no la duplica.
  *
+ * Todo lo que se manda a Trello (--title, --note, descripciones) va SIEMPRE en español, aunque el PR esté en inglés.
+ *
  * Credenciales en `.trello.env` (raíz del workspace, NO se sube a git ni lo lee Claude):
  *   TRELLO_KEY=...    TRELLO_TOKEN=...
  *
