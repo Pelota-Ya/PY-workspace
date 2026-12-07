@@ -14,6 +14,9 @@
  *   node scripts/trello-sync.mjs mvp [--apply]                  → ordena la columna MVP1 según MVP1.md
  *   node scripts/trello-sync.mjs sync --list "Pendientes"      → muestra qué crearía (no toca nada)
  *   node scripts/trello-sync.mjs sync --list "Pendientes" --apply  → crea las tarjetas
+ *   node scripts/trello-sync.mjs sync --list "Tareas" --only "Título" [--apply]  → solo esa tarjeta
+ *   node scripts/trello-sync.mjs checklist --title "…" --repo dashboard --name "Pantallas" --items "a|b|c" [--apply]
+ *                                                              → agrega una checklist a una tarjeta que ya existe
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -306,7 +309,32 @@ async function mvp(creds, apply) {
   console.log(apply ? '\nListo.' : '\nNada cambió (falta --apply).');
 }
 
-async function sync(creds, listName, apply) {
+/** Agrega una checklist a una tarjeta existente. Si ya tiene una con ese nombre, no la duplica. Ítems separados por "|". */
+async function checklist(creds, { title, repo, name, items }, apply) {
+  const section = MVP_SECTIONS[repo];
+  if (!title || !section || !name || !items)
+    fail('Uso: checklist --title "…" --repo dashboard --name "Pantallas" --items "a|b|c" [--apply]');
+  const [labels, all] = await Promise.all([
+    trello(creds, 'GET', `/boards/${BOARD}/labels`, { limit: '100' }),
+    trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name,idLabels' }),
+  ]);
+  const label = matchLabel(labels, section);
+  const found = all.filter((c) => bare(c.name) === bare(title) && c.idLabels.includes(label?.id));
+  if (found.length !== 1) fail(`Encontré ${found.length} tarjetas "${title}" con la etiqueta de ${repo}.`);
+  const existing = await trello(creds, 'GET', `/cards/${found[0].id}/checklists`, { fields: 'name' });
+  if (existing.some((c) => c.name === name)) return console.log(`= ya tiene la checklist "${name}": ${title}`);
+  const list = items
+    .split('|')
+    .map((i) => i.trim())
+    .filter(Boolean);
+  console.log(`${apply ? '+ agregando' : '· agregaría'} "${name}" (${list.length} ítems) a: ${found[0].name}`);
+  for (const i of list) console.log(`    - ${i}`);
+  if (!apply) return;
+  const created = await trello(creds, 'POST', '/checklists', { idCard: found[0].id, name });
+  for (const i of list) await trello(creds, 'POST', `/checklists/${created.id}/checkItems`, { name: i });
+}
+
+async function sync(creds, listName, apply, only) {
   if (!listName) fail('Indicá la lista destino: --list "Nombre de la lista"');
   const [lists, labels, cards] = await Promise.all([
     trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
@@ -319,7 +347,9 @@ async function sync(creds, listName, apply) {
   const existing = new Set(
     cards.flatMap((c) => (c.idLabels.length ? c.idLabels : ['']).map((l) => `${bare(c.name)}|${l}`)),
   );
-  const items = parsePending();
+  // --only "título": crea solo esa tarjeta (sin el emoji de prioridad), en vez de todo lo que falte.
+  const items = parsePending().filter((it) => !only || bare(it.title) === bare(only));
+  if (only && !items.length) fail(`"${only}" no está entre los pendientes de PENDIENTES.md.`);
   let created = 0;
   for (const it of items) {
     const label = matchLabel(labels, it.section);
@@ -364,6 +394,15 @@ if (cmd === 'parse') {
   else if (cmd === 'describe') await describe(creds, args[0], args.includes('--apply'));
   else if (cmd === 'rename') await rename(creds, ...args);
   else if (cmd === 'mvp') await mvp(creds, args.includes('--apply'));
-  else if (cmd === 'sync') await sync(creds, flag('--list'), args.includes('--apply'));
-  else fail('Comandos: info | cards | parse | mvp [--apply] | rename | log | describe | sync --list "Lista" [--apply]');
+  else if (cmd === 'sync') await sync(creds, flag('--list'), args.includes('--apply'), flag('--only'));
+  else if (cmd === 'checklist')
+    await checklist(
+      creds,
+      { title: flag('--title'), repo: flag('--repo'), name: flag('--name'), items: flag('--items') },
+      args.includes('--apply'),
+    );
+  else
+    fail(
+      'Comandos: info | cards | parse | mvp [--apply] | rename | log | describe | sync --list "Lista" [--apply] | checklist',
+    );
 }
