@@ -90,6 +90,8 @@ El comando hace todo esto solo:
 
 Para levantar solo algunas apps: `npm run dev -- api dashboard`.
 
+Para verlas desde el celular por Wi-Fi: [docs/probar-en-celular.md](docs/probar-en-celular.md).
+
 Los pasos 4.3 a 4.6 son lo mismo a mano, por si querés entender qué hace o algo falla.
 
 ### 4.3 API a mano (puerto 3001)
