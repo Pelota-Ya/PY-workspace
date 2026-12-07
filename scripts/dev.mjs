@@ -125,12 +125,20 @@ async function ensurePostgres() {
   ok('Postgres acepta conexiones en localhost:5434');
 }
 
+/** Secretos locales que se generan al azar: al crear el .env o si aparecen nuevos en .env.example. */
+const GENERATED = {
+  JWT_SECRET: () => randomBytes(48).toString('base64url'),
+  TOTP_ENCRYPTION_KEY: () => randomBytes(32).toString('base64url'),
+  SEED_OWNER_PASSWORD: () => randomBytes(9).toString('base64url'),
+};
+
 const envKeys = (text) => new Set([...text.matchAll(/^\s*([A-Z0-9_]+)\s*=/gm)].map((m) => m[1]));
 
 /**
  * Variables nuevas de .env.example que todavía no están en tu .env (alguien sumó una variable obligatoria).
- * Se agregan solas SOLO si el ejemplo trae un valor (claves de prueba, URLs locales). Si en el ejemplo está vacía
- * es un secreto: se avisa y no se inventa. Nunca se modifica ni se imprime una variable que ya tenías.
+ * Se agregan solas si el ejemplo trae un valor (claves de prueba, URLs locales) o si es un secreto local de
+ * GENERATED (se genera al azar). Los demás secretos vacíos se avisan y no se inventan. Nunca se modifica ni se
+ * imprime una variable que ya tenías.
  */
 function syncNewVars(dir, target, example) {
   const file = basename(target);
@@ -140,12 +148,14 @@ function syncNewVars(dir, target, example) {
     .split(/\r?\n/)
     .map((line) => line.match(/^\s*([A-Z0-9_]+)\s*=(.*)$/))
     .filter((m) => m && !have.has(m[1]));
-  const withValue = missing.filter((m) => m[2].trim() !== '');
-  const empty = missing.filter((m) => m[2].trim() === '');
-  if (withValue.length) {
+  const added = missing
+    .map((m) => (m[2].trim() !== '' ? m[0].trim() : GENERATED[m[1]] ? `${m[1]}=${GENERATED[m[1]]()}` : null))
+    .filter(Boolean);
+  const empty = missing.filter((m) => m[2].trim() === '' && !GENERATED[m[1]]);
+  if (added.length) {
     const sep = current.endsWith('\n') || current === '' ? '' : '\n';
-    writeFileSync(target, `${current}${sep}${withValue.map((m) => m[0].trim()).join('\n')}\n`);
-    warn(`${dir}: agregué a ${file} las variables nuevas de .env.example: ${withValue.map((m) => m[1]).join(', ')}`);
+    writeFileSync(target, `${current}${sep}${added.join('\n')}\n`);
+    warn(`${dir}: agregué a ${file} las variables nuevas de .env.example: ${added.map((l) => l.split('=')[0]).join(', ')}`);
   }
   if (empty.length) warn(`${dir}: completá en ${file} (están vacías en .env.example): ${empty.map((m) => m[1]).join(', ')}`);
   if (!missing.length) ok(`${dir}: ${file} al día`);
@@ -163,9 +173,7 @@ function ensureEnvFiles(selected) {
     }
     let content = readFileSync(example, 'utf8');
     if (name === 'api') {
-      content = content
-        .replace(/^JWT_SECRET=.*$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`)
-        .replace(/^SEED_OWNER_PASSWORD=.*$/m, `SEED_OWNER_PASSWORD=${randomBytes(9).toString('base64url')}`);
+      for (const [k, gen] of Object.entries(GENERATED)) content = content.replace(new RegExp(`^${k}=.*$`, 'm'), `${k}=${gen()}`);
     }
     writeFileSync(target, content);
     warn(`${dir}: creé ${name === 'api' ? '.env (secretos aleatorios; la contraseña del seed está en SEED_OWNER_PASSWORD)' : '.env.local'}`);
