@@ -56,6 +56,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [x] 🟡 **Guardar en cada reserva el nombre que escribió el jugador (snapshot).** Hecho el 2026-12-01 con el freno al acaparamiento: `bookings.submitted_name`, el jugador ve ese nombre y el panel marca `nameMismatch`.
 - [ ] 🟡 🧭 **Verificar el teléfono del jugador** con un código por SMS o WhatsApp. Tiene costo por mensaje. Sube de prioridad con los strikes: hoy alguien puede reservar con el número de otro, faltar dos veces y dejarlo bloqueado para la web. `nameMismatch` ayuda al encargado a darse cuenta, pero no lo evita.
 - [ ] 🟡 **Tope de reservas web por IP y por club.** Con números inventados (2 reservas cada uno) y un servicio que resuelve captchas, se puede seguir acaparando. La alerta de ráfaga avisa pero no frena. Opción: guardar un hash de la IP en la reserva y contarlo en la misma transacción, o activar "aprobar números nuevos" solo mientras haya una ráfaga sin revisar.
+- [ ] 🟡 **Registrar quién borró una cancha.** Hoy el borrado no deja rastro: soporte no puede responder "¿dónde están mis turnos?", y las métricas del admin bajan de golpe sin explicación. Hay que guardar club, cancha, usuario, fecha y cuántos turnos se borraron.
 - [ ] 🟡 **Auditoría de cancelaciones del club:** guardar `cancelled_by_user_id` en cancelaciones del panel, rechazos y cancelación en lote (hoy solo queda `cancelled_by = 'club'`).
 - [ ] 🟢 **Alerta cuando Turnstile no responde.** Si Cloudflare se cae, las reservas pasan sin captcha (a propósito) y solo queda un warning en los logs. Sumar una métrica o aviso cuando pase seguido.
 - [ ] 🟢 **No loguear `/public/bookings/*`** cuando se agregue el logging de requests (el token va en la URL).
@@ -109,6 +110,13 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ## cancha-ya-dashboard (club)
 
+- [x] 🟡 **Borrar una cancha.** En revisión el 2026-12-08 (CY-backend#20 y CY-dashboard#19). Lo decidió el dueño: se borra de verdad y no hay Deshacer. Con la cancha se van sus horarios, todos sus turnos (jugados y por jugar), los bloqueos y los turnos fijos. Antes de confirmar, el panel muestra todo lo que se pierde. Después de borrar, ofrece avisarle por WhatsApp a cada jugador que tenía turno. Los jugadores no pierden su nivel de confianza, porque sus "vino" y "no vino" se guardan en `customer_outcomes`. En el mismo PR del panel entraron cuatro cambios más:
+  - En el celular, las hojas ocupan toda la pantalla.
+  - El botón "Atrás" cierra la hoja abierta.
+  - Las hojas de alta guardan un borrador.
+  - Se sacaron el aviso de "Empezó" y los botones de "¿Empezaron a otra hora?".
+- [ ] 🟢 **Turno fijo repetido en los avisos al borrar una cancha.** Si un turno fijo tiene 4 fechas por jugar, la hoja "Avisá a los jugadores" muestra 4 filas y 4 mensajes para el mismo número. Hay que agruparlos por teléfono en un solo mensaje que diga que el turno fijo se termina.
+- [ ] 🟢 **Lista de avisos perdida si se corta la señal al borrar.** Si la cancha se borra pero la respuesta no llega, el reintento da 404 y el encargado no ve a quién avisar. Habría que guardar el resumen que se mostró antes de confirmar y, en ese caso, ofrecer esa lista.
 - [ ] 🟡 **Formularios de cancha y turno fijo rotos por `http` (red local).** `court-sheet.tsx` y `recurring-sheet.tsx` usan `crypto.randomUUID()`, que el navegador solo da con `https`: al probar desde el celular por Wi-Fi (ver `docs/probar-en-celular.md`) se rompen al abrirse. Cambiarlo por `useId()` de React. En producción no pasa.
 - [ ] 🟢 **Marca de pedido de turno fijo en la tarjeta de la agenda.** Hoy el pedido solo se ve al abrir el detalle del turno; una marca chica (ícono) lo haría visible de un vistazo.
 - [x] 🔴 **Avisarle al jugador cuando el club cancela su turno.** Hecho el 2026-12-05 (CY-dashboard#10): después de cancelar o rechazar desde el detalle, el panel muestra "Avisarle por WhatsApp" con el mensaje ya escrito (día, hora, cancha y club), sin costo. No se ofrece en la cancelación en lote de la alerta de ráfaga (son reservas sospechosas) ni al reabrir una cancelada después: para eso la API tendría que mandar `cancelledBy` en la vista del panel.
