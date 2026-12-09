@@ -37,7 +37,7 @@ Antes de empezar, `main` tiene que tener lo último: hacé el PR `develop` → `
 ## 2. Supabase
 
 1. Creá un proyecto nuevo en la región **East US (North Virginia)** y guardá la contraseña de la base en Bitwarden.
-2. Andá a *Connect* → **Session pooler** y copiá esa URL. Render no tiene IPv6, así que la "Direct connection" no le anda.
+2. Andá a *Connect* → pestaña **Direct** (no "Framework": la API no usa `supabase-js`) → método **Session pooler** y copiá esa URL. Render no tiene IPv6, así que la "Direct connection" no le anda.
 3. Agregale `?sslmode=no-verify` al final de la URL. Así la conexión va cifrada. Sin ese agregado, la librería `pg` rechaza el certificado de Supabase, que no viene de una autoridad pública.
 4. No corras nada a mano: las migraciones las corre la API cada vez que arranca.
 
@@ -75,7 +75,7 @@ Para cada repo: *Add New* → *Project* → importás el repo y dejás todo en a
 |---|---|---|
 | frontend | `PY-frontend` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = la site key real · `NEXT_PUBLIC_SUPPORT_WHATSAPP` (ej. `+5491123456789`) |
 | panel | `PY-dashboard` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_SUPPORT_WHATSAPP` |
-| admin | `PY-admin` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_SITE_URL=https://pelotaya.com.ar` |
+| admin | `PY-admin` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_SITE_URL=https://pelotaya.com.ar` · `NEXT_PUBLIC_PANEL_URL=https://panel.pelotaya.com.ar` (arma el link para que el dueño elija su contraseña) |
 
 - Cargá las variables **antes** del primer deploy. Si te olvidaste alguna: la agregás y hacés *Redeploy*.
 - El build de producción del frontend falla si falta la site key de Turnstile o si es la de prueba. Es a propósito.
