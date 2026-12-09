@@ -140,7 +140,8 @@ Las rutas sin carpeta están en `.claude/skills/` de la raíz. Después de imple
 
 ## Infraestructura (decisión vigente)
 
-- Frontend y dashboard: Vercel (previews por PR). API: servicio de contenedores simple (Railway/Render/App Runner). Postgres gestionado en región São Paulo.
+- Frontend, dashboard y admin: Vercel. API: Render con el `Dockerfile` del repo (corre las migraciones al arrancar). Postgres en Supabase, US East (al lado de la API; São Paulo cuando haya plan pago). Pasos y variables: `docs/deploy.md`.
+- Todo cuelga del mismo dominio (`panel.`, `admin.`, `api.`): el token queda en `api.` y una cookie de aviso sin token (`cy_panel` / `cy_admin`) se emite para `.dominio` con `COOKIE_DOMAIN`, que es la que miran los middlewares.
 - Tres entornos: local (docker-compose con Postgres), preview, producción. **Bases separadas**; nunca probar contra datos reales de clubes.
 - Migraciones versionadas en `cancha-ya-api`; jamás `synchronize: true` fuera de tests.
 

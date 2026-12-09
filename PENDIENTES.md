@@ -21,13 +21,11 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [x] 🟡 **Versionar la raíz del workspace y `cancha-ya-diseno`.** Hecho el 2026-11-30: repo `Cancha-Ya/CY-workspace`, con `npm run setup` para clonar los repos de código y `npm run dev` para levantar todo.
 - [ ] 🟡 🧭 **Proteger `main` y `develop` en GitHub** (PR obligatorio, sin push directo, y el check **CI** en verde para mergear) y darle acceso a tu socio. **Bloqueado:** la organización está en el plan Free y GitHub no permite proteger ramas de repos privados. Hace falta pasar a **GitHub Team** (USD 4 por usuario por mes).
 - [x] 🔴 **CI con GitHub Actions** en cada repo: lint, typecheck, tests y build con Node 24. En la API, también los tests de integración con un servicio de Postgres. Hecho el 2026-12-01 (PR #1 de cada repo, en `develop` y `main`). La API además prueba que las migraciones se puedan revertir. El lint de la API se sumó el 2026-12-05 (CY-backend#8).
-- [ ] 🔴 **Deploy:**
-  - Frontend, dashboard y admin en Vercel.
-  - La API en Railway, Render o App Runner, **en el mismo dominio** (`api.canchaya.com.ar`, no `*.up.railway.app`), porque si no la cookie de sesión no viaja.
-  - Postgres gestionado en São Paulo.
-  - Bases separadas para preview y producción.
-  - **Cookies entre subdominios:** la sesión la guarda `api.canchaya.com.ar`, y el panel y el admin no la ven desde `panel.` y `admin.`: el login queda en bucle. En local no se nota. Resolverlo junto con un `ADMIN_ORIGINS` aparte, para que solo el admin pueda llamar a `/admin/**`.
-  - **Turnstile real:** crear el sitio en Cloudflare (cuenta gratis). En la API, `TURNSTILE_SECRET_KEY` con la clave real y `TURNSTILE_ALLOWED_HOSTNAMES=canchaya.com.ar`. En el frontend, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. La API no arranca en producción con la clave de prueba.
+- [ ] 🔴 **Deploy:** guía paso a paso en `docs/deploy.md` (2026-12-08). Plan gratis para los pilotos: las tres webs en Vercel, la API en Render (Docker), la base en Supabase (US East, al lado de la API; se pasa a São Paulo cuando haya plan pago) y el DNS y Turnstile en Cloudflare.
+  - Listo en código (2026-12-08, rama `chore/production-deploy`): cookie de aviso sin token (`cy_panel` / `cy_admin`) para `COOKIE_DOMAIN`, que es la que miran los middlewares del panel y del admin; el token queda solo en `api.` (obligatoria en producción), `Dockerfile` que corre las migraciones antes de arrancar, y Node fijado en `24.x`.
+  - Falta: hacer los PRs `develop` → `main`, seguir la guía y probar el login en producción.
+  - Pendiente aparte: un `ADMIN_ORIGINS` para que solo el admin pueda llamar a `/admin/**` (hoy lo frenan el rol de plataforma y el 2FA, pero cualquier origen de `CORS_ORIGINS` llega). Lo mismo para el panel: hoy la web del jugador está en `CORS_ORIGINS` con credenciales, así que un XSS ahí podría usar la sesión del encargado. Conviene una lista de orígenes por área.
+  - Bases separadas para preview y producción: con el plan gratis hay una sola. Las previews de Vercel no permiten iniciar sesión (la cookie es de `.dominio`), así que se prueban en local.
 - [ ] 🔴 🧭 **Elegir los clubes piloto y relevar sus datos.** Visitar clubes, mostrarles la app y cerrar 2 o 3 que la prueben gratis unos 3 meses. De cada uno: canchas, duración del turno, horarios, precios por franja, turnos fijos actuales, política de cancelación, quién atiende el WhatsApp y con qué celular. Guion en la skill `/investigacion-ux`.
 - [ ] 🔴 **Prueba completa con celulares reales.** En el entorno de prueba publicado (no en local), con un Android y un iPhone: reservar desde un link de WhatsApp, cancelar, cargar un turno por teléfono, bloquear por lluvia, crear un turno fijo y recibir el aviso. Anotar cada problema como tarea.
 - [ ] 🔴 **Backups de la base y aviso si algo se cae.** Backup diario automático y una restauración probada de verdad. Monitoreo de `/health` con aviso al celular, y registro de errores de la API y las webs (por ejemplo Sentry), sin datos personales.
@@ -87,7 +85,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 - [x] 🔴 **ESLint en la API.** Hecho el 2026-12-05 (CY-backend#8): `eslint.config.mjs` con las reglas de `typescript-eslint` que usan los tipos, `npm run lint` y el paso Lint en CI.
 - [ ] 🟡 **Test del mapa de acceso** (`auth/tests/access-map.spec.ts`): lista cada ruta con quién puede entrar y falla si alguien abre o cierra una sin querer (skill `/endpoint-seguro`). Incluir las rutas nuevas del freno al acaparamiento: `settings/web-bookings` solo dueño y `customers/:id/trust` con `trust`/`reset` solo dueño (hoy se prueban a nivel de servicio, no por HTTP con un usuario staff).
-- [ ] 🟡 **Dockerfile** para el deploy y que las migraciones corran en el pipeline (nunca a mano en producción).
+- [x] 🟡 **Dockerfile** para el deploy y que las migraciones corran en el pipeline (nunca a mano en producción). Hecho el 2026-12-08 (rama `chore/production-deploy`): el contenedor las corre antes de arrancar la API.
 
 ## cancha-ya-frontend (jugador)
 
