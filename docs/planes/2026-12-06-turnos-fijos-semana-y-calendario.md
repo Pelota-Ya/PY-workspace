@@ -1,6 +1,6 @@
 # Turnos fijos: vista semanal y calendario
 
-> **Cambio durante la implementación (2026-12-06):** a pedido de Santiago, el calendario no quedó en cada tarjeta ("Ver calendario"), sino como tercera vista **Lista | Semana | Calendario**, con el mes de todo el club. Tocar un día abre un modal con los turnos fijos de ese día y sus acciones (saltear, volver a agendar, ya lo resolví). Lo demás del plan se mantuvo. Hecho en CY-backend#17 y CY-dashboard#16.
+> **Cambio durante la implementación (2026-12-06):** a pedido de Santiago, el calendario no quedó en cada tarjeta ("Ver calendario"), sino como tercera vista **Lista | Semana | Calendario**, con el mes de todo el club. Tocar un día abre un modal con los turnos fijos de ese día y sus acciones (saltear, volver a agendar, ya lo resolví). Lo demás del plan se mantuvo. Hecho en PY-backend#17 y PY-dashboard#16.
 
 ## Objetivo
 Que el encargado vea de un vistazo qué horarios fijos tiene ocupados y libres en cada cancha (para ofrecerle uno a un equipo que llama), y que maneje las fechas de cada turno fijo desde un calendario: saltear vacaciones y deshacer una salteada por error.
@@ -39,7 +39,7 @@ Que el encargado vea de un vistazo qué horarios fijos tiene ocupados y libres e
 
 ## Cambios por repo
 
-### cancha-ya-api
+### pelota-ya-api
 - `POST /clubs/:clubId/recurring-bookings/:id/unskip`, body `{ date: YYYY-MM-DD }` → `RecurringBookingView`. Errores:
   - `NOT_SKIPPED` (409): esa fecha no está salteada;
   - `RECURRING_CLASH` (409): la ocupó otra reserva o un bloqueo; misma forma que el alta;
@@ -59,7 +59,7 @@ Que el encargado vea de un vistazo qué horarios fijos tiene ocupados y libres e
   - turno fijo dado de baja.
 - Contrato en `docs/contrato-api.md`.
 
-### cancha-ya-dashboard
+### pelota-ya-dashboard
 - `lib/services/panel.service.ts`: `recurringService.unskip(clubId, id, date)`.
 - `lib/recurring-week.ts` (puro) + tests:
   - `weekGrid(court, rules)` → rango de horas, filas, bloques de cada día (cerrado / libre / turno fijo con top y alto en minutos);
@@ -76,7 +76,7 @@ Que el encargado vea de un vistazo qué horarios fijos tiene ocupados y libres e
 - `recurring-card.tsx`: "Ver calendario" reemplaza el saltear por fecha; resaltado cuando se llega desde la grilla.
 - Ningún archivo pasa de ~300 líneas: `recurring-sheet.tsx` ya tiene 296, así que los valores iniciales entran por props, sin lógica nueva adentro.
 
-### cancha-ya-frontend
+### pelota-ya-frontend
 Sin cambios.
 
 ## Orden de ejecución

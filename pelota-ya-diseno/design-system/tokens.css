@@ -1,0 +1,66 @@
+/*
+ * Pelota Ya — design system "Pasto" (propuesta 01, elegida 2026-11-30).
+ * Fuente de verdad de colores, tipografía y forma. Se copia a app/globals.css de frontend y dashboard
+ * (skill /design-to-code). Nombres compatibles con shadcn + tokens de dominio.
+ * Contraste verificado AA sobre --background salvo donde se indica.
+ */
+:root {
+  /* Base */
+  --background: #f5f6f0; /* fondo general, tiza clara */
+  --foreground: #14231a; /* texto, verde casi negro — 15.4:1 */
+  --card: #ffffff;
+  --card-foreground: #14231a;
+  --popover: #ffffff;
+  --popover-foreground: #14231a;
+  --primary: #0f7a3d; /* verde cancha: CTA, selección — 5.6:1 con blanco */
+  --primary-foreground: #ffffff;
+  --secondary: #e9f5ec; /* verde muy claro: chips, fondos de "libre" */
+  --secondary-foreground: #0a5c2d;
+  --muted: #eeefea;
+  --muted-foreground: #5e6b62; /* texto secundario — 5.3:1 */
+  --accent: #c8f25a; /* lima: un solo uso fuerte por pantalla (confirmado, destacado) */
+  --accent-foreground: #14231a;
+  --destructive: #c4372c; /* cancelar, errores — 4.9:1 con blanco */
+  --destructive-foreground: #ffffff;
+  --border: #e1e5db;
+  --input: #e1e5db;
+  --ring: #0f7a3d;
+  --radius: 0.875rem; /* 14px: botones, slots, inputs. Tarjetas usan radius + 4px */
+
+  /* Dominio: estados de un turno (nunca solo color: acompañar con texto/ícono) */
+  --slot-free: #e9f5ec;
+  --slot-free-border: #cfe6d6;
+  --slot-free-fg: #14231a;
+  --slot-taken: #eeefea;
+  --slot-taken-fg: #8a948d; /* + tachado + texto "Ocupado" */
+  --slot-selected: #0f7a3d;
+  --slot-selected-fg: #ffffff;
+
+  /* Dominio: origen de una reserva en la agenda */
+  --source-web: #1f5fbf;
+  --source-web-bg: #e3f0ff;
+  --source-manual: #8a5a00;
+  --source-manual-bg: #fff3d6;
+  --source-recurring: #5b3bb5;
+  --source-recurring-bg: #eee6ff;
+  --source-block: #5e6b62;
+  --source-block-bg: #eeefea;
+
+  --success: #0f7a3d;
+  --warning: #e8a317;
+  --warning-foreground: #7a5200; /* texto sobre fondo amarillo suave */
+  --warning-ink: #3b2a00;        /* texto sobre --warning */
+  --warning-soft: #fff6e3;
+  --destructive-soft: #fdecea;
+  /* Sobre fondo oscuro (barra en vivo, aviso de "Empezó") */
+  --on-dark-muted: #c3d4c8;
+  --on-dark-warning: #ffcb52;
+  --on-dark-destructive: #ff8a80;
+}
+
+/*
+ * Tipografía: Barlow Condensed (títulos, horas, precios grandes) + Barlow (texto).
+ * Escala: 12 / 13 / 15 (base) / 17 / 22 / 28 / 40. Horas y precios con tabular-nums.
+ * Áreas táctiles >= 44px. CTA principal 54px de alto, fijo abajo en mobile.
+ * Motivo visual: círculo central de la cancha (borde blanco 22% de opacidad) sobre el verde del header.
+ */

@@ -7,9 +7,9 @@ Para ver las apps que corren en tu compu desde los celulares de tu casa, por Wi-
 1. **La red tiene que ser privada.** Configuración → Red e Internet → tu conexión (Wi-Fi o Ethernet) → Tipo de perfil de red → **Red privada**.
 2. **Abrir los puertos 3000 a 3003 en el firewall.** En una PowerShell **como administrador** (clic derecho → "Ejecutar como administrador"):
    ```powershell
-   New-NetFirewallRule -DisplayName "Cancha Ya dev (red local)" -Direction Inbound -Protocol TCP -LocalPort 3000-3003 -Action Allow -Profile Private
+   New-NetFirewallRule -DisplayName "Pelota Ya dev (red local)" -Direction Inbound -Protocol TCP -LocalPort 3000-3003 -Action Allow -Profile Private
    ```
-   Solo vale en redes privadas: en un bar o el aeropuerto siguen cerrados. Para sacarla: `Remove-NetFirewallRule -DisplayName "Cancha Ya dev (red local)"`.
+   Solo vale en redes privadas: en un bar o el aeropuerto siguen cerrados. Para sacarla: `Remove-NetFirewallRule -DisplayName "Pelota Ya dev (red local)"`.
 3. **Revisar que Windows no esté bloqueando Node.** Si alguna vez apareció el cartel del firewall para Node.js y se tocó "Cancelar", Windows creó reglas que bloquean Node, y le ganan a la regla del paso 2. En la misma PowerShell de administrador:
    ```powershell
    # Lista las reglas que bloquean Node. Si no sale nada, no hay que hacer nada más.
@@ -25,7 +25,7 @@ Para ver las apps que corren en tu compu desde los celulares de tu casa, por Wi-
 2. **Buscá la IP de tu compu:** `ipconfig` → la "Dirección IPv4" de tu Wi-Fi o Ethernet (tipo `192.168.0.103`). Puede cambiar si reiniciás el router.
 3. **Arrancá todo con estas variables** (PowerShell, en la raíz del proyecto):
    ```powershell
-   cd "E:\Fermin\Proyectos\Cancha Ya"
+   cd "E:\Fermin\Proyectos\Pelota Ya"
    $ip = "192.168.0.103"   # la IP del paso 2
    $env:NEXT_PUBLIC_API_URL = "http://${ip}:3001"
    $env:NEXT_PUBLIC_SITE_URL = "http://${ip}:3000"

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Mapa de calor — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<script src="../base/icons.js" defer></script>
+<style>
+.app{--b0:#EFF5FF;--b1:#CFE0FF;--b2:#93B8FB;--b3:#4C86F0;--b4:#1F5FD9;--b5:#123E99;--ink:#0F1B2D;--mu:#5B6B82;--line:#DDE4EE;--bg:#F7F9FC;--w:#fff;--amber:#F59E0B;--red:#DC2626;--green:#059669;--violet:#7C3AED;
+  background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px}
+.app h1,.app h2,.app h3{margin:0;font-weight:600;letter-spacing:-.01em}
+.app p{margin:0}.app .mu{color:var(--mu)}.app .sm{font-size:12.5px}.app .xs{font-size:11px}.app .mono{font-family:"IBM Plex Mono",monospace}
+.app .top{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 12px;border-bottom:1px solid var(--line);background:var(--w)}
+.app .seg{display:flex;background:#EAF0F8;border-radius:8px;padding:3px}
+.app .seg span{flex:1;text-align:center;padding:6px 10px;border-radius:6px;font-weight:600;font-size:12.5px;color:var(--mu);white-space:nowrap}
+.app .seg span.on{background:var(--w);color:var(--ink);box-shadow:0 1px 2px rgba(15,27,45,.12)}
+.app .panel{background:var(--w);border:1px solid var(--line);border-radius:10px}
+.app .hm{display:grid;grid-template-columns:34px repeat(7,1fr);gap:3px;font-size:11px}
+.app .hm .h{color:var(--mu);text-align:center;font-weight:600;padding-bottom:2px}
+.app .hm .r{color:var(--mu);text-align:right;padding-right:6px;line-height:28px;font-family:"IBM Plex Mono"}
+.app .hm i{height:28px;border-radius:4px;display:grid;place-items:center;font-style:normal;font-family:"IBM Plex Mono";font-size:11px;font-weight:600}
+.app .l0{background:#F1F3F6;color:#B4BDCA}.app .l1{background:var(--b1);color:var(--b5)}.app .l2{background:var(--b2);color:var(--b5)}.app .l3{background:var(--b3);color:#fff}.app .l4{background:var(--b5);color:#fff}
+.app .hm i.sel{outline:3px solid var(--amber);outline-offset:1px}
+.app .btn{height:48px;border-radius:8px;background:var(--b4);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px}
+.app .btn.o{background:var(--w);color:var(--ink);border:1px solid var(--line)}
+.app .tbl{width:100%;border-collapse:collapse;font-size:13px}
+.app .tbl th{text-align:left;font-weight:600;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line);background:#F8FAFD}
+.app .tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.app .tbl tr.sel td{background:var(--b0)}
+.app .pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.app .pw{background:#DBEAFE;color:#1E40AF}.app .pm{background:#FEF3C7;color:#92400E}.app .pf{background:#EDE9FE;color:#5B21B6}.app .pb{background:#F1F3F6;color:var(--mu)}.app .pg{background:#D1FAE5;color:#065F46}.app .pr{background:#FEE2E2;color:#991B1B}
+.app .in{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--w);display:flex;align-items:center;padding:0 12px;gap:8px;font-size:15px}
+.app .in.f{border-color:var(--b4);box-shadow:0 0 0 3px rgba(31,95,217,.15)}
+.app .lb{font-size:12px;font-weight:600;color:var(--mu);display:block;margin-bottom:4px}
+.app .kpi{padding:12px 14px}
+.app .kpi .v{font:600 24px "IBM Plex Mono";letter-spacing:-.02em}
+.app .nav{margin-top:auto;display:flex;border-top:1px solid var(--line);background:var(--w);padding:6px 0 24px}
+.app .nav span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--mu)}
+.app .nav span.on{color:var(--b4)}
+.app .spark{display:flex;align-items:flex-end;gap:2px;height:28px}
+.app .spark i{flex:1;background:var(--b2);border-radius:1px;display:block}
+.app .dim{position:absolute;inset:0;background:rgba(15,27,45,.45);z-index:20}
+.app .modal{position:absolute;left:16px;right:16px;top:260px;background:var(--w);border-radius:12px;padding:20px;z-index:30;box-shadow:0 20px 50px -10px rgba(0,0,0,.35)}
+/* desktop */
+.app.dk{display:flex;flex-direction:column;width:100%;font-size:13px}
+.app .dtop{display:flex;align-items:center;gap:18px;padding:12px 24px;background:var(--ink);color:#C9D4E5}
+.app .dtop span.on{color:#fff;font-weight:600}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Volver a la galería</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">11</span> Mapa de calor</h1>
+    <p class="concept">Para los que piensan "¿cuándo hay lugar esta semana?". Un <b>mapa de calor días × horas</b> muestra toda la semana de un vistazo: cuanto más azul, más canchas libres. El panel es denso y prolijo, como una buena planilla.</p>
+    <dl>
+      <dt>Navegación</dt><dd>Selector segmentado arriba (Semana / Día / Lista) + barra inferior. Panel desktop con barra superior oscura.</dd>
+      <dt>Elegir turno</dt><dd>Tocás la celda del mapa (ej. Mar 21 h) → se listan las canchas libres en ese horario.</dd>
+      <dt>Tipografía</dt><dd>IBM Plex Sans + IBM Plex Mono para números y horas (las cifras quedan alineadas).</dd>
+      <dt>Detalle memorable</dt><dd>La semana completa en una sola pantalla; el número en cada celda dice cuántas canchas quedan.</dd>
+      <dt>Ideal para</dt><dd>Jugadores flexibles ("cualquier día a la noche") y encargados de complejos grandes con muchas canchas.</dd>
+    </dl>
+  </div>
+  <div>
+    <h3>Paleta</h3>
+    <div class="swatches"><span class="sw"><i style="background:#1F5FD9"></i>#1F5FD9</span><span class="sw"><i style="background:#123E99"></i>#123E99</span><span class="sw"><i style="background:#93B8FB"></i>#93B8FB</span><span class="sw"><i style="background:#CFE0FF"></i>#CFE0FF</span><span class="sw"><i style="background:#0F1B2D"></i>#0F1B2D</span><span class="sw"><i style="background:#F59E0B"></i>#F59E0B</span></div>
+    <h3>Pros</h3><ul class="pros"><li>Encontrar un hueco en la semana es instantáneo.</li><li>El mismo mapa sirve de métrica de ocupación para el club.</li><li>Las tablas aguantan complejos de 10 o más canchas.</li></ul>
+    <h3>Contras</h3><ul class="cons"><li>Para quien ya sabe "martes a las 21" es un paso más.</li><li>El mapa de calor necesita una leyenda; no es obvio para todos.</li><li>Estética más "de oficina" que deportiva.</li></ul>
+  </div>
+</header>
+
+<section class="canvas-section"><h2>Jugador <small>web mobile</small></h2><div class="frames">
+
+<!-- 1 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="top"><b>Pelota Ya</b><i data-i="share"></i></div>
+  <div class="px16 mt16"><h1 style="font-size:26px">Club Los Aromos</h1><p class="mu mt4 row g6"><i data-i="pin"></i>Av. San Martín 1450 · 1,2 km</p></div>
+  <div class="px16 mt16" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+    <div class="panel kpi"><p class="xs mu">Canchas</p><p class="v">5</p></div><div class="panel kpi"><p class="xs mu">Libres hoy</p><p class="v" style="color:var(--b4)">7</p></div><div class="panel kpi"><p class="xs mu">Desde</p><p class="v">$18k</p></div>
+  </div>
+  <div class="px16 mt16"><div class="panel"><table class="tbl">
+    <tr><th>Deporte</th><th>Canchas</th><th>Turno</th><th style="text-align:right">Precio</th></tr>
+    <tr class="sel"><td><b>Fútbol 5</b></td><td class="mono">2</td><td class="mono">60′</td><td class="mono" style="text-align:right">$30–38k</td></tr>
+    <tr><td><b>Pádel</b></td><td class="mono">2</td><td class="mono">90′</td><td class="mono" style="text-align:right">$22–24k</td></tr>
+    <tr><td style="border:0"><b>Tenis</b></td><td class="mono" style="border:0">1</td><td class="mono" style="border:0">60′</td><td class="mono" style="text-align:right;border:0">$18k</td></tr>
+  </table></div></div>
+  <div class="px16 mt16"><div class="panel" style="padding:12px 14px"><div class="row between"><b class="sm">Ocupación esta semana · Fútbol 5</b><span class="xs mu">por día</span></div><div class="spark mt8"><i style="height:40%"></i><i style="height:85%;background:var(--b4)"></i><i style="height:60%"></i><i style="height:90%;background:var(--b4)"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:35%"></i></div><div class="row between xs mu mt4 mono"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div></div></div>
+  <div class="px16 mt16"><div class="btn">Ver disponibilidad <i data-i="arrow"></i></div></div>
+  <div class="nav"><span class="on"><i data-i="home"></i>Club</span><span><i data-i="grid"></i>Disponibilidad</span><span><i data-i="ticket"></i>Mis turnos</span></div>
+</div></div><p class="frame-label">1 · Perfil con datos</p></div>
+
+<!-- 2 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="top"><span class="row g8"><i data-i="back"></i><b>Fútbol 5</b></span><span class="xs mu mono">1–7 DIC</span></div>
+  <div class="px16 mt12"><div class="seg"><span class="on">Semana</span><span>Día</span><span>Lista</span></div></div>
+  <div class="px16 mt12"><div class="panel" style="padding:12px">
+    <div class="hm">
+      <span></span><span class="h">L 1</span><span class="h" style="color:var(--b4)">M 2</span><span class="h">M 3</span><span class="h">J 4</span><span class="h">V 5</span><span class="h">S 6</span><span class="h">D 7</span>
+      <span class="r">17</span><i class="l4">2</i><i class="l4">2</i><i class="l4">2</i><i class="l3">1</i><i class="l4">2</i><i class="l1">1</i><i class="l3">2</i>
+      <span class="r">18</span><i class="l3">2</i><i class="l3">2</i><i class="l3">1</i><i class="l3">1</i><i class="l1">1</i><i class="l1">1</i><i class="l3">2</i>
+      <span class="r">19</span><i class="l1">1</i><i class="l0">0</i><i class="l1">1</i><i class="l0">0</i><i class="l1">1</i><i class="l0">0</i><i class="l3">2</i>
+      <span class="r">20</span><i class="l1">1</i><i class="l0">0</i><i class="l0">0</i><i class="l0">0</i><i class="l0">0</i><i class="l1">1</i><i class="l3">2</i>
+      <span class="r">21</span><i class="l1">1</i><i class="l1 sel">1</i><i class="l1">1</i><i class="l0">0</i><i class="l0">0</i><i class="l1">1</i><i class="l1">1</i>
+      <span class="r">22</span><i class="l3">2</i><i class="l3">2</i><i class="l1">1</i><i class="l1">1</i><i class="l0">0</i><i class="l3">2</i><i class="l0">–</i>
+      <span class="r">23</span><i class="l4">2</i><i class="l3">2</i><i class="l1">1</i><i class="l3">2</i><i class="l1">1</i><i class="l4">2</i><i class="l0">–</i>
+    </div>
+    <div class="row g8 mt12 xs mu"><span>Canchas libres:</span><i class="l0" style="width:16px;height:12px;border-radius:3px;display:block"></i>0<i class="l1" style="width:16px;height:12px;border-radius:3px;display:block"></i>1<i class="l3" style="width:16px;height:12px;border-radius:3px;display:block"></i>2</div>
+  </div></div>
+  <div class="px16 mt12"><div class="panel"><div class="row between" style="padding:10px 12px;border-bottom:1px solid var(--line)"><b class="mono">MAR 2/12 · 21:00</b><span class="xs mu">1 cancha libre</span></div><div class="row between" style="padding:10px 12px;background:var(--b0)"><span class="row g8"><span style="width:16px;height:16px;border-radius:50%;border:5px solid var(--b4);display:block"></span><b>Cancha 1</b> <span class="mu sm">techada</span></span><b class="mono">$38.000</b></div></div></div>
+  <div class="px16 mtauto" style="padding-bottom:30px"><div class="btn">Continuar</div></div>
+</div></div><p class="frame-label">2 · Semana como mapa de calor</p></div>
+
+<!-- 3 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="top"><span class="row g8"><i data-i="back"></i><b>Confirmar reserva</b></span><span class="xs mu">2 de 2</span></div>
+  <div class="px16 mt16"><div class="panel"><table class="tbl">
+    <tr><td class="mu">Club</td><td style="text-align:right"><b>Los Aromos</b></td></tr>
+    <tr><td class="mu">Fecha</td><td style="text-align:right" class="mono">Mar 02/12/2026</td></tr>
+    <tr><td class="mu">Horario</td><td style="text-align:right" class="mono">21:00 – 22:00</td></tr>
+    <tr><td class="mu">Cancha</td><td style="text-align:right">1 · Fútbol 5 · techada</td></tr>
+    <tr><td class="mu" style="border:0">Precio</td><td style="text-align:right;border:0" class="mono"><b>$38.000</b></td></tr>
+  </table></div></div>
+  <div class="px16 mt16 col g12"><div><span class="lb">Nombre y apellido</span><div class="in">Martín Gómez</div></div><div><span class="lb">Celular</span><div class="in f"><span class="mu mono">+54</span><span class="mono">11 2345-6789</span></div><p class="xs mu mt4">Recibís la confirmación por WhatsApp.</p></div></div>
+  <div class="px16 mt12"><div class="panel row g8" style="padding:10px 12px;background:#F0FDF4;border-color:#BBF7D0"><span style="color:var(--green)"><i data-i="checkc"></i></span><p class="sm">Cancelación sin cargo hasta <b class="mono">18:00</b>.</p></div></div>
+  <div class="px16 mtauto" style="padding-bottom:30px"><div class="btn">Confirmar · $38.000</div></div>
+</div></div><p class="frame-label">3 · Confirmar</p></div>
+
+<!-- 4 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="px16" style="padding-top:30px"><span class="pill pg" style="font-size:12px;padding:4px 10px"><i data-i="check"></i>Reserva confirmada</span><h1 style="font-size:28px;margin-top:14px">Te esperamos el martes a las 21:00</h1><p class="mu mt8">Código <b class="mono" style="color:var(--ink)">LA-4F2K</b></p></div>
+  <div class="px16 mt20"><div class="panel" style="padding:12px"><p class="sm mu">Tu turno en la semana</p>
+    <div class="hm mt8" style="grid-template-columns:34px repeat(7,1fr)">
+      <span></span><span class="h">L</span><span class="h">M</span><span class="h">M</span><span class="h">J</span><span class="h">V</span><span class="h">S</span><span class="h">D</span>
+      <span class="r">20</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i>
+      <span class="r">21</span><i class="l0"></i><i style="background:var(--amber);color:#fff">★</i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i>
+      <span class="r">22</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i>
+    </div></div></div>
+  <div class="px16 mt12"><div class="panel"><table class="tbl"><tr><td class="mu">Cancha</td><td style="text-align:right">1 · Fútbol 5</td></tr><tr><td class="mu" style="border:0">A pagar en el club</td><td style="text-align:right;border:0" class="mono"><b>$38.000</b></td></tr></table></div></div>
+  <div class="px16 mt16 col g8"><div class="btn"><i data-i="calendar"></i>Agregar al calendario (.ics)</div><div class="btn o"><i data-i="share"></i>Compartir</div></div>
+</div></div><p class="frame-label">4 · Confirmado</p></div>
+
+<!-- 5 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="top"><b>Mis turnos</b><span class="xs mu mono">11 2345-6789</span></div>
+  <div class="px16 mt12"><div class="panel"><table class="tbl"><tr><th>Fecha</th><th>Club</th><th>Estado</th><th></th></tr>
+    <tr class="sel"><td class="mono">02/12 21:00</td><td>Los Aromos C1</td><td><span class="pill pw">Próximo</span></td><td><i data-i="dots"></i></td></tr>
+    <tr><td class="mono mu">25/11 21:00</td><td class="mu">Los Aromos C1</td><td><span class="pill pb">Jugado</span></td><td></td></tr>
+    <tr><td class="mono mu" style="border:0">18/11 21:00</td><td class="mu" style="border:0">Los Aromos C2</td><td style="border:0"><span class="pill pb">Jugado</span></td><td style="border:0"></td></tr></table></div></div>
+  <div class="dim"></div>
+  <div class="modal"><h2 style="font-size:18px">Cancelar reserva</h2><p class="mu mt8">¿Cancelar el turno del <b class="mono" style="color:var(--ink)">02/12 21:00</b> en Los Aromos, Cancha 1? No tiene costo (faltan más de 3 h).</p><div class="row g8 mt20"><div class="btn o grow">Volver</div><div class="btn grow" style="background:var(--red)">Cancelar turno</div></div></div>
+  <div class="nav"><span><i data-i="home"></i>Club</span><span><i data-i="grid"></i>Disponibilidad</span><span class="on"><i data-i="ticket"></i>Mis turnos</span></div>
+</div></div><p class="frame-label">5 · Mis turnos (tabla) / cancelar</p></div>
+
+<!-- 6 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="top"><b>Buscar</b><i data-i="sliders"></i></div>
+  <div class="px16 mt12"><div class="in"><i data-i="search"></i><span class="mu">Pádel · esta semana · después de las 19</span></div></div>
+  <div class="px16 mt12"><div class="panel" style="padding:12px"><p class="sm mu">Clubes con lugar (todas las canchas de la zona)</p>
+    <div class="hm mt8"><span></span><span class="h">L</span><span class="h">M</span><span class="h">M</span><span class="h">J</span><span class="h">V</span><span class="h">S</span><span class="h">D</span>
+      <span class="r">19</span><i class="l3">5</i><i class="l1">2</i><i class="l3">4</i><i class="l1">1</i><i class="l1">2</i><i class="l4">7</i><i class="l4">8</i>
+      <span class="r">20</span><i class="l1">2</i><i class="l1">1</i><i class="l1">2</i><i class="l0">0</i><i class="l1">1</i><i class="l3">4</i><i class="l4">6</i>
+      <span class="r">21</span><i class="l1">2</i><i class="l1 sel">3</i><i class="l1">1</i><i class="l1">1</i><i class="l0">0</i><i class="l3">5</i><i class="l3">5</i></div></div></div>
+  <div class="px16 mt12"><div class="panel"><table class="tbl"><tr><th>Club · mar 21:00</th><th>km</th><th style="text-align:right">$</th></tr>
+    <tr><td><b>Los Aromos</b></td><td class="mono">1,2</td><td class="mono" style="text-align:right">24.000</td></tr>
+    <tr><td><b>Pádel Norte</b></td><td class="mono">2,1</td><td class="mono" style="text-align:right">26.000</td></tr>
+    <tr><td style="border:0"><b>Club Unión</b></td><td class="mono" style="border:0">2,8</td><td class="mono" style="text-align:right;border:0">22.000</td></tr></table></div></div>
+  <div class="nav"><span><i data-i="home"></i>Club</span><span class="on"><i data-i="search"></i>Buscar</span><span><i data-i="ticket"></i>Mis turnos</span></div>
+</div></div><p class="frame-label">6 · Buscador <span>— futuro, mapa de calor de la zona</span></p></div>
+
+</div></section>
+
+<section class="canvas-section"><h2>Panel del club</h2><div class="frames">
+
+<!-- 7 -->
+<div class="frame"><div class="phone"><div class="screen app" style="background:var(--ink);color:#fff">
+  <div class="statusbar">9:41</div>
+  <div class="px24" style="padding-top:70px"><span class="mono" style="color:var(--b2)">pelota_ya / panel</span><h1 style="font-size:30px;margin-top:16px">Iniciar sesión</h1></div>
+  <div class="px24 mt24 col g12"><div><span class="lb" style="color:#9FB0C8">Email</span><div class="in" style="color:var(--ink)">lucia@losaromos.com</div></div><div><span class="lb" style="color:#9FB0C8">Contraseña</span><div class="in f" style="color:var(--ink)">••••••••••</div></div><p class="sm" style="color:var(--b2)">Olvidé mi contraseña</p></div>
+  <div class="px24 mtauto" style="padding-bottom:40px"><div class="btn">Entrar</div></div>
+</div></div><p class="frame-label">7 · Login</p></div>
+
+<!-- 8 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="top"><span><b>Agenda</b> <span class="mono mu sm">mar 02/12</span></span><span class="row g12"><i data-i="left"></i><i data-i="right"></i></span></div>
+  <div class="px16 mt12" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><div class="panel kpi"><p class="xs mu">Turnos</p><p class="v">14</p></div><div class="panel kpi"><p class="xs mu">Ocupación</p><p class="v">70%</p></div><div class="panel kpi"><p class="xs mu">Estimado</p><p class="v">412k</p></div></div>
+  <div class="px16 mt12"><div class="seg"><span class="on">Todas</span><span>F5</span><span>Pádel</span><span>Tenis</span></div></div>
+  <div class="px16 mt12"><div class="panel"><table class="tbl">
+    <tr><th>Hora</th><th>Cancha</th><th>Cliente</th><th>Tipo</th></tr>
+    <tr><td class="mono">19:00</td><td>C1</td><td>Los del laburo</td><td><span class="pill pf">Fijo</span></td></tr>
+    <tr><td class="mono">19:00</td><td>C2</td><td>Rodrigo Sosa</td><td><span class="pill pm">Manual</span></td></tr>
+    <tr class="sel"><td class="mono" style="color:var(--red)">20:00</td><td>C1</td><td><b>Martín Gómez</b></td><td><span class="pill pw">Web</span></td></tr>
+    <tr><td class="mono">20:00</td><td>C2</td><td class="mu">Bloqueo · lluvia</td><td><span class="pill pb">Bloq.</span></td></tr>
+    <tr><td class="mono">21:00</td><td>C1</td><td style="color:var(--b4);font-weight:600">+ libre</td><td class="mono mu">38.000</td></tr>
+    <tr><td class="mono">21:00</td><td>P3</td><td>Pádel Nico</td><td><span class="pill pf">Fijo</span></td></tr>
+    <tr><td class="mono" style="border:0">22:00</td><td style="border:0">C2</td><td style="border:0">Veteranos</td><td style="border:0"><span class="pill pf">Fijo</span></td></tr>
+  </table></div></div>
+  <div class="nav"><span class="on"><i data-i="list"></i>Agenda</span><span><i data-i="grid"></i>Ocupación</span><span><i data-i="repeat"></i>Fijos</span><span><i data-i="users"></i>Clientes</span><span><i data-i="settings"></i>Club</span></div>
+</div></div><p class="frame-label">8 · Agenda en tabla</p></div>
+
+<!-- 9 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="top"><span class="row g8"><i data-i="x"></i><b>Nueva reserva</b></span><span style="color:var(--b4);font-weight:600">Guardar</span></div>
+  <div class="px16 mt12"><div class="seg"><span class="on">Turno</span><span>Bloqueo</span><span>Turno fijo</span></div></div>
+  <div class="px16 mt16 col g12">
+    <div><span class="lb">Cliente</span><div class="in f"><i data-i="search"></i>Rodri</div><div class="panel mt4"><table class="tbl"><tr class="sel"><td><b>Rodrigo Sosa</b></td><td class="mono mu">11 4444-9876</td><td class="mono mu">12 t.</td></tr><tr><td colspan="3" style="border:0;color:var(--b4);font-weight:600">+ Crear cliente "Rodri"</td></tr></table></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><span class="lb">Fecha</span><div class="in mono">02/12</div></div><div><span class="lb">Hora</span><div class="in mono">21:00</div></div><div><span class="lb">Min</span><div class="in mono">60</div></div></div>
+    <div><span class="lb">Cancha (disponibilidad a las 21:00)</span><div class="panel"><table class="tbl"><tr><td>C1 · F5</td><td><span class="pill pg">Libre</span></td></tr><tr class="sel"><td><b>C2 · F5</b></td><td><span class="pill pr">Bloqueo lluvia</span></td></tr><tr><td style="border:0">P3 · Pádel</td><td style="border:0"><span class="pill pf">Fijo</span></td></tr></table></div><p class="xs mt4" style="color:var(--red)">C2 está bloqueada a esa hora. Elegí C1 o cambiá el horario.</p></div>
+    <div class="row between"><span class="lb" style="margin:0">Precio (franja noche)</span><span class="mono" style="font-size:18px;font-weight:600">$38.000</span></div>
+  </div>
+</div></div><p class="frame-label">9 · Nueva reserva con validación</p></div>
+
+<!-- 10 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="top"><b>Turnos fijos</b><span class="pill pw">+ Nuevo</span></div>
+  <div class="px16 mt12"><div class="panel row g8" style="padding:10px 12px;background:#FFFBEB;border-color:#FDE68A"><span style="color:var(--amber)"><i data-i="alert"></i></span><p class="sm grow"><b>2 conflictos</b> · 09/12 (bloqueo)</p><b class="sm" style="color:#92400E">Resolver</b></div></div>
+  <div class="px16 mt12"><div class="panel"><table class="tbl">
+    <tr><th>Día</th><th>Hora</th><th>C</th><th>Cliente</th><th>Próx. 4</th></tr>
+    <tr><td>Mar</td><td class="mono">21:00</td><td>1</td><td>Los del laburo</td><td class="mono" style="letter-spacing:2px"><span style="color:var(--green)">●</span><span style="color:var(--red)">●</span><span style="color:var(--green)">●●</span></td></tr>
+    <tr><td>Mar</td><td class="mono">22:00</td><td>2</td><td>Veteranos</td><td class="mono" style="letter-spacing:2px"><span style="color:var(--green)">●</span><span style="color:var(--red)">●</span><span style="color:var(--green)">●●</span></td></tr>
+    <tr><td class="mu">Jue</td><td class="mono mu">19:30</td><td class="mu">P3</td><td class="mu">Ana y Caro <span class="pill pb">pausa</span></td><td class="mono mu">○○○○</td></tr>
+    <tr><td>Vie</td><td class="mono">20:00</td><td>1</td><td>Los pibes</td><td class="mono" style="color:var(--green);letter-spacing:2px">●●●●</td></tr>
+    <tr><td style="border:0">Sáb</td><td class="mono" style="border:0">10:00</td><td style="border:0">2</td><td style="border:0">Escuelita</td><td class="mono" style="color:var(--green);letter-spacing:2px;border:0">●●●●</td></tr>
+  </table></div><p class="xs mu mt8"><span style="color:var(--green)">●</span> agendado <span style="color:var(--red)">●</span> conflicto ○ pausado</p></div>
+  <div class="nav"><span><i data-i="list"></i>Agenda</span><span><i data-i="grid"></i>Ocupación</span><span class="on"><i data-i="repeat"></i>Fijos</span><span><i data-i="users"></i>Clientes</span><span><i data-i="settings"></i>Club</span></div>
+</div></div><p class="frame-label">10 · Turnos fijos en tabla</p></div>
+
+<!-- 11 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="top"><span class="row g8"><i data-i="back"></i><b>Precios · Cancha 1</b></span><span style="color:var(--b4);font-weight:600">Guardar</span></div>
+  <div class="px16 mt12"><p class="sm mu">Precio por día y hora (miles de $). Tocá una celda para editar o arrastrá para seleccionar varias.</p></div>
+  <div class="px16 mt12"><div class="panel" style="padding:12px"><div class="hm">
+    <span></span><span class="h">L</span><span class="h">M</span><span class="h">M</span><span class="h">J</span><span class="h">V</span><span class="h">S</span><span class="h">D</span>
+    <span class="r">09</span><i class="l1">30</i><i class="l1">30</i><i class="l1">30</i><i class="l1">30</i><i class="l1">30</i><i class="l3">40</i><i class="l2">35</i>
+    <span class="r">12</span><i class="l1">30</i><i class="l1">30</i><i class="l1">30</i><i class="l1">30</i><i class="l1">30</i><i class="l3">40</i><i class="l2">35</i>
+    <span class="r">15</span><i class="l1">30</i><i class="l1">30</i><i class="l1">30</i><i class="l1">30</i><i class="l1">30</i><i class="l3">40</i><i class="l2">35</i>
+    <span class="r">18</span><i class="l2 sel">38</i><i class="l2 sel">38</i><i class="l2 sel">38</i><i class="l2 sel">38</i><i class="l2 sel">38</i><i class="l3">40</i><i class="l2">35</i>
+    <span class="r">21</span><i class="l2">38</i><i class="l2">38</i><i class="l2">38</i><i class="l2">38</i><i class="l2">38</i><i class="l3">40</i><i class="l2">35</i>
+    <span class="r">00</span><i class="l2">38</i><i class="l2">38</i><i class="l2">38</i><i class="l2">38</i><i class="l2">38</i><i class="l3">40</i><i class="l0">–</i>
+  </div></div></div>
+  <div class="px16 mt12"><div class="panel" style="padding:12px"><p class="sm"><b>5 celdas seleccionadas</b> · Lun–Vie 18:00</p><div class="row g8 mt8"><div class="in grow mono">$ 38.000</div><div class="btn" style="width:100px;height:44px">Aplicar</div></div></div></div>
+  <div class="px16 mt12"><div class="panel"><table class="tbl"><tr><td>Duración del turno</td><td class="mono" style="text-align:right">60 min</td></tr><tr><td style="border:0">Reservable online</td><td style="text-align:right;border:0"><span class="pill pg">Sí</span></td></tr></table></div></div>
+</div></div><p class="frame-label">11 · Precios como grilla editable</p></div>
+
+<!-- 12 -->
+<div class="frame"><div class="desktop"><div class="screen app dk">
+  <div class="dtop"><b style="color:#fff" class="mono">pelota_ya</b><span class="on">Agenda</span><span>Ocupación</span><span>Turnos fijos</span><span>Clientes</span><span>Precios</span><span>Informes</span><span style="margin-left:auto">Los Aromos ▾</span></div>
+  <div style="padding:16px 24px;display:grid;grid-template-columns:1fr 360px;gap:16px;flex:1">
+    <div class="panel" style="overflow:hidden">
+      <div class="row between" style="padding:12px 14px;border-bottom:1px solid var(--line)"><div class="row g12"><b style="font-size:16px">Mar 02/12/2026</b><span class="mono mu">14 turnos · 70% · $412.000</span></div><div class="row g8"><div class="in" style="height:34px;width:220px"><i data-i="search"></i><span class="mu sm">Buscar cliente o teléfono</span></div><div class="btn" style="height:34px;padding:0 14px;font-size:13px">+ Nueva</div></div></div>
+      <table class="tbl"><tr><th>Hora</th><th>Cancha</th><th>Deporte</th><th>Cliente</th><th>Teléfono</th><th>Tipo</th><th style="text-align:right">Precio</th><th>Estado</th></tr>
+        <tr><td class="mono">18:00</td><td>C1</td><td>F5</td><td>Lucas Ferreyra</td><td class="mono mu">11 5123-4411</td><td><span class="pill pw">Web</span></td><td class="mono" style="text-align:right">38.000</td><td><span class="pill pg">Jugado</span></td></tr>
+        <tr><td class="mono">18:00</td><td>P3</td><td>Pádel</td><td>Ana y Caro</td><td class="mono mu">11 3333-2222</td><td><span class="pill pw">Web</span></td><td class="mono" style="text-align:right">24.000</td><td><span class="pill pg">Jugado</span></td></tr>
+        <tr><td class="mono">19:00</td><td>C1</td><td>F5</td><td>Los del laburo</td><td class="mono mu">11 5555-1234</td><td><span class="pill pf">Fijo</span></td><td class="mono" style="text-align:right">38.000</td><td><span class="pill pg">Jugado</span></td></tr>
+        <tr><td class="mono">19:00</td><td>C2</td><td>F5</td><td>Rodrigo Sosa</td><td class="mono mu">11 4444-9876</td><td><span class="pill pm">Manual</span></td><td class="mono" style="text-align:right">38.000</td><td><span class="pill pg">Jugado</span></td></tr>
+        <tr class="sel"><td class="mono" style="color:var(--red)">20:00</td><td>C1</td><td>F5</td><td><b>Martín Gómez</b></td><td class="mono mu">11 2345-6789</td><td><span class="pill pw">Web</span></td><td class="mono" style="text-align:right">38.000</td><td><span class="pill pw">En juego</span></td></tr>
+        <tr><td class="mono">20:00</td><td>C2</td><td>F5</td><td class="mu">— Bloqueo: lluvia —</td><td></td><td><span class="pill pb">Bloq.</span></td><td></td><td></td></tr>
+        <tr><td class="mono">20:00</td><td>P4</td><td>Pádel</td><td>Flor M.</td><td class="mono mu">11 7777-1010</td><td><span class="pill pm">Manual</span></td><td class="mono" style="text-align:right">22.000</td><td><span class="pill pb">Próximo</span></td></tr>
+        <tr><td class="mono">21:00</td><td>P3</td><td>Pádel</td><td>Pádel Nico</td><td class="mono mu">11 8888-3030</td><td><span class="pill pf">Fijo</span></td><td class="mono" style="text-align:right">24.000</td><td><span class="pill pb">Próximo</span></td></tr>
+        <tr><td class="mono">22:00</td><td>C1</td><td>F5</td><td>Seba</td><td class="mono mu">11 6060-2020</td><td><span class="pill pm">Manual</span></td><td class="mono" style="text-align:right">38.000</td><td><span class="pill pb">Próximo</span></td></tr>
+        <tr><td class="mono" style="border:0">22:00</td><td style="border:0">C2</td><td style="border:0">F5</td><td style="border:0">Veteranos</td><td class="mono mu" style="border:0">11 9090-4040</td><td style="border:0"><span class="pill pf">Fijo</span></td><td class="mono" style="text-align:right;border:0">38.000</td><td style="border:0"><span class="pill pb">Próximo</span></td></tr>
+      </table>
+    </div>
+    <div class="col g12">
+      <div class="panel" style="padding:14px"><b>Ocupación de hoy</b><div class="hm mt12" style="grid-template-columns:34px repeat(5,1fr)"><span></span><span class="h">C1</span><span class="h">C2</span><span class="h">P3</span><span class="h">P4</span><span class="h">T5</span>
+        <span class="r">18</span><i class="l4"></i><i class="l0"></i><i class="l4"></i><i class="l0"></i><i class="l4"></i>
+        <span class="r">19</span><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l0"></i><i class="l0"></i>
+        <span class="r">20</span><i class="l4"></i><i class="l1"></i><i class="l0"></i><i class="l4"></i><i class="l0"></i>
+        <span class="r">21</span><i class="l0"></i><i class="l1"></i><i class="l4"></i><i class="l4"></i><i class="l0"></i>
+        <span class="r">22</span><i class="l4"></i><i class="l4"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i>
+        <span class="r">23</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i></div>
+        <p class="xs mu mt8">■ ocupado · ▨ bloqueo · □ libre (tocá para reservar)</p></div>
+      <div class="panel" style="padding:14px"><b>Por cobrar hoy</b><p class="mono mt8" style="font-size:24px;font-weight:600">$298.000</p><p class="xs mu">8 turnos · 3 ya cobrados</p></div>
+    </div>
+  </div>
+</div></div><p class="frame-label">12 · Agenda en tabla + mapa de ocupación</p></div>
+
+<!-- 13 -->
+<div class="frame"><div class="desktop"><div class="screen app dk">
+  <div class="dtop"><b style="color:#fff" class="mono">pelota_ya</b><span>Agenda</span><span>Ocupación</span><span>Turnos fijos</span><span>Clientes</span><span>Precios</span><span class="on">Informes</span><span style="margin-left:auto">Noviembre 2026 ▾</span></div>
+  <div style="padding:16px 24px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+    <div class="panel kpi"><p class="xs mu">Ocupación</p><p class="v">72,0%</p><p class="xs" style="color:var(--green)">▲ 8,1 pts</p></div>
+    <div class="panel kpi"><p class="xs mu">Ingresos est.</p><p class="v">4.912.000</p><p class="xs" style="color:var(--green)">▲ 12,4%</p></div>
+    <div class="panel kpi"><p class="xs mu">Reservas web</p><p class="v" style="color:var(--b4)">64</p><p class="xs mu">38,1% del total</p></div>
+    <div class="panel kpi"><p class="xs mu">No-shows</p><p class="v">3</p><p class="xs mu">1,8%</p></div>
+    <div class="panel kpi"><p class="xs mu">Clientes nuevos</p><p class="v">21</p><p class="xs mu">de 98 activos</p></div>
+    <div class="panel" style="grid-column:span 3;padding:14px"><div class="row between"><b>Ocupación promedio · día × hora</b><span class="xs mu">todas las canchas</span></div>
+      <div class="hm mt12" style="grid-template-columns:40px repeat(15,1fr)">
+        <span></span><span class="h">9</span><span class="h">10</span><span class="h">11</span><span class="h">12</span><span class="h">13</span><span class="h">14</span><span class="h">15</span><span class="h">16</span><span class="h">17</span><span class="h">18</span><span class="h">19</span><span class="h">20</span><span class="h">21</span><span class="h">22</span><span class="h">23</span>
+        <span class="r">Lun</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l3"></i><i class="l2"></i>
+        <span class="r">Mar</span><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l3"></i>
+        <span class="r">Mié</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l4"></i><i class="l3"></i><i class="l3"></i><i class="l1"></i>
+        <span class="r">Jue</span><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l2"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l3"></i><i class="l2"></i>
+        <span class="r">Vie</span><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i>
+        <span class="r">Sáb</span><i class="l2"></i><i class="l3"></i><i class="l3"></i><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l3"></i><i class="l4"></i><i class="l4"></i><i class="l4"></i><i class="l3"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i>
+        <span class="r">Dom</span><i class="l3"></i><i class="l4"></i><i class="l4"></i><i class="l3"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i>
+      </div></div>
+    <div class="panel" style="grid-column:span 2;padding:0;overflow:hidden"><table class="tbl"><tr><th>Cancha</th><th>Ocup.</th><th>Turnos</th><th style="text-align:right">Ingresos</th></tr>
+      <tr><td>C1 · F5</td><td class="mono">88%</td><td class="mono">186</td><td class="mono" style="text-align:right">1.632.000</td></tr>
+      <tr><td>C2 · F5</td><td class="mono">74%</td><td class="mono">158</td><td class="mono" style="text-align:right">1.380.000</td></tr>
+      <tr><td>P3 · Pádel</td><td class="mono">66%</td><td class="mono">96</td><td class="mono" style="text-align:right">912.000</td></tr>
+      <tr><td>P4 · Pádel</td><td class="mono">51%</td><td class="mono">74</td><td class="mono" style="text-align:right">648.000</td></tr>
+      <tr><td>T5 · Tenis</td><td class="mono">38%</td><td class="mono">62</td><td class="mono" style="text-align:right">340.000</td></tr>
+      <tr><td style="border:0"><b>Total</b></td><td class="mono" style="border:0"><b>72%</b></td><td class="mono" style="border:0"><b>576</b></td><td class="mono" style="text-align:right;border:0"><b>4.912.000</b></td></tr></table>
+      <div style="padding:12px 14px;border-top:1px solid var(--line)" class="row between"><span class="sm mu">Exportar</span><span class="row g8"><span class="pill pw">CSV</span><span class="pill pw">Excel</span><span class="pill pw">PDF</span></span></div></div>
+  </div>
+</div></div><p class="frame-label">13 · Informe mensual</p></div>
+
+</div></section>
+</body>
+</html>

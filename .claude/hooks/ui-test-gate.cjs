@@ -8,7 +8,7 @@ const { existsSync, readFileSync, statSync } = require('node:fs');
 const { join, resolve } = require('node:path');
 
 const ROOT = resolve(__dirname, '..', '..');
-const APPS = { frontend: 'cancha-ya-frontend', dashboard: 'cancha-ya-dashboard', admin: 'cancha-ya-admin' };
+const APPS = { frontend: 'pelota-ya-frontend', dashboard: 'pelota-ya-dashboard', admin: 'pelota-ya-admin' };
 const VISIBLE = /\.(tsx|jsx|css|scss|svg|png|jpe?g|webp|gif|ico|woff2?)$|^public\//;
 
 let input = '';

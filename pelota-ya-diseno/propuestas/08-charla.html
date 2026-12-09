@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Charla — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<script src="../base/icons.js" defer></script>
+<style>
+.app{--navy:#1D3557;--navy2:#2B4A73;--or:#F77F00;--or2:#FFE8CC;--cream:#FFF8EE;--bg:#F1ECE4;--ink:#1B2433;--mu:#6B7280;--white:#fff;--line:#E5DDD0;--ok:#2A9D8F;--ok2:#DDF3EF;--red:#E63946;
+  background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:15px}
+.app h1,.app h2,.app h3{margin:0;font-weight:900;letter-spacing:-.01em}
+.app p{margin:0}.app .mu{color:var(--mu)}.app .sm{font-size:13px}.app .xs{font-size:11px}
+.app .wall{background-color:var(--bg);background-image:radial-gradient(rgba(29,53,87,.06) 1.5px,transparent 1.5px);background-size:18px 18px}
+.app .hd{background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:6px 14px 12px;position:relative}
+.app .hd::before{content:"9:41";position:absolute;top:20px;left:34px;font:600 15px -apple-system,system-ui,sans-serif}
+.app .av{width:42px;height:42px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
+.app .msgs{padding:12px 12px 0;display:flex;flex-direction:column;gap:8px}
+.app .b{max-width:82%;padding:9px 12px;border-radius:18px;line-height:1.35;box-shadow:0 1px 1px rgba(0,0,0,.06);position:relative}
+.app .b.in{background:var(--white);border-top-left-radius:6px;align-self:flex-start}
+.app .b.out{background:var(--navy);color:#fff;border-top-right-radius:6px;align-self:flex-end}
+.app .b .t{display:block;text-align:right;font-size:10px;opacity:.55;margin-top:2px}
+.app .day{align-self:center;font-size:11px;font-weight:800;color:var(--mu);background:rgba(255,255,255,.7);padding:3px 10px;border-radius:999px}
+.app .qr{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 0}
+.app .q{border:2px solid var(--navy);color:var(--navy);background:var(--white);border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;white-space:nowrap}
+.app .q.on{background:var(--or);border-color:var(--or);color:#fff}
+.app .q.x{border-color:#CFC6B8;color:#B3A998;text-decoration:line-through;background:transparent}
+.app .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.app .grid3 span{border-radius:12px;padding:8px 0;text-align:center;font-weight:800;background:var(--cream);border:1.5px solid var(--line)}
+.app .grid3 span.on{background:var(--or);color:#fff;border-color:var(--or)}
+.app .grid3 span.x{color:#C0B6A6;text-decoration:line-through;background:transparent}
+.app .compose{margin-top:auto;display:flex;gap:8px;align-items:center;padding:10px 10px 30px;background:var(--bg)}
+.app .compose .in{flex:1;height:46px;border-radius:999px;background:var(--white);display:flex;align-items:center;padding:0 16px;color:var(--mu);gap:8px}
+.app .compose .snd{width:46px;height:46px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-size:18px}
+.app .tk{background:var(--white);border-radius:18px;overflow:hidden;border:1.5px solid var(--line);align-self:stretch;margin:0 4px}
+.app .tk .top{background:var(--or);color:#fff;padding:12px 14px}
+.app .tk .perf{border-top:2px dashed var(--line);margin:0 12px;position:relative}
+.app .kv{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.app .btn{height:52px;border-radius:16px;background:var(--or);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.app .btn.n{background:var(--navy)}
+.app .btn.o{background:var(--white);color:var(--navy);border:2px solid var(--navy)}
+.app .card{background:var(--white);border-radius:18px;border:1.5px solid var(--line)}
+.app .tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+.app .tw{background:#DCE8F7;color:var(--navy)}.app .tm{background:var(--or2);color:#A85400}.app .tf{background:var(--ok2);color:#1B6F65}.app .tb{background:#ECE6DC;color:var(--mu)}
+.app .nav{display:flex;justify-content:space-around;background:var(--white);border-top:1.5px solid var(--line);padding:8px 0 26px;margin-top:auto}
+.app .nav span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--mu);position:relative}
+.app .nav span.on{color:var(--or)}
+.app .badge{position:absolute;top:-4px;right:-2px;background:var(--red);color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:0 5px}
+.app .feed{display:flex;gap:10px;padding:12px 14px;border-bottom:1.5px solid var(--line);background:var(--white)}
+.app .feed.new{background:var(--cream)}
+.app .in2{height:52px;border-radius:14px;background:var(--white);border:2px solid var(--line);display:flex;align-items:center;padding:0 14px;font-size:16px;font-weight:700}
+.app .in2.f{border-color:var(--or)}
+.app .lb{font-size:13px;font-weight:800;margin-bottom:6px;display:block}
+/* desktop */
+.app.dk{display:flex;width:100%;font-size:14px}
+.app .rail{flex:none;width:72px;background:var(--navy);display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0;color:#9FB2CC}
+.app .rail span{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:20px;position:relative}
+.app .rail span.on{background:var(--or);color:#fff}
+.app .pane{flex:none;width:360px;background:var(--white);border-right:1.5px solid var(--line);display:flex;flex-direction:column}
+.app .ag{flex:1;display:flex;flex-direction:column;min-width:0}
+.app .agg{display:grid;grid-template-columns:60px repeat(5,1fr);align-content:start;flex:1}
+.app .agg .h{padding:10px;font-weight:900;border-bottom:1.5px solid var(--line)}
+.app .agg .t{height:58px;font-weight:800;color:var(--mu);padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.app .agg .c{height:58px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px}
+.app .agg .e{height:100%;border-radius:12px;padding:6px 8px;font-size:12px;font-weight:700;line-height:1.25}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Volver a la galería</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">08</span> Charla</h1>
+    <p class="concept">Reservar como si chatearas con el club. La gente ya pide turnos por WhatsApp: esta propuesta mantiene esa conversación, pero con respuestas rápidas que la vuelven instantánea y sin errores. Azul marino y naranja, cálida y cercana.</p>
+    <dl>
+      <dt>Navegación</dt><dd>Jugador: <b>una sola conversación</b>, sin menús. Panel: tabs abajo con <b>Actividad</b> (las reservas que entran, como mensajes) y Agenda.</dd>
+      <dt>Elegir turno</dt><dd>El "asistente del club" pregunta y el jugador toca respuestas rápidas (deporte → día → hora → nombre).</dd>
+      <dt>Panel</dt><dd><b>Carga rápida por texto</b>: el encargado escribe "Rodri jueves 21 cancha 2" y el sistema arma el turno para confirmar.</dd>
+      <dt>Tipografía</dt><dd>Nunito (redondeada y amable).</dd>
+      <dt>Detalle memorable</dt><dd>El turno confirmado llega como una entrada dentro del chat.</dd>
+      <dt>Ideal para</dt><dd>Clubes cuyos clientes son poco "tecnológicos": se siente igual que escribirle al club.</dd>
+    </dl>
+  </div>
+  <div>
+    <h3>Paleta</h3>
+    <div class="swatches"><span class="sw"><i style="background:#1D3557"></i>#1D3557</span><span class="sw"><i style="background:#F77F00"></i>#F77F00</span><span class="sw"><i style="background:#F1ECE4"></i>#F1ECE4</span><span class="sw"><i style="background:#FFF8EE"></i>#FFF8EE</span><span class="sw"><i style="background:#2A9D8F"></i>#2A9D8F</span><span class="sw"><i style="background:#E63946"></i>#E63946</span></div>
+    <h3>Pros</h3><ul class="pros"><li>Curva de aprendizaje cero: es un chat.</li><li>Es la transición más natural para clubes que hoy usan WhatsApp.</li><li>La carga por texto es la forma más rápida para el encargado mientras atiende el teléfono.</li></ul>
+    <h3>Contras</h3><ul class="cons"><li>Ver la disponibilidad completa de un vistazo cuesta más que en una grilla.</li><li>La carga por texto requiere interpretar bien frases (fechas, nombres): hay que confirmar siempre.</li><li>Puede parecer "lento" a usuarios frecuentes.</li></ul>
+  </div>
+</header>
+
+<section class="canvas-section"><h2>Jugador <small>web mobile · todo es una conversación</small></h2><div class="frames">
+
+<!-- 1 -->
+<div class="frame"><div class="phone"><div class="screen app wall">
+  <div class="hd" style="padding-top:52px"><div class="av">LA</div><div class="grow"><b>Club Los Aromos</b><p class="xs" style="opacity:.75">Responde al instante · reservas online</p></div><i data-i="phone"></i></div>
+  <div class="msgs">
+    <span class="day">Hoy</span>
+    <div class="b in">¡Hola! 👋 Soy el asistente de <b>Club Los Aromos</b>. Te ayudo a reservar en segundos.<span class="t">19:42</span></div>
+    <div class="b in">Estamos en <b>Av. San Martín 1450</b> y hoy abrimos hasta la 01:00. ¿Qué querés jugar?<span class="t">19:42</span></div>
+  </div>
+  <div class="qr mt8"><span class="q on">⚽ Fútbol 5</span><span class="q">🎾 Pádel</span><span class="q">🎾 Tenis</span></div>
+  <div class="qr"><span class="q">📅 Ver mis turnos</span><span class="q">📍 Cómo llegar</span><span class="q">💲 Precios</span></div>
+  <div class="compose"><div class="in"><i data-i="chat"></i>O escribí, ej: "pádel mañana 19"</div><span class="snd"><i data-i="send"></i></span></div>
+</div></div><p class="frame-label">1 · Bienvenida del club</p></div>
+
+<!-- 2 -->
+<div class="frame"><div class="phone"><div class="screen app wall">
+  <div class="hd" style="padding-top:52px"><span><i data-i="back"></i></span><div class="av">LA</div><div class="grow"><b>Club Los Aromos</b><p class="xs" style="opacity:.75">en línea</p></div></div>
+  <div class="msgs">
+    <div class="b out">⚽ Fútbol 5<span class="t">19:42 ✓✓</span></div>
+    <div class="b in">¡Genial! ¿Qué día? Te marco los que tienen lugar.<span class="t">19:42</span></div>
+    <div class="b out">Mar 2/12<span class="t">19:42 ✓✓</span></div>
+    <div class="b in" style="max-width:92%">Para el <b>martes 2</b> tengo estos horarios (60 min · $38.000 de noche):
+      <div class="grid3"><span>18:00</span><span class="x">19:00</span><span class="x">20:00</span><span class="on">21:00</span><span>22:00</span><span>23:00</span></div><span class="t">19:42</span></div>
+    <div class="b out">21:00<span class="t">19:43 ✓✓</span></div>
+    <div class="b in">Perfecto, te guardo la <b>Cancha 1 (techada)</b>. ¿A nombre de quién?<span class="t">19:43</span></div>
+  </div>
+  <div class="qr mt8"><span class="q">Martín Gómez · 11 2345-6789</span><span class="q">Otro nombre</span></div>
+  <div class="compose"><div class="in">Escribí tu nombre…</div><span class="snd"><i data-i="send"></i></span></div>
+</div></div><p class="frame-label">2 · Día y hora por chat</p></div>
+
+<!-- 3 -->
+<div class="frame"><div class="phone"><div class="screen app wall">
+  <div class="hd" style="padding-top:52px"><span><i data-i="back"></i></span><div class="av">LA</div><div class="grow"><b>Club Los Aromos</b><p class="xs" style="opacity:.75">en línea</p></div></div>
+  <div class="msgs">
+    <div class="b out">Martín Gómez · 11 2345-6789<span class="t">19:43 ✓✓</span></div>
+    <div class="b in">Revisá que esté todo bien 👇<span class="t">19:43</span></div>
+    <div class="card" style="padding:14px;margin:0 4px">
+      <div class="kv"><span class="mu">Día</span><b>Martes 2/12</b></div>
+      <div class="kv"><span class="mu">Hora</span><b>21:00 – 22:00</b></div>
+      <div class="kv"><span class="mu">Cancha</span><b>1 · Fútbol 5 · techada</b></div>
+      <div class="kv"><span class="mu">A nombre de</span><b>Martín Gómez</b></div>
+      <div class="kv"><span class="mu">Precio</span><b>$38.000 en el club</b></div>
+      <p class="xs mu mt8">Podés cancelar gratis hasta las 18:00 del martes.</p>
+      <div class="btn mt12">✓ Confirmar turno</div>
+      <div class="row g8 mt8"><span class="q grow" style="text-align:center">Cambiar hora</span><span class="q grow" style="text-align:center">Cambiar día</span></div>
+    </div>
+  </div>
+  <div class="compose"><div class="in">Escribí un mensaje…</div><span class="snd"><i data-i="send"></i></span></div>
+</div></div><p class="frame-label">3 · Resumen para confirmar</p></div>
+
+<!-- 4 -->
+<div class="frame"><div class="phone"><div class="screen app wall">
+  <div class="hd" style="padding-top:52px"><span><i data-i="back"></i></span><div class="av">LA</div><div class="grow"><b>Club Los Aromos</b><p class="xs" style="opacity:.75">en línea</p></div></div>
+  <div class="msgs">
+    <div class="b out">✓ Confirmar turno<span class="t">19:43 ✓✓</span></div>
+    <div class="b in">¡Listo, Martín! 🎉 Tu turno quedó confirmado.<span class="t">19:43</span></div>
+    <div class="tk">
+      <div class="top row between"><div><p class="xs" style="opacity:.85">ENTRADA · LA-4F2K</p><h2 style="font-size:26px">Mar 2/12 · 21:00</h2></div><i data-i="ticket" data-s="1.5" style="font-size:30px"></i></div>
+      <div style="padding:10px 14px"><div class="kv"><span class="mu">Cancha</span><b>1 · Fútbol 5</b></div><div class="kv"><span class="mu">Pago</span><b>$38.000 en el club</b></div></div>
+      <div class="perf"></div>
+      <div class="row g6" style="padding:10px 12px"><span class="q grow" style="text-align:center">📅 Agendar</span><span class="q grow" style="text-align:center">📍 Llegar</span></div>
+    </div>
+    <div class="b in">¿Querés que le avise a tu equipo? Te armo el mensaje 😉<span class="t">19:43</span></div>
+  </div>
+  <div class="qr mt8"><span class="q on">Sí, compartir</span><span class="q">No, gracias</span></div>
+  <div class="compose"><div class="in">Escribí un mensaje…</div><span class="snd"><i data-i="send"></i></span></div>
+</div></div><p class="frame-label">4 · Confirmado como entrada</p></div>
+
+<!-- 5 -->
+<div class="frame"><div class="phone"><div class="screen app wall">
+  <div class="hd" style="padding-top:52px"><span><i data-i="back"></i></span><div class="av">LA</div><div class="grow"><b>Club Los Aromos</b><p class="xs" style="opacity:.75">en línea</p></div></div>
+  <div class="msgs">
+    <span class="day">Lunes</span>
+    <div class="b out">Quiero cancelar mi turno<span class="t">18:10 ✓✓</span></div>
+    <div class="b in">Tenés este turno próximo:<span class="t">18:10</span></div>
+    <div class="card" style="padding:12px 14px;margin:0 4px"><b>Mar 2/12 · 21:00</b><p class="sm mu">Cancha 1 · Fútbol 5 · LA-4F2K</p></div>
+    <div class="b in">¿Lo cancelo? Estás a tiempo: <b>no tiene costo</b>. El horario queda libre para otro equipo.<span class="t">18:10</span></div>
+  </div>
+  <div class="qr mt8"><span class="q" style="border-color:var(--red);color:var(--red)">Sí, cancelar</span><span class="q">No, lo mantengo</span><span class="q">Cambiar a otro horario</span></div>
+  <div class="compose"><div class="in">Escribí un mensaje…</div><span class="snd"><i data-i="send"></i></span></div>
+</div></div><p class="frame-label">5 · Cancelar conversando</p></div>
+
+<!-- 6 -->
+<div class="frame"><div class="phone"><div class="screen app wall">
+  <div class="hd" style="padding-top:52px"><div class="av" style="background:#fff;color:var(--navy)">CY</div><div class="grow"><b>Pelota Ya</b><p class="xs" style="opacity:.75">Buscá en todos los clubes</p></div></div>
+  <div class="msgs">
+    <div class="b out">Quiero jugar pádel mañana tipo 19<span class="t">10:02 ✓✓</span></div>
+    <div class="b in" style="max-width:92%">Encontré <b>3 clubes</b> cerca tuyo con lugar mañana entre 18:30 y 20:30:<span class="t">10:02</span></div>
+    <div class="card" style="margin:0 4px">
+      <div class="row g10" style="padding:12px 14px;border-bottom:1.5px solid var(--line)"><div class="av" style="width:36px;height:36px;font-size:12px">LA</div><div class="grow"><b>Los Aromos</b><p class="xs mu">1,2 km · $24.000</p></div><span class="q on" style="padding:5px 10px">19:30</span></div>
+      <div class="row g10" style="padding:12px 14px;border-bottom:1.5px solid var(--line)"><div class="av" style="width:36px;height:36px;font-size:12px;background:var(--navy2)">PN</div><div class="grow"><b>Pádel Norte</b><p class="xs mu">2,1 km · $26.000</p></div><span class="q" style="padding:5px 10px">19:00</span></div>
+      <div class="row g10" style="padding:12px 14px"><div class="av" style="width:36px;height:36px;font-size:12px;background:var(--ok)">CU</div><div class="grow"><b>Club Unión</b><p class="xs mu">2,8 km · $22.000</p></div><span class="q" style="padding:5px 10px">20:30</span></div>
+    </div>
+  </div>
+  <div class="qr mt8"><span class="q">🗺 Ver mapa</span><span class="q">Más tarde</span><span class="q">Otro día</span></div>
+  <div class="compose"><div class="in">Escribí un mensaje…</div><span class="snd"><i data-i="mic"></i></span></div>
+</div></div><p class="frame-label">6 · Buscador por chat <span>— futuro</span></p></div>
+
+</div></section>
+
+<section class="canvas-section"><h2>Panel del club</h2><div class="frames">
+
+<!-- 7 -->
+<div class="frame"><div class="phone"><div class="screen app" style="background:var(--navy);color:#fff">
+  <div class="statusbar">9:41</div>
+  <div class="px24" style="padding-top:70px"><div class="av" style="width:64px;height:64px;font-size:22px">CY</div><h1 style="font-size:32px;margin-top:20px">Panel de tu club</h1><p style="opacity:.75;margin-top:4px">Mirá lo que entra y cargá turnos al toque.</p></div>
+  <div class="px24 mt24 col g12"><div><span class="lb">Email</span><div class="in2" style="color:var(--ink)">lucia@losaromos.com</div></div><div><span class="lb">Contraseña</span><div class="in2 f" style="color:var(--ink)">••••••••••</div></div><p class="sm" style="color:var(--or2)">¿Olvidaste la contraseña?</p></div>
+  <div class="px24 mtauto" style="padding-bottom:40px"><div class="btn">Entrar</div></div>
+</div></div><p class="frame-label">7 · Login</p></div>
+
+<!-- 8 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="px16 row between" style="padding-bottom:10px"><h2 style="font-size:26px">Actividad</h2><span class="tag tm">3 nuevas</span></div>
+  <div class="feed new"><div class="av" style="width:40px;height:40px;background:var(--navy)"><i data-i="ticket"></i></div><div class="grow"><div class="row between"><b>Nueva reserva web</b><span class="xs mu">19:43</span></div><p class="sm">Martín Gómez · <b>mar 2/12 21:00</b> · C1</p><div class="row g6 mt8"><span class="q" style="padding:4px 10px">📞 Llamar</span><span class="q" style="padding:4px 10px">Ver</span></div></div></div>
+  <div class="feed new"><div class="av" style="width:40px;height:40px;background:var(--red)"><i data-i="x"></i></div><div class="grow"><div class="row between"><b>Canceló un turno</b><span class="xs mu">18:10</span></div><p class="sm">Pablo R. · mié 3/12 19:00 · C1 · <span style="color:var(--ok);font-weight:800">quedó libre</span></p></div></div>
+  <div class="feed new"><div class="av" style="width:40px;height:40px;background:#E9A23B"><i data-i="alert"></i></div><div class="grow"><div class="row between"><b>Conflicto de turno fijo</b><span class="xs mu">10:00</span></div><p class="sm">Los del laburo chocan con el bloqueo del 9/12</p><div class="row g6 mt8"><span class="q on" style="padding:4px 10px">Resolver</span></div></div></div>
+  <div class="feed"><div class="av" style="width:40px;height:40px;background:var(--ok)"><i data-i="repeat"></i></div><div class="grow"><div class="row between"><b>Turnos fijos agendados</b><span class="xs mu">08:00</span></div><p class="sm mu">Se crearon 9 turnos para la semana del 8/12</p></div></div>
+  <div class="feed"><div class="av" style="width:40px;height:40px;background:var(--navy2)"><i data-i="ticket"></i></div><div class="grow"><div class="row between"><b>Nueva reserva web</b><span class="xs mu">ayer</span></div><p class="sm mu">Ana y Caro · mar 2/12 18:00 · P3</p></div></div>
+  <div class="nav"><span class="on"><i data-i="bell"></i>Actividad<i class="badge">3</i></span><span><i data-i="calendar"></i>Agenda</span><span><i data-i="plus"></i>Cargar</span><span><i data-i="users"></i>Clientes</span><span><i data-i="settings"></i>Club</span></div>
+</div></div><p class="frame-label">8 · Actividad <span>— lo que va entrando</span></p></div>
+
+<!-- 9 -->
+<div class="frame"><div class="phone"><div class="screen app wall">
+  <div class="hd" style="padding-top:52px"><div class="av" style="background:#fff;color:var(--navy)"><i data-i="zap"></i></div><div class="grow"><b>Carga rápida</b><p class="xs" style="opacity:.75">Escribí como lo anotarías en un papel</p></div></div>
+  <div class="msgs">
+    <div class="b out">rodri jueves 21 cancha 2<span class="t">19:50</span></div>
+    <div class="b in">Entendí esto 👇 ¿Lo guardo?<span class="t">19:50</span></div>
+    <div class="card" style="padding:14px;margin:0 4px">
+      <div class="kv"><span class="mu">Cliente</span><b>Rodrigo Sosa <span class="xs mu">(11 4444-9876)</span></b></div>
+      <div class="kv"><span class="mu">Día</span><b>Jueves 4/12</b></div>
+      <div class="kv"><span class="mu">Hora</span><b>21:00 – 22:00</b></div>
+      <div class="kv"><span class="mu">Cancha</span><b>Cancha 2 · Fútbol 5</b></div>
+      <div class="kv"><span class="mu">Precio</span><b>$38.000</b></div>
+      <div class="row g8 mt8"><span class="tag tf">✓ Libre</span><span class="tag tb">Manual</span></div>
+      <div class="btn mt12">Guardar turno</div><div class="row g6 mt8"><span class="q grow" style="text-align:center">Editar</span><span class="q grow" style="text-align:center">🔁 Hacerlo fijo</span></div>
+    </div>
+  </div>
+  <div class="qr mt8"><span class="q">+ Bloqueo</span><span class="q">+ Turno fijo</span><span class="q">Formulario completo</span></div>
+  <div class="compose"><div class="in">Ej: "bloquear c3 mañana 18 a 20 lluvia"</div><span class="snd"><i data-i="mic"></i></span></div>
+</div></div><p class="frame-label">9 · Carga rápida por texto</p></div>
+
+<!-- 10 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="px16 row between"><h2 style="font-size:26px">Turnos fijos</h2><span class="q on">+ Nuevo</span></div>
+  <div class="px16 mt12"><div class="card row g10" style="padding:12px;background:#FFF1E0;border-color:#F6C892"><span style="color:var(--or)"><i data-i="alert"></i></span><p class="sm grow"><b>2 choques</b> el 9/12 por el bloqueo</p><b class="sm" style="color:var(--or)">Resolver</b></div></div>
+  <div class="px16 mt12 col g10">
+    <div class="card" style="padding:12px 14px"><div class="row g10"><div class="av" style="width:38px;height:38px;background:var(--ok);font-size:13px">LL</div><div class="grow"><b>Los del laburo</b><p class="xs mu">Martes 21:00 · C1 · Juan P.</p></div><span class="tag tf">Activo</span></div><div class="row g6 mt8"><span class="q" style="padding:3px 9px">2/12 ✓</span><span class="q" style="padding:3px 9px;border-color:var(--red);color:var(--red)">9/12 ✕</span><span class="q" style="padding:3px 9px">16/12 ✓</span></div></div>
+    <div class="card" style="padding:12px 14px"><div class="row g10"><div class="av" style="width:38px;height:38px;background:var(--navy2);font-size:13px">VE</div><div class="grow"><b>Veteranos</b><p class="xs mu">Martes 22:00 · C2 · Hugo R.</p></div><span class="tag tf">Activo</span></div></div>
+    <div class="card" style="padding:12px 14px"><div class="row g10"><div class="av" style="width:38px;height:38px;background:#C7BBA8;font-size:13px">AC</div><div class="grow"><b>Ana y Caro</b><p class="xs mu">Jueves 19:30 · P3 · vuelve 8/1</p></div><span class="tag tb">Pausa</span></div></div>
+    <div class="card" style="padding:12px 14px"><div class="row g10"><div class="av" style="width:38px;height:38px;background:var(--or);font-size:13px">LP</div><div class="grow"><b>Los pibes</b><p class="xs mu">Viernes 20:00 · C1 · Maxi</p></div><span class="tag tf">Activo</span></div></div>
+  </div>
+  <div class="nav"><span><i data-i="bell"></i>Actividad</span><span><i data-i="calendar"></i>Agenda</span><span><i data-i="plus"></i>Cargar</span><span class="on"><i data-i="repeat"></i>Fijos</span><span><i data-i="settings"></i>Club</span></div>
+</div></div><p class="frame-label">10 · Turnos fijos</p></div>
+
+<!-- 11 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="px16 row g10"><span><i data-i="back"></i></span><h2 style="font-size:22px">Cancha 1 · Fútbol 5</h2></div>
+  <div class="px16 mt16"><span class="lb">Precios</span>
+    <div class="card"><div class="row between" style="padding:12px 14px;border-bottom:1.5px solid var(--line)"><div><b>Lun a vie · día</b><p class="xs mu">09:00 – 18:00</p></div><b>$30.000</b></div>
+    <div class="row between" style="padding:12px 14px;border-bottom:1.5px solid var(--line)"><div><b>Lun a vie · noche</b><p class="xs mu">18:00 – 01:00 · con luz</p></div><b>$38.000</b></div>
+    <div class="row between" style="padding:12px 14px;border-bottom:1.5px solid var(--line)"><div><b>Sábado</b><p class="xs mu">09:00 – 01:00</p></div><b>$40.000</b></div>
+    <div class="row between" style="padding:12px 14px"><div><b>Domingo</b><p class="xs mu">09:00 – 22:00</p></div><b>$35.000</b></div></div>
+    <div class="btn o mt12">+ Agregar precio</div></div>
+  <div class="px16 mt16"><span class="lb">Ajustes</span><div class="card"><div class="row between" style="padding:12px 14px;border-bottom:1.5px solid var(--line)"><b>Duración del turno</b><span class="row g6"><span class="q on" style="padding:4px 10px">60'</span><span class="q" style="padding:4px 10px">90'</span></span></div><div class="row between" style="padding:12px 14px"><b>Visible para reservar</b><span class="q on" style="padding:4px 12px">Sí</span></div></div></div>
+  <div class="px16 mtauto" style="padding-bottom:36px"><div class="btn">Guardar</div></div>
+</div></div><p class="frame-label">11 · Canchas y precios</p></div>
+
+<!-- 12 -->
+<div class="frame"><div class="desktop"><div class="screen app dk">
+  <nav class="rail"><span class="on"><i data-i="calendar"></i></span><span><i data-i="bell"></i><i class="badge">3</i></span><span><i data-i="repeat"></i></span><span><i data-i="users"></i></span><span><i data-i="chart"></i></span><span style="margin-top:auto"><i data-i="settings"></i></span></nav>
+  <div class="pane">
+    <div style="padding:18px 16px 10px"><h2 style="font-size:22px">Actividad</h2></div>
+    <div class="feed new"><div class="av" style="width:36px;height:36px;background:var(--navy)"><i data-i="ticket"></i></div><div class="grow"><div class="row between"><b>Reserva web</b><span class="xs mu">19:43</span></div><p class="sm">Martín Gómez · mar 21:00 · C1</p></div></div>
+    <div class="feed new"><div class="av" style="width:36px;height:36px;background:var(--red)"><i data-i="x"></i></div><div class="grow"><div class="row between"><b>Cancelación</b><span class="xs mu">18:10</span></div><p class="sm">Pablo R. · mié 19:00 · C1</p></div></div>
+    <div class="feed"><div class="av" style="width:36px;height:36px;background:var(--ok)"><i data-i="repeat"></i></div><div class="grow"><b>Fijos agendados</b><p class="sm mu">9 turnos para la semana del 8/12</p></div></div>
+    <div style="margin-top:auto;padding:14px;background:var(--bg)" class="wall"><div class="b out" style="margin-left:auto;width:max-content">seba martes 22 c1</div><div class="compose" style="padding:10px 0 0;background:transparent"><div class="in"><i data-i="zap"></i>Carga rápida: "nombre día hora cancha"</div><span class="snd"><i data-i="send"></i></span></div></div>
+  </div>
+  <div class="ag">
+    <div class="row between" style="padding:18px 22px"><div><p class="sm mu">Club Los Aromos</p><h2 style="font-size:24px">Martes 2 de diciembre</h2></div><div class="row g8"><span class="q">‹</span><span class="q on">Hoy</span><span class="q">›</span></div></div>
+    <div class="agg">
+      <div class="h"></div><div class="h">C1 · F5</div><div class="h">C2 · F5</div><div class="h">P3</div><div class="h">P4</div><div class="h">T5</div>
+      <div class="t">18:00</div><div class="c"><div class="e tw">Lucas F.</div></div><div class="c"></div><div class="c"><div class="e tw">Ana y Caro</div></div><div class="c"></div><div class="c"><div class="e tw">Gaby T.</div></div>
+      <div class="t">19:00</div><div class="c"><div class="e tf">🔁 Los del laburo</div></div><div class="c"><div class="e tm">Rodrigo Sosa</div></div><div class="c"><div class="e tw">Dobles martes</div></div><div class="c"></div><div class="c"></div>
+      <div class="t" style="color:var(--red)">20:00</div><div class="c"><div class="e tw" style="box-shadow:inset 0 0 0 2px var(--or)">Martín Gómez · nueva</div></div><div class="c"><div class="e tb">Bloqueo · lluvia</div></div><div class="c"></div><div class="c"><div class="e tm">Flor M.</div></div><div class="c"></div>
+      <div class="t">21:00</div><div class="c"><div class="e" style="border:2px dashed var(--line);color:var(--or)">+ libre</div></div><div class="c"><div class="e tb">Bloqueo</div></div><div class="c"><div class="e tf">🔁 Pádel Nico</div></div><div class="c"></div><div class="c"></div>
+      <div class="t">22:00</div><div class="c"><div class="e tm">Seba</div></div><div class="c"><div class="e tf">🔁 Veteranos</div></div><div class="c"></div><div class="c"></div><div class="c"></div>
+      <div class="t">23:00</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+    </div>
+  </div>
+</div></div><p class="frame-label">12 · Desktop: actividad + carga rápida + agenda</p></div>
+
+<!-- 13 -->
+<div class="frame"><div class="desktop"><div class="screen app dk">
+  <nav class="rail"><span><i data-i="calendar"></i></span><span><i data-i="bell"></i></span><span><i data-i="repeat"></i></span><span><i data-i="users"></i></span><span class="on"><i data-i="chart"></i></span><span style="margin-top:auto"><i data-i="settings"></i></span></nav>
+  <div class="grow wall" style="padding:26px 40px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="font-size:26px">Tu mes en Los Aromos</h2>
+    <div class="row g16" style="align-items:stretch">
+      <div class="col g10" style="flex:1.3">
+        <div class="b in" style="max-width:100%;font-size:16px">📈 Este mes tus canchas estuvieron ocupadas el <b>72%</b> del tiempo, <b>8 puntos más</b> que en octubre.</div>
+        <div class="b in" style="max-width:100%;font-size:16px">🙌 Entraron <b>64 reservas online</b>: son 64 WhatsApps que no tuviste que contestar. Equivalen al 38% de tus turnos.</div>
+        <div class="b in" style="max-width:100%;font-size:16px">💰 Ingresos estimados: <b>$4,9 millones</b> (+12%).</div>
+        <div class="b in" style="max-width:100%;font-size:16px">💡 Los martes y jueves de 9 a 15 están casi vacíos. ¿Probamos un precio promo de <b>$24.000</b>?</div>
+        <div class="qr" style="padding:0"><span class="q on">Sí, crear promo</span><span class="q">Ver detalle</span><span class="q">Descargar Excel</span></div>
+      </div>
+      <div class="col g12" style="flex:1">
+        <div class="card" style="padding:18px"><p class="sm mu">Ocupación por cancha</p>
+          <div class="col g8 mt12 sm">
+            <div class="row g8"><b style="width:28px">C1</b><div class="grow" style="height:12px;border-radius:6px;background:var(--bg)"><div style="width:88%;height:100%;border-radius:6px;background:var(--or)"></div></div><b>88%</b></div>
+            <div class="row g8"><b style="width:28px">C2</b><div class="grow" style="height:12px;border-radius:6px;background:var(--bg)"><div style="width:74%;height:100%;border-radius:6px;background:var(--or)"></div></div><b>74%</b></div>
+            <div class="row g8"><b style="width:28px">P3</b><div class="grow" style="height:12px;border-radius:6px;background:var(--bg)"><div style="width:66%;height:100%;border-radius:6px;background:var(--navy)"></div></div><b>66%</b></div>
+            <div class="row g8"><b style="width:28px">P4</b><div class="grow" style="height:12px;border-radius:6px;background:var(--bg)"><div style="width:51%;height:100%;border-radius:6px;background:var(--navy)"></div></div><b>51%</b></div>
+            <div class="row g8"><b style="width:28px">T5</b><div class="grow" style="height:12px;border-radius:6px;background:var(--bg)"><div style="width:38%;height:100%;border-radius:6px;background:var(--ok)"></div></div><b>38%</b></div>
+          </div></div>
+        <div class="row g12"><div class="card grow" style="padding:16px"><p class="sm mu">No vinieron</p><p style="font-size:30px;font-weight:900">3</p></div><div class="card grow" style="padding:16px"><p class="sm mu">Clientes nuevos</p><p style="font-size:30px;font-weight:900">21</p></div></div>
+      </div>
+    </div>
+  </div>
+</div></div><p class="frame-label">13 · Resumen contado como mensajes</p></div>
+
+</div></section>
+</body>
+</html>

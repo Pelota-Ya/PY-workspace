@@ -2,7 +2,7 @@
 /**
  * Prepara los datos de QA en la base LOCAL (nunca en otra): npm run qa:setup
  *
- * - Un usuario superadmin para el admin (qa-bot@canchaya.com.ar), con el 2FA configurado: su secreto queda en
+ * - Un usuario superadmin para el admin (qa-bot@pelotaya.com.ar), con el 2FA configurado: su secreto queda en
  *   .qa/state.json y los scripts calculan el código como lo haría la app del celular.
  * - "Club QA" con dos canchas y su dueña, para probar el dashboard y la web del jugador.
  * - "Club QA Grande…" de la misma dueña: seis canchas y aprobación a mano de números nuevos (reservas pendientes).
@@ -57,14 +57,14 @@ async function adminSession(user) {
   });
   if (pass.status !== 200) return null;
   const { next } = await pass.json();
-  const pending = pass.headers.getSetCookie().find((c) => c.startsWith('cy_admin_2fa='))?.split(';')[0];
+  const pending = pass.headers.getSetCookie().find((c) => c.startsWith('py_admin_2fa='))?.split(';')[0];
   const step2 = async (path, body) => {
     const r = await fetch(API + path, {
       method: 'POST',
       headers: { 'content-type': 'application/json', cookie: pending },
       body: JSON.stringify(body ?? {}),
     });
-    const session = r.headers.getSetCookie().find((c) => c.startsWith('cy_admin_session='))?.split(';')[0];
+    const session = r.headers.getSetCookie().find((c) => c.startsWith('py_admin_session='))?.split(';')[0];
     return { status: r.status, data: await r.json().catch(() => null), session };
   };
   if (next === 'setup') {
@@ -85,9 +85,9 @@ async function adminSession(user) {
 let cookie = s.admin ? await adminSession(s.admin) : null;
 if (!cookie) {
   const n = s.admin ? `+${Date.now().toString(36)}` : '';
-  s.admin = { email: `qa-bot${n}@canchaya.com.ar`, password: password() };
+  s.admin = { email: `qa-bot${n}@pelotaya.com.ar`, password: password() };
   const r = spawnSync(`npm run -s admin:create -- ${s.admin.email} "QA bot" superadmin`, {
-    cwd: join(ROOT, 'cancha-ya-api'),
+    cwd: join(ROOT, 'pelota-ya-api'),
     shell: true,
     input: s.admin.password + '\n',
     encoding: 'utf8',
@@ -142,7 +142,7 @@ const alive = async (club) => club && (await call(`/admin/clubs/${club.id}`, { c
 
 // 2. Club QA: dos canchas, reservas web confirmadas solas. Lo usa el recorrido de todas las pantallas.
 if (!(await alive(s.club))) {
-  const owner = { email: `qa-owner+${Date.now().toString(36)}@canchaya.com.ar`, password: password() };
+  const owner = { email: `qa-owner+${Date.now().toString(36)}@pelotaya.com.ar`, password: password() };
   s.club = await createClub({
     name: 'Club QA',
     slugPrefix: 'club-qa',

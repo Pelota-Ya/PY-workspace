@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Auditoría de seguridad de Cancha Ya enfocada en auth, multi-club (aislamiento entre clubes), endpoints públicos, datos personales de jugadores y pagos. Usar cuando un cambio toca auth, guards, rutas públicas, datos de clientes, webhooks o Mercado Pago.
+description: Auditoría de seguridad de Pelota Ya enfocada en auth, multi-club (aislamiento entre clubes), endpoints públicos, datos personales de jugadores y pagos. Usar cuando un cambio toca auth, guards, rutas públicas, datos de clientes, webhooks o Mercado Pago.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

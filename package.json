@@ -1,7 +1,7 @@
 {
-  "name": "cancha-ya-workspace",
+  "name": "pelota-ya-workspace",
   "private": true,
-  "description": "Workspace de Cancha Ya: contexto para Claude, skills, diseño y scripts. Los repos de código se clonan con npm run setup.",
+  "description": "Workspace de Pelota Ya: contexto para Claude, skills, diseño y scripts. Los repos de código se clonan con npm run setup.",
   "engines": {
     "node": ">=24"
   },

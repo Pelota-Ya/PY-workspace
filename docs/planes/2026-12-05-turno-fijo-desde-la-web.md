@@ -33,7 +33,7 @@ Que el jugador que quiere "todos los martes a las 21" lo pida desde el link del 
 
 ## Cambios por repo
 
-### cancha-ya-api
+### pelota-ya-api
 
 - **Migración:** `bookings.recurring_request varchar NULL CHECK (IN ('pending','approved','rejected'))`. Índice parcial por `club_id` donde `recurring_request = 'pending'`.
 - **Público:** `CreatePublicBookingDto.wantsRecurring?: boolean` → `recurringRequest = 'pending'`. La vista de la reserva del jugador (`GET /public/bookings/:token`) suma `recurringRequest`.
@@ -46,14 +46,14 @@ Que el jugador que quiere "todos los martes a las 21" lo pida desde el link del 
 - **Tests:** integración por HTTP (pedido, aprobar, choque, rechazar, cancelar, otro club → 404) y unitarios del armado de la regla desde la reserva (día y hora en la zona del club, madrugada).
 - `docs/contrato-api.md`.
 
-### cancha-ya-frontend
+### pelota-ya-frontend
 
 - Checkbox "Quiero este horario todas las semanas" en el formulario de datos, con una línea que explica que lo confirma el club.
 - Pantalla de reserva confirmada: mensaje del pedido pendiente.
 - Página de la reserva: estado del pedido.
 - Tipos y service del contrato.
 
-### cancha-ya-dashboard
+### pelota-ya-dashboard
 
 - Turnos fijos: sección "Pedidos" arriba, con "Hacerlo fijo" / "No" y después "Avisarle por WhatsApp".
 - Detalle del turno en la agenda: marca "Pide turno fijo" y los mismos botones.

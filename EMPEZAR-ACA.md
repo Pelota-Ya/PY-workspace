@@ -1,12 +1,12 @@
-# Empezar acá: Cancha Ya
+# Empezar acá: Pelota Ya
 
 Guía para arrancar con el proyecto en tu máquina. Seguila en orden: en unos 20 minutos tenés todo andando.
 
 ## 1. Qué es esto
 
-Cancha Ya es un **turnero para clubes deportivos**: fútbol 5/7, pádel, tenis o cualquier deporte que se reserve por turnos. Hoy los clubes del pueblo toman turnos por WhatsApp. Con Cancha Ya, cada club tiene:
+Pelota Ya es un **turnero para clubes deportivos**: fútbol 5/7, pádel, tenis o cualquier deporte que se reserve por turnos. Hoy los clubes del pueblo toman turnos por WhatsApp. Con Pelota Ya, cada club tiene:
 
-- **Un link propio** (`canchaya.com.ar/<club>`). Lo pone en la respuesta automática de WhatsApp Business y el jugador reserva con nombre y teléfono, sin crear cuenta.
+- **Un link propio** (`pelotaya.com.ar/<club>`). Lo pone en la respuesta automática de WhatsApp Business y el jugador reserva con nombre y teléfono, sin crear cuenta.
 - **Un panel** para manejar la agenda: turnos del día, carga manual, bloqueos y turnos fijos.
 
 **El cliente que paga es el club**, no el jugador.
@@ -20,10 +20,10 @@ Todo el detalle de producto, dominio y reglas está en `CLAUDE.md`. Leelo una ve
 
 ## 2. Cómo está organizado
 
-Todo vive en la organización **Cancha-Ya** de GitHub. Son 5 repos:
+Todo vive en la organización **Pelota-Ya** de GitHub. Son 5 repos:
 
 ```
-Cancha Ya/                 ← github.com/Cancha-Ya/CY-workspace (este repo)
+Pelota Ya/                 ← github.com/Pelota-Ya/PY-workspace (este repo)
 ├── EMPEZAR-ACA.md         Esta guía
 ├── CLAUDE.md              Contexto del proyecto (lo lee Claude solo en cada sesión)
 ├── GUIA-IA.md             Cómo usar las skills, los subagentes y el flujo de trabajo con Claude
@@ -32,16 +32,16 @@ Cancha Ya/                 ← github.com/Cancha-Ya/CY-workspace (este repo)
 ├── .mcp.json              MCP: context7 (docs al día) y playwright (navegador)
 ├── .claude/               Skills compartidas, subagentes revisores, hooks y permisos
 ├── scripts/               setup.mjs (clona los repos) · dev.mjs (levanta todo) · trello-sync.mjs
-├── cancha-ya-diseno/      12 propuestas de diseño + el design system "Pasto" (el elegido)
+├── pelota-ya-diseno/      12 propuestas de diseño + el design system "Pasto" (el elegido)
 │
 │   Repos de código, cada uno con su propio git (el workspace los ignora):
-├── cancha-ya-api/         Backend NestJS + Postgres    → Cancha-Ya/CY-backend
-├── cancha-ya-frontend/    Web del jugador (Next.js)    → Cancha-Ya/CY-frontend
-├── cancha-ya-dashboard/   Panel del club (Next.js)     → Cancha-Ya/CY-dashboard
-└── cancha-ya-admin/       Backoffice nuestro (Next.js) → Cancha-Ya/CY-admin
+├── pelota-ya-api/         Backend NestJS + Postgres    → Pelota-Ya/PY-backend
+├── pelota-ya-frontend/    Web del jugador (Next.js)    → Pelota-Ya/PY-frontend
+├── pelota-ya-dashboard/   Panel del club (Next.js)     → Pelota-Ya/PY-dashboard
+└── pelota-ya-admin/       Backoffice nuestro (Next.js) → Pelota-Ya/PY-admin
 ```
 
-- **Los cambios en las skills, `CLAUDE.md`, `PENDIENTES.md`, los scripts o el diseño** se commitean en `CY-workspace`. Los cambios de código van en el repo de cada app.
+- **Los cambios en las skills, `CLAUDE.md`, `PENDIENTES.md`, los scripts o el diseño** se commitean en `PY-workspace`. Los cambios de código van en el repo de cada app.
 - **Ningún repo trae** `node_modules`, builds, `.env` ni credenciales. `npm run dev` crea lo que falte.
 
 ## 3. Instalar lo necesario (una vez)
@@ -50,7 +50,7 @@ Cancha Ya/                 ← github.com/Cancha-Ya/CY-workspace (este repo)
 |---|---|---|
 | **Node 24** | Todos los repos (`.nvmrc` = 24) | Con nvm: `nvm install 24` y `nvm use 24` |
 | **Docker Desktop** | Postgres local de la API | https://www.docker.com/products/docker-desktop |
-| **Git** y **GitHub CLI** | Repos | `gh auth login`. Aceptá la invitación a la organización **Cancha-Ya**. |
+| **Git** y **GitHub CLI** | Repos | `gh auth login`. Aceptá la invitación a la organización **Pelota-Ya**. |
 | **VS Code** + **Claude Code** | Desarrollo | Extensión "Claude Code" en VS Code, o la CLI |
 | **context7** | Docs al día de las librerías, para Claude | `npm install -g @upstash/context7-mcp` |
 
@@ -59,8 +59,8 @@ Cancha Ya/                 ← github.com/Cancha-Ya/CY-workspace (este repo)
 ### 4.1 Clonar todo (una vez)
 
 ```bash
-git clone https://github.com/Cancha-Ya/CY-workspace.git "Cancha Ya"
-cd "Cancha Ya"
+git clone https://github.com/Pelota-Ya/PY-workspace.git "Pelota Ya"
+cd "Pelota Ya"
 npm run setup
 ```
 
@@ -72,7 +72,7 @@ Para volver a `develop` en la raíz y los 4 repos (por ejemplo, después de merg
 
 ### 4.2 Todo con un comando (recomendado)
 
-Desde la raíz `Cancha Ya/`:
+Desde la raíz `Pelota Ya/`:
 
 ```bash
 npm run dev
@@ -81,7 +81,7 @@ npm run dev
 El comando hace todo esto solo:
 - Abre Docker Desktop si no está andando.
 - Levanta Postgres.
-- Crea los `.env` y `.env.local` que falten, con secretos aleatorios. La contraseña del usuario de prueba queda en `SEED_OWNER_PASSWORD` de `cancha-ya-api/.env`.
+- Crea los `.env` y `.env.local` que falten, con secretos aleatorios. La contraseña del usuario de prueba queda en `SEED_OWNER_PASSWORD` de `pelota-ya-api/.env`.
 - Corre `npm install` en los repos que no lo tengan.
 - Aplica las migraciones y carga el club de prueba si la base está vacía.
 - Arranca las 4 apps.
@@ -97,7 +97,7 @@ Los pasos 4.3 a 4.6 son lo mismo a mano, por si querés entender qué hace o alg
 ### 4.3 API a mano (puerto 3001)
 
 ```bash
-cd cancha-ya-api
+cd pelota-ya-api
 npm install
 cp .env.example .env
 ```
@@ -123,7 +123,7 @@ Probá que ande con `http://localhost:3001/health`.
 ### 4.4 Frontend del jugador (puerto 3000)
 
 ```bash
-cd cancha-ya-frontend
+cd pelota-ya-frontend
 npm install
 cp .env.example .env.local
 npm run dev
@@ -134,7 +134,7 @@ Abrí **http://localhost:3000/los-aromos** y hacé una reserva de prueba.
 ### 4.5 Panel del club (puerto 3002)
 
 ```bash
-cd cancha-ya-dashboard
+cd pelota-ya-dashboard
 npm install
 cp .env.example .env.local
 npm run dev
@@ -145,18 +145,18 @@ Abrí **http://localhost:3002** y entrá con `lucia@losaromos.com` y la contrase
 ### 4.6 Admin, el backoffice nuestro (puerto 3003)
 
 ```bash
-cd cancha-ya-admin
+cd pelota-ya-admin
 npm install
 cp .env.example .env.local
 ```
 
-Para entrar necesitás un usuario del equipo. Crealo una vez desde `cancha-ya-api` (te pide la contraseña en la terminal):
+Para entrar necesitás un usuario del equipo. Crealo una vez desde `pelota-ya-api` (te pide la contraseña en la terminal):
 
 ```bash
 npm run admin:create -- tu@email.com "Tu nombre"
 ```
 
-Después, en `cancha-ya-admin`:
+Después, en `pelota-ya-admin`:
 
 ```bash
 npm run dev
@@ -171,7 +171,7 @@ npm run dev
 
 ## 5. Claude: que tenga el mismo contexto que el mío
 
-**Abrí VS Code o Claude Code en la carpeta raíz `Cancha Ya/`**, no en un repo suelto. Así Claude carga:
+**Abrí VS Code o Claude Code en la carpeta raíz `Pelota Ya/`**, no en un repo suelto. Así Claude carga:
 
 - `CLAUDE.md`, con el producto, el dominio, las reglas y la tabla de qué skill usar en cada caso;
 - las skills compartidas (`.claude/skills/`) y las de cada repo;
@@ -183,7 +183,7 @@ La primera vez, aceptá los MCP de `.mcp.json` (context7 y playwright) cuando Cl
 
 **Primer mensaje sugerido para tu Claude:**
 
-> Soy el socio de Fermín en Cancha Ya. Leé CLAUDE.md, GUIA-IA.md, PENDIENTES.md y EMPEZAR-ACA.md, y resumime en pocas líneas el estado del proyecto, cómo está armado cada repo y qué pendientes 🔴 hay. Después ayudame a levantar todo en local siguiendo EMPEZAR-ACA.md.
+> Soy el socio de Fermín en Pelota Ya. Leé CLAUDE.md, GUIA-IA.md, PENDIENTES.md y EMPEZAR-ACA.md, y resumime en pocas líneas el estado del proyecto, cómo está armado cada repo y qué pendientes 🔴 hay. Después ayudame a levantar todo en local siguiendo EMPEZAR-ACA.md.
 
 Cómo trabajar con las skills y en qué orden: `GUIA-IA.md`.
 
@@ -213,4 +213,4 @@ Los pasos completos están en `GUIA-IA.md`, sección "Pendientes y Trello".
 | La API no conecta a la base | ¿Docker Desktop está abierto? Corré `npm run db:up`. El puerto es **5434**, no 5432. |
 | El panel no mantiene la sesión | Entrá por `localhost` (no `127.0.0.1`) y revisá que `CORS_ORIGINS` en el `.env` de la API incluya el puerto 3002. |
 | Next falla con un error de `magic-string` / ES Module | Usamos webpack, no Turbopack. No agregues `--turbopack` a los scripts. |
-| Claude no ve las skills de un repo | Abrí la sesión desde la raíz, o corré `/add-dir cancha-ya-api`. |
+| Claude no ve las skills de un repo | Abrí la sesión desde la raíz, o corré `/add-dir pelota-ya-api`. |
