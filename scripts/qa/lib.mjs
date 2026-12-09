@@ -4,6 +4,7 @@
  * que no se commitea.
  */
 import { AxeBuilder } from '@axe-core/playwright';
+import { createHmac } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +20,30 @@ export const APPS = {
   admin: { url: 'http://localhost:3003', repo: 'cancha-ya-admin' },
 };
 export const API = 'http://localhost:3001';
+
+/** Código de 6 números de la app de autenticación (TOTP, RFC 6238) para el usuario de QA del admin. */
+export function totpCode(secretBase32, step = Math.floor(Date.now() / 30_000)) {
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = 0;
+  let value = 0;
+  const bytes = [];
+  for (const ch of secretBase32) {
+    value = (value << 5) | abc.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(step));
+  const h = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
+  const n = h.readUInt32BE(h[h.length - 1] & 0xf) & 0x7fffffff;
+  return String(n % 1_000_000).padStart(6, '0');
+}
+
+/** Espera al próximo bloque de 30 s: el admin no acepta dos veces el mismo código. */
+export const nextTotpStep = () => new Promise((r) => setTimeout(r, 30_000 - (Date.now() % 30_000) + 300));
 
 /** El celular va primero: es donde se usan las tres apps. */
 export const VIEWPORTS = {
@@ -95,7 +120,22 @@ async function ensureLogin(app, page, context, authFile) {
     .getByLabel(/contraseña/i)
     .and(page.locator('input'))
     .fill(user.password);
-  await page.getByRole('button', { name: /entrar|ingresar|iniciar/i }).click();
+  await page.getByRole('button', { name: /entrar|ingresar|iniciar|continuar/i }).click();
+  if (app === 'admin') {
+    // Segundo paso (2FA): el código que mostraría la app, con el secreto que guardó qa:setup.
+    if (!user.totpSecret) throw new Error('Falta el 2FA del usuario de QA: corré npm run qa:setup');
+    const code = page.getByLabel(/código de la app/i);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await code.fill(totpCode(user.totpSecret));
+      await page.getByRole('button', { name: /^entrar$/i }).click();
+      const done = await page
+        .waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      if (done) break;
+      await nextTotpStep(); // el código de este bloque ya se usó (otro login hace un rato)
+    }
+  }
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15000 });
   await context.storageState({ path: authFile });
 }

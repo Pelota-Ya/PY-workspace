@@ -9,6 +9,7 @@
     "setup": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs",
     "pull": "node scripts/pull.mjs",
+    "develop": "node scripts/develop.mjs",
     "trello": "node scripts/trello-sync.mjs",
     "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}\"",
     "qa": "node scripts/qa/crawl.mjs",
