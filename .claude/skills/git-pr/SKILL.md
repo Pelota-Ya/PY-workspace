@@ -1,6 +1,6 @@
 ---
 name: git-pr
-description: Prepara commits y pull requests de Cancha Ya con las convenciones del equipo (ramas feat/fix desde develop, commits y PRs SIEMPRE en inglés, descripción con cómo probar). Usar cuando el usuario pide commitear, armar el PR, "subí esto", o antes de cualquier git commit / gh pr create.
+description: Prepara commits y pull requests de Pelota Ya con las convenciones del equipo (ramas feat/fix desde develop, commits y PRs SIEMPRE en inglés, descripción con cómo probar). Usar cuando el usuario pide commitear, armar el PR, "subí esto", o antes de cualquier git commit / gh pr create.
 argument-hint: [repo o descripción]
 ---
 

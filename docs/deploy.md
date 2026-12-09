@@ -1,19 +1,18 @@
-# Deploy gratis de Cancha Ya
+# Deploy gratis de Pelota Ya
 
 Cómo publicar las cuatro apps en servicios gratuitos. Está pensado para los clubes piloto: cuando haya clientes que pagan, se pasa a los planes pagos (Vercel Hobby no permite uso comercial).
 
-En los ejemplos, `tudominio.com.ar` es el dominio registrado. Reemplazalo por el real.
 
 | Parte | Dónde | Dirección |
 |---|---|---|
-| Web del jugador (`cancha-ya-frontend`) | Vercel | `tudominio.com.ar` |
-| Panel del club (`cancha-ya-dashboard`) | Vercel | `panel.tudominio.com.ar` |
-| Backoffice (`cancha-ya-admin`) | Vercel | `admin.tudominio.com.ar` |
-| API (`cancha-ya-api`) | Render (Docker, Virginia) | `api.tudominio.com.ar` |
+| Web del jugador (`pelota-ya-frontend`) | Vercel | `pelotaya.com.ar` |
+| Panel del club (`pelota-ya-dashboard`) | Vercel | `panel.pelotaya.com.ar` |
+| Backoffice (`pelota-ya-admin`) | Vercel | `admin.pelotaya.com.ar` |
+| API (`pelota-ya-api`) | Render (Docker, Virginia) | `api.pelotaya.com.ar` |
 | Base de datos | Supabase (US East, al lado de la API) | — |
 | DNS y captcha | Cloudflare (DNS + Turnstile) | — |
 
-**Todo tiene que colgar del mismo dominio.** La sesión del panel y del admin es una cookie que pone la API y que se queda en `api.`. Además, la API pone una cookie de aviso sin el token (`cy_panel` / `cy_admin`), que vale para todo `.tudominio.com.ar` (variable `COOKIE_DOMAIN`). Es la que miran el panel y el admin para saber si mandarte al login. Por eso las previews de Vercel (`*.vercel.app`) muestran las pantallas, pero no dejan iniciar sesión.
+**Todo tiene que colgar del mismo dominio.** La sesión del panel y del admin es una cookie que pone la API y que se queda en `api.`. Además, la API pone una cookie de aviso sin el token (`py_panel` / `py_admin`), que vale para todo `.pelotaya.com.ar` (variable `COOKIE_DOMAIN`). Es la que miran el panel y el admin para saber si mandarte al login. Por eso las previews de Vercel (`*.vercel.app`) muestran las pantallas, pero no dejan iniciar sesión.
 
 ## Orden
 
@@ -31,7 +30,7 @@ Antes de empezar, `main` tiene que tener lo último: hacé el PR `develop` → `
 ## 1. Cloudflare
 
 1. Agregá el dominio a Cloudflare y cambiá los servidores DNS en NIC Argentina por los que te da Cloudflare.
-2. **Turnstile** → *Add widget*. En los dominios va `tudominio.com.ar` y el modo es *Managed*. Te da dos claves:
+2. **Turnstile** → *Add widget*. En los dominios va `pelotaya.com.ar` y el modo es *Managed*. Te da dos claves:
    - la **site key** (pública) es para el frontend: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`;
    - la **secret key** es para la API: `TURNSTILE_SECRET_KEY`.
 
@@ -44,7 +43,7 @@ Antes de empezar, `main` tiene que tener lo último: hacé el PR `develop` → `
 
 ## 3. Render (API)
 
-*New* → *Web Service* → elegí el repo `CY-backend`, rama `main`, runtime **Docker**, plan **Free** y región **Virginia**. Usa el `Dockerfile` del repo: compila, corre las migraciones y recién ahí arranca. Si una migración falla, la API nueva no levanta y sigue andando la anterior.
+*New* → *Web Service* → elegí el repo `PY-backend`, rama `main`, runtime **Docker**, plan **Free** y región **Virginia**. Usa el `Dockerfile` del repo: compila, corre las migraciones y recién ahí arranca. Si una migración falla, la API nueva no levanta y sigue andando la anterior.
 
 - Variables de entorno:
 
@@ -54,16 +53,16 @@ Antes de empezar, `main` tiene que tener lo último: hacé el PR `develop` → `
   | `DATABASE_URL` | la URL del pooler de Supabase con `?sslmode=no-verify` |
   | `JWT_SECRET` | generarla: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
   | `TOTP_ENCRYPTION_KEY` | generarla: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Si se pierde, todo el equipo vuelve a configurar el 2FA. |
-  | `CORS_ORIGINS` | `https://tudominio.com.ar,https://panel.tudominio.com.ar,https://admin.tudominio.com.ar` |
-  | `COOKIE_DOMAIN` | `.tudominio.com.ar` (con el punto adelante). Solo la usa la cookie de aviso; el token nunca sale de `api.` |
+  | `CORS_ORIGINS` | `https://pelotaya.com.ar,https://panel.pelotaya.com.ar,https://admin.pelotaya.com.ar` |
+  | `COOKIE_DOMAIN` | `.pelotaya.com.ar` (con el punto adelante). Solo la usa la cookie de aviso; el token nunca sale de `api.` |
   | `TRUST_PROXY_HOPS` | `1` |
   | `TURNSTILE_SECRET_KEY` | la secret key real de Turnstile |
-  | `TURNSTILE_ALLOWED_HOSTNAMES` | `tudominio.com.ar` |
+  | `TURNSTILE_ALLOWED_HOSTNAMES` | `pelotaya.com.ar` |
 
   No hace falta `PORT`: Render lo pone solo y la API lo lee.
 
 - *Health check path*: `/health`.
-- *Settings* → *Custom domain*: `api.tudominio.com.ar`. En Cloudflare, el CNAME que te indique Render, **con la nube gris** (DNS only).
+- *Settings* → *Custom domain*: `api.pelotaya.com.ar`. En Cloudflare, el CNAME que te indique Render, **con la nube gris** (DNS only).
 - Si falta una variable o tiene un valor de prueba, la API no arranca y en los logs dice cuál es. Es a propósito.
 
 Guardá todos los secretos en Bitwarden; no van en ningún archivo del repo.
@@ -74,9 +73,9 @@ Para cada repo: *Add New* → *Project* → importás el repo y dejás todo en a
 
 | Proyecto | Repo | Variables |
 |---|---|---|
-| frontend | `CY-frontend` | `NEXT_PUBLIC_API_URL=https://api.tudominio.com.ar` · `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = la site key real · `NEXT_PUBLIC_SUPPORT_WHATSAPP` (ej. `+5491123456789`) |
-| panel | `CY-dashboard` | `NEXT_PUBLIC_API_URL=https://api.tudominio.com.ar` · `NEXT_PUBLIC_SUPPORT_WHATSAPP` |
-| admin | `CY-admin` | `NEXT_PUBLIC_API_URL=https://api.tudominio.com.ar` · `NEXT_PUBLIC_SITE_URL=https://tudominio.com.ar` |
+| frontend | `PY-frontend` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = la site key real · `NEXT_PUBLIC_SUPPORT_WHATSAPP` (ej. `+5491123456789`) |
+| panel | `PY-dashboard` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_SUPPORT_WHATSAPP` |
+| admin | `PY-admin` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_SITE_URL=https://pelotaya.com.ar` |
 
 - Cargá las variables **antes** del primer deploy. Si te olvidaste alguna: la agregás y hacés *Redeploy*.
 - El build de producción del frontend falla si falta la site key de Turnstile o si es la de prueba. Es a propósito.
@@ -84,23 +83,23 @@ Para cada repo: *Add New* → *Project* → importás el repo y dejás todo en a
 
 ## 5. UptimeRobot
 
-El plan gratis de Render apaga la API después de 15 minutos sin uso, y la primera visita tarda casi un minuto en despertarla. Para evitarlo, creá en UptimeRobot un monitor HTTP a `https://api.tudominio.com.ar/health` cada 5 minutos. De paso te avisa por mail si la API se cae.
+El plan gratis de Render apaga la API después de 15 minutos sin uso, y la primera visita tarda casi un minuto en despertarla. Para evitarlo, creá en UptimeRobot un monitor HTTP a `https://api.pelotaya.com.ar/health` cada 5 minutos. De paso te avisa por mail si la API se cae.
 
 ## 6. Primer usuario del admin
 
 La base de producción arranca vacía: **no se corre el seed**. Para crear el primer usuario del equipo, desde tu máquina:
 
 ```bash
-cd cancha-ya-api
+cd pelota-ya-api
 DATABASE_URL="<url del pooler de Supabase>" npm run admin:create -- tu@mail.com "Tu Nombre"
 ```
 
-Te pide la contraseña sin mostrarla. El 2FA se configura al entrar por primera vez a `admin.tudominio.com.ar`. Los clubes se crean desde el admin.
+Te pide la contraseña sin mostrarla. El 2FA se configura al entrar por primera vez a `admin.pelotaya.com.ar`. Los clubes se crean desde el admin.
 
 ## Comprobar que anda
 
-- `https://api.tudominio.com.ar/health` → `{"status":"ok"}`.
+- `https://api.pelotaya.com.ar/health` → `{"status":"ok"}`.
 - Entrás al panel, iniciás sesión y te deja adentro. Si te devuelve al login, revisá `COOKIE_DOMAIN`.
-- Mirá las cookies en el navegador: `cy_session` tiene que figurar solo para `api.tudominio.com.ar`, nunca para `.tudominio.com.ar`.
+- Mirá las cookies en el navegador: `py_session` tiene que figurar solo para `api.pelotaya.com.ar`, nunca para `.pelotaya.com.ar`.
 - En la web de un club, reservás un turno y aparece en el panel.
 - Si el navegador dice *CORS* en la consola, revisá `CORS_ORIGINS`: van las URLs exactas, con `https://` y sin barra final.

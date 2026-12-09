@@ -15,9 +15,9 @@ export const QA = join(ROOT, '.qa');
 mkdirSync(join(QA, 'shots'), { recursive: true });
 
 export const APPS = {
-  frontend: { url: 'http://localhost:3000', repo: 'cancha-ya-frontend' },
-  dashboard: { url: 'http://localhost:3002', repo: 'cancha-ya-dashboard' },
-  admin: { url: 'http://localhost:3003', repo: 'cancha-ya-admin' },
+  frontend: { url: 'http://localhost:3000', repo: 'pelota-ya-frontend' },
+  dashboard: { url: 'http://localhost:3002', repo: 'pelota-ya-dashboard' },
+  admin: { url: 'http://localhost:3003', repo: 'pelota-ya-admin' },
 };
 export const API = 'http://localhost:3001';
 

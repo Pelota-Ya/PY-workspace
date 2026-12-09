@@ -1,6 +1,6 @@
 ---
 name: debug-sistematico
-description: Proceso de depuración por causa raíz para Cancha Ya — reproducir, aislar, probar hipótesis con evidencia, escribir un test que falla y recién ahí arreglar. Usar ante cualquier bug, error, test rojo, comportamiento raro ("se pisan los turnos", "aparece un horario que no va", "no carga la agenda") o cuando un primer intento de fix no funcionó.
+description: Proceso de depuración por causa raíz para Pelota Ya — reproducir, aislar, probar hipótesis con evidencia, escribir un test que falla y recién ahí arreglar. Usar ante cualquier bug, error, test rojo, comportamiento raro ("se pisan los turnos", "aparece un horario que no va", "no carga la agenda") o cuando un primer intento de fix no funcionó.
 argument-hint: [síntoma]
 ---
 

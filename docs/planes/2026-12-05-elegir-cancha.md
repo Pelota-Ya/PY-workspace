@@ -27,7 +27,7 @@ Cada club decide si el jugador elige la cancha al reservar por la web. Si no dej
 - La disponibilidad pública sigue trayendo las canchas. Que un jugador curioso vea los nombres en la red no es un problema, y así el contrato no cambia.
 
 ## Cambios por repo
-### cancha-ya-api
+### pelota-ya-api
 - **Migración:** `clubs.players_choose_court boolean NOT NULL DEFAULT false`, con `down`. Entidad `Club.playersChooseCourt`.
 - **Configuración del club:**
   - `WebBookingSettingsDto` y `PATCH /clubs/:clubId/settings/web-bookings` suman `playersChooseCourt: boolean` (solo el dueño, como hoy);
@@ -43,13 +43,13 @@ Cada club decide si el jugador elige la cancha al reservar por la web. Si no dej
   - unitario del orden de candidatos si queda como función pura.
 - **Docs:** `docs/contrato-api.md`.
 
-### cancha-ya-dashboard
+### pelota-ya-dashboard
 - `lib/types/panel.ts` y `lib/schemas/web-bookings.ts` suman `playersChooseCourt`.
 - `components/club/web-bookings-settings.tsx`:
   - interruptor en el editor, con una explicación corta;
   - una línea en el modo lectura.
 
-### cancha-ya-frontend
+### pelota-ya-frontend
 - `lib/types/public.ts` suma `playersChooseCourt`.
 - `booking-picker.tsx`:
   - sin la opción, no se muestran las canchas;

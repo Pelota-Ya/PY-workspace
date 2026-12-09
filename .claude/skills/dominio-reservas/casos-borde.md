@@ -1,6 +1,6 @@
 # Casos borde de reservas — checklist de tests
 
-Cada ítem debería tener al menos un test en `cancha-ya-api` (unitario o de integración contra Postgres real).
+Cada ítem debería tener al menos un test en `pelota-ya-api` (unitario o de integración contra Postgres real).
 
 ## Solapamientos
 - [ ] Dos reservas idénticas al mismo tiempo (concurrencia real: dos transacciones en paralelo) → una 201, otra 409.

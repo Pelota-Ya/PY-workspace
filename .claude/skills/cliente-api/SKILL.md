@@ -1,6 +1,6 @@
 ---
 name: cliente-api
-description: Patrón único de acceso a cancha-ya-api desde cancha-ya-frontend y cancha-ya-dashboard (api-client, services por dominio, tipos del contrato, manejo de errores con code/message). Usar cada vez que un componente necesita datos de la API o al agregar un endpoint nuevo en un cliente.
+description: Patrón único de acceso a pelota-ya-api desde pelota-ya-frontend y pelota-ya-dashboard (api-client, services por dominio, tipos del contrato, manejo de errores con code/message). Usar cada vez que un componente necesita datos de la API o al agregar un endpoint nuevo en un cliente.
 ---
 
 # Cliente de la API

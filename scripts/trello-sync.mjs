@@ -28,11 +28,11 @@ const BOARD = 'xpC7zW81'; // https://trello.com/b/xpC7zW81/codigo
 /** Sección de PENDIENTES.md → palabras que buscamos en el nombre de la etiqueta de Trello. */
 const SECTION_LABEL_HINTS = {
   'Workspace / infraestructura': ['infra', 'workspace', 'general', 'devops'],
-  'cancha-ya-api': ['api', 'back'],
-  'cancha-ya-frontend': ['front', 'jugador', 'web'],
-  'cancha-ya-dashboard': ['dashboard', 'panel', 'club'],
-  'cancha-ya-admin': ['admin', 'backoffice'],
-  'cancha-ya-diseno': ['diseño', 'diseno', 'design', 'ux', 'ui'],
+  'pelota-ya-api': ['api', 'back'],
+  'pelota-ya-frontend': ['front', 'jugador', 'web'],
+  'pelota-ya-dashboard': ['dashboard', 'panel', 'club'],
+  'pelota-ya-admin': ['admin', 'backoffice'],
+  'pelota-ya-diseno': ['diseño', 'diseno', 'design', 'ux', 'ui'],
 };
 
 function loadCreds() {
@@ -76,7 +76,7 @@ function parsePending() {
   for (const line of md) {
     const h2 = line.match(/^## (.+)$/);
     if (h2) {
-      // "## cancha-ya-frontend (jugador)" → "cancha-ya-frontend"
+      // "## pelota-ya-frontend (jugador)" → "pelota-ya-frontend"
       section = Object.keys(SECTION_LABEL_HINTS).find((k) => h2[1].trim().startsWith(k)) ?? null;
       current = null;
       continue;
@@ -114,7 +114,7 @@ function parsePending() {
 
 /** Etiquetas sin nombre en Trello: se eligen por color (decidido con el equipo el 2026-11-30). */
 const SECTION_LABEL_COLOR_FALLBACK = {
-  'cancha-ya-diseno': 'green',
+  'pelota-ya-diseno': 'green',
 };
 
 function matchLabel(labels, section) {
@@ -174,11 +174,11 @@ const bare = (title) => title.replace(/^[🔴🟡🟢]\s*/u, '').trim();
 const MVP_LIST = 'MVP1';
 const MVP_SECTIONS = {
   infra: 'Workspace / infraestructura',
-  api: 'cancha-ya-api',
-  frontend: 'cancha-ya-frontend',
-  dashboard: 'cancha-ya-dashboard',
-  admin: 'cancha-ya-admin',
-  diseño: 'cancha-ya-diseno',
+  api: 'pelota-ya-api',
+  frontend: 'pelota-ya-frontend',
+  dashboard: 'pelota-ya-dashboard',
+  admin: 'pelota-ya-admin',
+  diseño: 'pelota-ya-diseno',
 };
 
 /** Cambia el título de una tarjeta (cuando cambia el alcance de una tarea que creó este script). */

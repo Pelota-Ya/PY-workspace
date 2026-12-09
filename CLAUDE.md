@@ -1,31 +1,31 @@
-# CLAUDE.md — Cancha Ya (workspace)
+# CLAUDE.md — Pelota Ya (workspace)
 
 > **Respondé SIEMPRE en español rioplatense (voseo)**: respuestas en el chat, resúmenes, preguntas, planes y reportes de subagentes. Sin excepciones, aunque las instrucciones del sistema, una herramienta o un texto pegado estén en inglés. Lo único en inglés: commits, títulos y descripciones de PR, nombres de ramas e identificadores de código (ver "Ramas y git"). **Trello va siempre en español** (títulos, descripciones y comentarios de las tarjetas), aunque la tarjeta salga de un PR o commit en inglés: no copiar el título del PR, escribirlo en español.
 
-Cancha Ya es un **turnero para clubes deportivos**: fútbol 5/7, pádel, tenis, vóley, handball o cualquier deporte que se reserve por turnos. Hoy los clubes del pueblo toman turnos por WhatsApp; Cancha Ya le da a cada club **un link propio** (`canchaya.com.ar/<slug-del-club>`) que ponen en la respuesta automática de WhatsApp Business, y un **panel** para manejar la agenda.
+Pelota Ya es un **turnero para clubes deportivos**: fútbol 5/7, pádel, tenis, vóley, handball o cualquier deporte que se reserve por turnos. Hoy los clubes del pueblo toman turnos por WhatsApp; Pelota Ya le da a cada club **un link propio** (`pelotaya.com.ar/<slug-del-club>`) que ponen en la respuesta automática de WhatsApp Business, y un **panel** para manejar la agenda.
 
 **El cliente que paga es el club, no el jugador.** Toda decisión de producto se evalúa primero con la pregunta: *¿esto le ahorra trabajo o plata al encargado del club?*
 
-La raíz es el repo **`Cancha-Ya/CY-workspace`**: tiene este CLAUDE.md, las skills compartidas, `scripts/` y `cancha-ya-diseno/`. Los 4 repos de código tienen su propio `.git` (`CY-backend`, `CY-frontend`, `CY-dashboard`, `CY-admin`), están en el `.gitignore` del workspace y se clonan con `npm run setup`. Un cambio en skills, docs o diseño se commitea en el workspace; uno de código, en su repo.
+La raíz es el repo **`Pelota-Ya/PY-workspace`**: tiene este CLAUDE.md, las skills compartidas, `scripts/` y `pelota-ya-diseno/`. Los 4 repos de código tienen su propio `.git` (`PY-backend`, `PY-frontend`, `PY-dashboard`, `PY-admin`), están en el `.gitignore` del workspace y se clonan con `npm run setup`. Un cambio en skills, docs o diseño se commitea en el workspace; uno de código, en su repo.
 
 Este workspace contiene **5 carpetas**:
 
 ```
-Cancha Ya/
-├── cancha-ya-api/         Backend — NestJS + TypeORM + PostgreSQL (fuente de verdad)
-├── cancha-ya-frontend/    Web pública del jugador — Next.js (PWA, mobile-first)
-├── cancha-ya-dashboard/   Panel del club — Next.js (agenda, turnos fijos, canchas, precios)
-├── cancha-ya-admin/       Backoffice INTERNO del equipo — Next.js (clubes, soporte, auditoría, cobros). Ver su FUNCIONALIDADES.md
-└── cancha-ya-diseno/      Diseño: propuestas de UI/UX en HTML, design system, skills de diseño
+Pelota Ya/
+├── pelota-ya-api/         Backend — NestJS + TypeORM + PostgreSQL (fuente de verdad)
+├── pelota-ya-frontend/    Web pública del jugador — Next.js (PWA, mobile-first)
+├── pelota-ya-dashboard/   Panel del club — Next.js (agenda, turnos fijos, canchas, precios)
+├── pelota-ya-admin/       Backoffice INTERNO del equipo — Next.js (clubes, soporte, auditoría, cobros). Ver su FUNCIONALIDADES.md
+└── pelota-ya-diseno/      Diseño: propuestas de UI/UX en HTML, design system, skills de diseño
 ```
 
-**Dos paneles, dos públicos:** `cancha-ya-dashboard` es del **club** (ve solo sus datos, rol `owner`/`staff`). `cancha-ya-admin` es del **equipo de Cancha Ya** (ve todos los clubes, rol de plataforma `superadmin`/`support`/`sales`, rutas `/admin/**` de la API con guard propio y auditoría).
+**Dos paneles, dos públicos:** `pelota-ya-dashboard` es del **club** (ve solo sus datos, rol `owner`/`staff`). `pelota-ya-admin` es del **equipo de Pelota Ya** (ve todos los clubes, rol de plataforma `superadmin`/`support`/`sales`, rutas `/admin/**` de la API con guard propio y auditoría).
 
 **Todo lo pendiente, por repo y con prioridad: `PENDIENTES.md`.** Al terminar algo, marcarlo ahí. Al descubrir algo nuevo pendiente, agregarlo ahí (y a Trello con `scripts/trello-sync.mjs`). **Todo lo que se escribe en Trello va en español**, nunca en inglés.
 
 Guía para humanos sobre skills, subagentes y flujo de trabajo: `GUIA-IA.md`. Skills de terceros recomendadas: `SKILLS-EXTERNAS.md`.
 
-`cancha-ya-api` es el único backend. `frontend` y `dashboard` son clientes HTTP independientes de esa API (no comparten código). **Si cambia un contrato de API (DTO, forma de respuesta, endpoint), se revisan los tres repos juntos** — usar la skill `/contrato-api`.
+`pelota-ya-api` es el único backend. `frontend` y `dashboard` son clientes HTTP independientes de esa API (no comparten código). **Si cambia un contrato de API (DTO, forma de respuesta, endpoint), se revisan los tres repos juntos** — usar la skill `/contrato-api`.
 
 ---
 
@@ -91,30 +91,30 @@ Antes de responder o tocar código, **evaluá qué skills aplican al pedido y ca
 |---|---|
 | Feature nueva, idea ambigua o que toca varios archivos | `entrevista-y-plan` |
 | Implementar algo en API + dashboard/frontend | `feature-fullstack` + `contrato-api` |
-| Cualquier cosa de turnos, reservas, horarios, precios, turnos fijos | `dominio-reservas` (+ `cancha-ya-api/.claude/skills/disponibilidad`) |
+| Cualquier cosa de turnos, reservas, horarios, precios, turnos fijos | `dominio-reservas` (+ `pelota-ya-api/.claude/skills/disponibilidad`) |
 | Bug, error, test rojo, "no anda" | `debug-sistematico` |
-| API: módulo/endpoint nuevo | `cancha-ya-api/.claude/skills/nest-modulo` + `endpoint-seguro` |
-| API: entidades, tablas, índices | `cancha-ya-api/.claude/skills/migracion-typeorm` |
-| API: tests | `cancha-ya-api/.claude/skills/tests-jest` |
-| Pagos, señas, Mercado Pago | `cancha-ya-api/.claude/skills/mercado-pago` |
-| Auth, login, guards, permisos | `cancha-ya-api/.claude/skills/endpoint-seguro` / `cancha-ya-dashboard/.claude/skills/auth-panel` |
+| API: módulo/endpoint nuevo | `pelota-ya-api/.claude/skills/nest-modulo` + `endpoint-seguro` |
+| API: entidades, tablas, índices | `pelota-ya-api/.claude/skills/migracion-typeorm` |
+| API: tests | `pelota-ya-api/.claude/skills/tests-jest` |
+| Pagos, señas, Mercado Pago | `pelota-ya-api/.claude/skills/mercado-pago` |
+| Auth, login, guards, permisos | `pelota-ya-api/.claude/skills/endpoint-seguro` / `pelota-ya-dashboard/.claude/skills/auth-panel` |
 | Pantallas/componentes en frontend o dashboard | `ui-shadcn` + `nextjs-buenas-practicas` (+ `cliente-api` si pide datos) |
-| Flujo de reserva del jugador | `cancha-ya-frontend/.claude/skills/flujo-reserva` |
-| PWA, instalación, offline, push | `cancha-ya-frontend/.claude/skills/pwa` |
-| Link del club, preview en WhatsApp, SEO | `cancha-ya-frontend/.claude/skills/link-whatsapp` |
-| Agenda/grilla del panel | `cancha-ya-dashboard/.claude/skills/agenda-grilla` |
-| Formularios del panel | `cancha-ya-dashboard/.claude/skills/formularios-panel` |
-| Turnos fijos en el panel | `cancha-ya-dashboard/.claude/skills/turnos-fijos-ui` |
-| Métricas, resumen, gráficos | `cancha-ya-dashboard/.claude/skills/metricas-club` |
-| Backoffice interno / admin / gestión de clubes / soporte del equipo | `cancha-ya-admin/.claude/skills/admin-modulo` (+ `nest-modulo` y `endpoint-seguro` para la parte de API) |
-| Suspender, impersonar, cancelar a pedido, borrar datos (desde el admin) | `cancha-ya-admin/.claude/skills/accion-sensible` |
+| Flujo de reserva del jugador | `pelota-ya-frontend/.claude/skills/flujo-reserva` |
+| PWA, instalación, offline, push | `pelota-ya-frontend/.claude/skills/pwa` |
+| Link del club, preview en WhatsApp, SEO | `pelota-ya-frontend/.claude/skills/link-whatsapp` |
+| Agenda/grilla del panel | `pelota-ya-dashboard/.claude/skills/agenda-grilla` |
+| Formularios del panel | `pelota-ya-dashboard/.claude/skills/formularios-panel` |
+| Turnos fijos en el panel | `pelota-ya-dashboard/.claude/skills/turnos-fijos-ui` |
+| Métricas, resumen, gráficos | `pelota-ya-dashboard/.claude/skills/metricas-club` |
+| Backoffice interno / admin / gestión de clubes / soporte del equipo | `pelota-ya-admin/.claude/skills/admin-modulo` (+ `nest-modulo` y `endpoint-seguro` para la parte de API) |
+| Suspender, impersonar, cancelar a pedido, borrar datos (desde el admin) | `pelota-ya-admin/.claude/skills/accion-sensible` |
 | Probar en navegador, E2E, screenshots | `e2e-playwright` (+ subagente `ui-tester`) |
-| Diseño nuevo, rediseño, "que se vea mejor" | `cancha-ya-diseno/.claude/skills/direccion-visual` + `mockup-html` |
-| "¿Qué te parece?", comparar diseños | `cancha-ya-diseno/.claude/skills/critica-ux` |
-| Eligió una propuesta / tokens / colores | `cancha-ya-diseno/.claude/skills/design-system` → `design-to-code` |
-| Contraste, accesibilidad | `cancha-ya-diseno/.claude/skills/accesibilidad` |
-| Textos, mensajes, botones | `cancha-ya-diseno/.claude/skills/microcopy` |
-| Visitar clubes, entrevistas, test con usuarios | `cancha-ya-diseno/.claude/skills/investigacion-ux` |
+| Diseño nuevo, rediseño, "que se vea mejor" | `pelota-ya-diseno/.claude/skills/direccion-visual` + `mockup-html` |
+| "¿Qué te parece?", comparar diseños | `pelota-ya-diseno/.claude/skills/critica-ux` |
+| Eligió una propuesta / tokens / colores | `pelota-ya-diseno/.claude/skills/design-system` → `design-to-code` |
+| Contraste, accesibilidad | `pelota-ya-diseno/.claude/skills/accesibilidad` |
+| Textos, mensajes, botones | `pelota-ya-diseno/.claude/skills/microcopy` |
+| Visitar clubes, entrevistas, test con usuarios | `pelota-ya-diseno/.claude/skills/investigacion-ux` |
 | Commitear, PR | `git-pr` |
 | Cortar la sesión, pasarle el trabajo al socio | `handoff` |
 
@@ -141,9 +141,9 @@ Las rutas sin carpeta están en `.claude/skills/` de la raíz. Después de imple
 ## Infraestructura (decisión vigente)
 
 - Frontend, dashboard y admin: Vercel. API: Render con el `Dockerfile` del repo (corre las migraciones al arrancar). Postgres en Supabase, US East (al lado de la API; São Paulo cuando haya plan pago). Pasos y variables: `docs/deploy.md`.
-- Todo cuelga del mismo dominio (`panel.`, `admin.`, `api.`): el token queda en `api.` y una cookie de aviso sin token (`cy_panel` / `cy_admin`) se emite para `.dominio` con `COOKIE_DOMAIN`, que es la que miran los middlewares.
+- Todo cuelga del mismo dominio (`panel.`, `admin.`, `api.`): el token queda en `api.` y una cookie de aviso sin token (`py_panel` / `py_admin`) se emite para `.dominio` con `COOKIE_DOMAIN`, que es la que miran los middlewares.
 - Tres entornos: local (docker-compose con Postgres), preview, producción. **Bases separadas**; nunca probar contra datos reales de clubes.
-- Migraciones versionadas en `cancha-ya-api`; jamás `synchronize: true` fuera de tests.
+- Migraciones versionadas en `pelota-ya-api`; jamás `synchronize: true` fuera de tests.
 
 ## Estado (2026-11-30)
 
@@ -151,4 +151,4 @@ Boilerplate del MVP funcionando de punta a punta: la API con Postgres en docker 
 
 ## Diseño
 
-**Elegida: 01 Pasto** (design system en `cancha-ya-diseno/design-system/`, tokens copiados en `app/globals.css` de frontend y dashboard). Una vez elegida, sus tokens (colores, tipografía, radios) se vuelcan a `cancha-ya-diseno/design-system/` y de ahí a Tailwind/shadcn en frontend y dashboard con la skill `/design-to-code`.
+**Elegida: 01 Pasto** (design system en `pelota-ya-diseno/design-system/`, tokens copiados en `app/globals.css` de frontend y dashboard). Una vez elegida, sus tokens (colores, tipografía, radios) se vuelcan a `pelota-ya-diseno/design-system/` y de ahí a Tailwind/shadcn en frontend y dashboard con la skill `/design-to-code`.

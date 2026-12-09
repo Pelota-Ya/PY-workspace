@@ -65,7 +65,7 @@ Los calcula una función pura a partir del cliente y de su historial en ese club
 
 ## Cambios por repo
 
-### cancha-ya-api
+### pelota-ya-api
 
 **Migración `AntiHoardingTrust`** (con `down`):
 
@@ -130,7 +130,7 @@ Los calcula una función pura a partir del cliente y de su historial en ese club
   - `down` de la migración.
 - Actualizar `docs/contrato-api.md`.
 
-### cancha-ya-frontend
+### pelota-ya-frontend
 
 - `components/booking/confirm-form.tsx`:
   - widget Turnstile invisible (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`) y token en el POST;
@@ -139,7 +139,7 @@ Los calcula una función pura a partir del cliente y de su historial en ese club
 - `app/[slug]/reserva/[token]`: estado "Esperando confirmación del club" para `pending_approval`, con el aviso de que, si el club no confirma, se cancela sola.
 - Tipos en `lib/types/public.ts` y `.env.example`.
 
-### cancha-ya-dashboard
+### pelota-ya-dashboard
 
 - **Agenda:**
   - marca "Nuevo" en reservas web con `customerTier = new`;
@@ -209,7 +209,7 @@ Lo que quedó para después está en `PENDIENTES.md`:
 
 ## Riesgos y preguntas abiertas
 
-- **Cloudflare:** hay que crear una cuenta gratis y un sitio Turnstile para `canchaya.com.ar` para tener las claves reales. Hasta el deploy alcanzan las claves de prueba.
+- **Cloudflare:** hay que crear una cuenta gratis y un sitio Turnstile para `pelotaya.com.ar` para tener las claves reales. Hasta el deploy alcanzan las claves de prueba.
 - **CSP del frontend:** cuando se haga la CSP completa (pendiente 🟢), permitir `challenges.cloudflare.com` en `script-src` y `frame-src`.
 - **Encargados que no marcan "no vino":** sin eso, los strikes no existen y todos terminan como conocidos. Conviene que el detalle del turno muestre "No vino" en grande apenas termina el turno, y medir en el piloto cuánto lo usan.
 - **Club con modo aprobación y encargado que no mira el panel:** las reservas de nuevos vencen solas a 2 h del turno. El jugador puede perder el turno sin enterarse hasta que mira su link. Se resuelve del todo cuando existan los avisos.

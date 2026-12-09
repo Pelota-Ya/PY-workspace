@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Prepara el workspace en una máquina nueva (después de clonar CY-workspace):
+ * Prepara el workspace en una máquina nueva (después de clonar PY-workspace):
  *
  *   npm run setup
  *
- * 1. Clona los 4 repos de código de la organización Cancha-Ya que falten, en la rama develop.
+ * 1. Clona los 4 repos de código de la organización Pelota-Ya que falten, en la rama develop.
  * 2. En los que ya existen, solo muestra la rama actual y si hay cambios sin commitear (no toca nada).
  * 3. Activa el hook de commits en inglés del workspace.
  * Después: `npm run dev` levanta todo.
@@ -23,7 +23,7 @@ const git = (args, cwd = ROOT, inherit = false) => {
   return { ok: r.status === 0, out: (r.stdout ?? '').trim() };
 };
 
-console.log(c(1, '\n⚽ Cancha Ya: setup del workspace\n'));
+console.log(c(1, '\n⚽ Pelota Ya: setup del workspace\n'));
 if (Number(process.versions.node.split('.')[0]) < 24)
   console.log(c(33, `! Necesitás Node 24 (tenés ${process.version}). Corré: nvm use 24\n`));
 

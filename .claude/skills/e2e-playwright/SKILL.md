@@ -1,6 +1,6 @@
 ---
 name: e2e-playwright
-description: Escribe y corre tests end-to-end con Playwright para cancha-ya-frontend y cancha-ya-dashboard (flujo de reserva, agenda, turnos fijos), en viewport mobile primero. Usar al terminar una pantalla o flujo, al reproducir un bug de UI, o cuando el usuario pide "probalo en el navegador", "testeá el flujo" o "sacá screenshots".
+description: Escribe y corre tests end-to-end con Playwright para pelota-ya-frontend y pelota-ya-dashboard (flujo de reserva, agenda, turnos fijos), en viewport mobile primero. Usar al terminar una pantalla o flujo, al reproducir un bug de UI, o cuando el usuario pide "probalo en el navegador", "testeá el flujo" o "sacá screenshots".
 argument-hint: [flujo a probar]
 ---
 
