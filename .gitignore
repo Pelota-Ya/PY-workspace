@@ -1,8 +1,8 @@
 # Code repos: each one has its own git (clone them with `npm run setup`)
-/cancha-ya-api/
-/cancha-ya-frontend/
-/cancha-ya-dashboard/
-/cancha-ya-admin/
+/pelota-ya-api/
+/pelota-ya-frontend/
+/pelota-ya-dashboard/
+/pelota-ya-admin/
 
 # Secrets: never committed
 .trello.env

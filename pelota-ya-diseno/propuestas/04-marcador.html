@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Marcador — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<script src="../base/icons.js" defer></script>
+<style>
+.app{--k:#0B0B0B;--y:#FFD400;--w:#FFFFFF;--g:#F2F2EE;--m:#6B6B6B;--r:#FF3B1F;--b:#2E5BFF;--v:#8A4DFF;
+  background:var(--w);color:var(--k);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+.app h1,.app h2,.app h3,.app .bk{font-family:"Archivo Black",sans-serif;font-weight:400;margin:0;text-transform:uppercase;letter-spacing:-.01em;line-height:.95}
+.app p{margin:0}.app .m{color:var(--m)}.app .xs{font-size:11px}.app .sm{font-size:12px}
+.app .bar{display:flex;align-items:center;justify-content:space-between;height:56px;border-bottom:3px solid var(--k);padding:0 16px;font-weight:800}
+.app .bar .lg{font-family:"Archivo Black";font-size:18px;background:var(--y);padding:2px 8px;border:2px solid var(--k)}
+.app .sq{width:40px;height:40px;border:2px solid var(--k);display:grid;place-items:center;font-size:18px;background:var(--w)}
+.app .board{background:var(--k);color:var(--y);padding:16px;border-bottom:3px solid var(--k)}
+.app .led{font-family:"JetBrains Mono";font-weight:800;letter-spacing:.04em;color:var(--y);text-shadow:0 0 8px rgba(255,212,0,.5)}
+.app .steps{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:3px solid var(--k)}
+.app .steps span{padding:10px 12px;font-weight:800;font-size:12px;border-right:2px solid var(--k)}
+.app .steps span:last-child{border-right:0}
+.app .steps span.on{background:var(--y)}
+.app .steps span.done{background:var(--k);color:var(--w)}
+.app .tiles{display:grid;grid-template-columns:1fr 1fr;border-top:3px solid var(--k)}
+.app .tile{border-bottom:2px solid var(--k);border-right:2px solid var(--k);padding:12px 14px;height:78px;display:flex;flex-direction:column;justify-content:space-between}
+.app .tile:nth-child(2n){border-right:0}
+.app .tile b{font-family:"Archivo Black";font-size:28px;font-weight:400}
+.app .tile.x{background:repeating-linear-gradient(-45deg,var(--g) 0 6px,var(--w) 6px 12px);color:#A8A8A8}
+.app .tile.x b{text-decoration:line-through}
+.app .tile.on{background:var(--y)}
+.app .btn{height:60px;background:var(--k);color:var(--y);display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-family:"Archivo Black";font-size:18px;text-transform:uppercase;border:3px solid var(--k)}
+.app .btn.y{background:var(--y);color:var(--k);box-shadow:5px 5px 0 var(--k)}
+.app .btn.o{background:var(--w);color:var(--k)}
+.app .btn.r{background:var(--r);color:var(--w);border-color:var(--k)}
+.app .in{border:3px solid var(--k);height:56px;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:16px;gap:10px}
+.app .in.f{background:var(--y)}
+.app .lb{font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.app .row2{display:flex;justify-content:space-between;padding:10px 0;border-bottom:2px dashed var(--k)}
+.app .chip{border:2px solid var(--k);padding:6px 10px;font-weight:800;font-size:12px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.app .chip.on{background:var(--k);color:var(--y)}
+.app .tg{font-weight:800;font-size:10px;padding:2px 6px;border:2px solid var(--k);letter-spacing:.06em}
+.app .tw{background:#DCE5FF}.app .tm{background:var(--y)}.app .tf{background:#E8DCFF}.app .tb{background:repeating-linear-gradient(-45deg,var(--g) 0 4px,var(--w) 4px 8px)}
+.app .ov{position:absolute;inset:0;background:rgba(11,11,11,.7);z-index:20}
+.app .box{position:absolute;left:16px;right:16px;z-index:30;background:var(--w);border:3px solid var(--k);box-shadow:8px 8px 0 var(--y);padding:18px}
+.app .tb2{width:100%;border-collapse:collapse}
+.app .tb2 td,.app .tb2 th{border:2px solid var(--k);padding:8px;text-align:left;font-size:12px}
+.app .tb2 th{background:var(--k);color:var(--y)}
+.app .nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--k);margin-top:auto;padding-bottom:22px;background:var(--w)}
+.app .nav span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 6px;font-size:10px;font-weight:800;border-right:2px solid var(--k)}
+.app .nav span:last-child{border-right:0}
+.app .nav span.on{background:var(--y)}
+/* desktop */
+.app.dk{display:flex;flex-direction:column;width:100%;font-size:13px}
+.app .dg{display:grid;grid-template-columns:70px repeat(5,1fr);align-content:start;flex:1;border-top:3px solid var(--k)}
+.app .dg .h{border-right:2px solid var(--k);border-bottom:2px solid var(--k);padding:10px;font-weight:800;background:var(--k);color:var(--y)}
+.app .dg .t{border-right:2px solid var(--k);border-bottom:1px solid #CFCFCF;padding:6px;font-weight:800;height:58px;font-size:12px}
+.app .dg .c{border-right:2px solid var(--k);border-bottom:1px solid #CFCFCF;padding:4px;height:58px}
+.app .dg .e{height:100%;border:2px solid var(--k);padding:5px 7px;font-weight:800;font-size:11px;line-height:1.25}
+.app .k2{border:3px solid var(--k);padding:16px;box-shadow:5px 5px 0 var(--k)}
+.app .k2 .n{font-family:"Archivo Black";font-size:48px;line-height:1}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Volver a la galería</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">04</span> Marcador</h1>
+    <p class="concept">El tablero del estadio. Brutalista, negro y amarillo, tipografía mono y bordes gruesos. Directa y ruidosa: no se parece a nada del rubro y se graba en la memoria.</p>
+    <dl>
+      <dt>Navegación</dt><dd>Header con logo y menú; <b>pasos numerados</b> arriba (01 Día · 02 Hora · 03 Datos). Panel con barra inferior de 4 bloques.</dd>
+      <dt>Elegir turno</dt><dd>Mosaico de 2 columnas con horas gigantes. Ocupados rayados y tachados.</dd>
+      <dt>Tipografía</dt><dd>Archivo Black (titulares) + JetBrains Mono (todo lo demás).</dd>
+      <dt>Detalle memorable</dt><dd>El encabezado del club como marcador LED con la hora y los turnos libres.</dd>
+      <dt>Ideal para</dt><dd>Complejos de fútbol 5 con identidad "de barrio" fuerte, o una marca que quiera destacarse en redes.</dd>
+    </dl>
+  </div>
+  <div>
+    <h3>Paleta</h3>
+    <div class="swatches"><span class="sw"><i style="background:#0B0B0B"></i>#0B0B0B</span><span class="sw"><i style="background:#FFD400"></i>#FFD400</span><span class="sw"><i style="background:#FFFFFF"></i>#FFFFFF</span><span class="sw"><i style="background:#FF3B1F"></i>#FF3B1F</span><span class="sw"><i style="background:#2E5BFF"></i>#2E5BFF</span></div>
+    <h3>Pros</h3><ul class="pros"><li>Contraste máximo: perfecta al sol.</li><li>Identidad de marca muy fuerte y fácil de llevar a carteles y redes.</li><li>Los pasos numerados dejan claro dónde estás.</li></ul>
+    <h3>Contras</h3><ul class="cons"><li>Puede resultar agresiva para algunos clubes (tenis, clubes sociales).</li><li>La mono ocupa más ancho: los textos largos cortan antes.</li><li>Estilo de moda: puede envejecer rápido.</li></ul>
+  </div>
+</header>
+
+<section class="canvas-section"><h2>Jugador <small>web mobile</small></h2><div class="frames">
+
+<!-- 1 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="bar"><span class="lg">PELOTA YA</span><span class="sq"><i data-i="menu"></i></span></div>
+  <div class="board">
+    <div class="row between xs" style="color:#999;font-weight:700"><span>EN VIVO · MAR 02/12</span><span>● ABIERTO</span></div>
+    <div class="row between mt12"><span class="led" style="font-size:44px">19:42</span><div class="tr"><span class="led" style="font-size:30px">07</span><p class="xs" style="color:#999">TURNOS LIBRES</p></div></div>
+  </div>
+  <div style="padding:18px 16px 14px;border-bottom:3px solid var(--k)"><h1 style="font-size:40px">Club<br>Los Aromos</h1><p class="sm mt8"><i data-i="pin"></i> AV. SAN MARTÍN 1450</p></div>
+  <div class="row" style="border-bottom:3px solid var(--k)"><span class="chip on" style="border:0;border-right:2px solid var(--k);padding:12px 14px">FÚTBOL 5</span><span class="chip" style="border:0;border-right:2px solid var(--k);padding:12px 14px">PÁDEL</span><span class="chip" style="border:0;padding:12px 14px">TENIS</span></div>
+  <div style="padding:0 16px">
+    <div class="row2"><span><b>CANCHA 1</b> · techada</span><b>$38.000</b></div>
+    <div class="row2"><span><b>CANCHA 2</b> · aire libre</span><b>$30.000</b></div>
+    <div class="row2" style="border:0"><span class="m">TURNO</span><b>60 MIN</b></div>
+  </div>
+  <div style="padding:0 16px 40px;margin-top:auto"><div class="btn y">RESERVAR <i data-i="arrow"></i></div></div>
+</div></div><p class="frame-label">1 · Perfil <span>— marcador LED</span></p></div>
+
+<!-- 2 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="bar"><span class="sq"><i data-i="back"></i></span><span>FÚTBOL 5 · LOS AROMOS</span><span></span></div>
+  <div class="steps"><span class="done">01 DÍA ✓</span><span class="on">02 HORA</span><span>03 DATOS</span></div>
+  <div class="row" style="border-bottom:3px solid var(--k);overflow:hidden"><span class="chip" style="border:0;border-right:2px solid var(--k);padding:10px 12px">LUN 01</span><span class="chip on" style="border:0;border-right:2px solid var(--k);padding:10px 12px">MAR 02</span><span class="chip" style="border:0;border-right:2px solid var(--k);padding:10px 12px">MIÉ 03</span><span class="chip" style="border:0;border-right:2px solid var(--k);padding:10px 12px">JUE 04</span><span class="chip" style="border:0;padding:10px 12px">VIE</span></div>
+  <div class="row between" style="padding:12px 16px"><b>NOCHE · $38.000</b><span class="xs m">60 MIN</span></div>
+  <div class="tiles">
+    <div class="tile"><b>18:00</b><span class="xs">2 CANCHAS</span></div>
+    <div class="tile x"><b>19:00</b><span class="xs">OCUPADO</span></div>
+    <div class="tile x"><b>20:00</b><span class="xs">OCUPADO</span></div>
+    <div class="tile on"><b>21:00</b><span class="xs">✓ ELEGIDO · C1</span></div>
+    <div class="tile"><b>22:00</b><span class="xs">2 CANCHAS</span></div>
+    <div class="tile"><b>23:00</b><span class="xs">1 CANCHA</span></div>
+  </div>
+  <div style="padding:16px 16px 40px;margin-top:auto"><div class="btn">MAR 02 · 21:00 <span>SIGUIENTE →</span></div></div>
+</div></div><p class="frame-label">2 · Hora <span>— mosaico</span></p></div>
+
+<!-- 3 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="bar"><span class="sq"><i data-i="back"></i></span><span>TUS DATOS</span><span></span></div>
+  <div class="steps"><span class="done">01 ✓</span><span class="done">02 ✓</span><span class="on">03 DATOS</span></div>
+  <div class="board"><p class="xs" style="color:#999">TU TURNO</p><p class="led mt4" style="font-size:30px">MAR 02 · 21:00</p><p class="mt4" style="color:#fff">CANCHA 1 · FÚTBOL 5 · $38.000</p></div>
+  <div style="padding:18px 16px" class="col g16">
+    <div><p class="lb">Nombre</p><div class="in">MARTÍN GÓMEZ</div></div>
+    <div><p class="lb">Celular</p><div class="in f">+54 11 2345-6789</div><p class="xs mt8">→ TE CONFIRMAMOS POR WHATSAPP</p></div>
+    <p class="sm" style="border:2px solid var(--k);padding:10px">CANCELÁS GRATIS HASTA LAS 18:00</p>
+  </div>
+  <div style="padding:0 16px 40px;margin-top:auto"><div class="btn y">CONFIRMAR TURNO <i data-i="check"></i></div></div>
+</div></div><p class="frame-label">3 · Datos</p></div>
+
+<!-- 4 -->
+<div class="frame"><div class="phone"><div class="screen app" style="background:var(--y)">
+  <div class="statusbar">9:41</div>
+  <div style="padding:30px 16px 0"><p class="bk" style="font-size:16px">RESERVA</p><h1 style="font-size:84px;line-height:.85;margin-top:6px">GOL!</h1><p class="mt12" style="font-weight:700">Listo Martín, el turno es tuyo.</p></div>
+  <div style="margin:22px 16px 0;border:3px solid var(--k);background:var(--w)">
+    <div class="board" style="border:0"><p class="led" style="font-size:34px">21:00 — 22:00</p></div>
+    <div style="padding:6px 14px 10px"><div class="row2"><span>DÍA</span><b>MAR 02/12</b></div><div class="row2"><span>CANCHA</span><b>1 · FÚTBOL 5</b></div><div class="row2"><span>PAGO</span><b>$38.000 EN EL CLUB</b></div><div class="row2" style="border:0"><span>CÓDIGO</span><b>LA-4F2K</b></div></div>
+  </div>
+  <div style="padding:18px 16px 0" class="col g10"><div class="btn"><span class="row g8"><i data-i="chat"></i>AVISAR AL EQUIPO</span>→</div><div class="btn o"><span class="row g8"><i data-i="calendar"></i>AGENDAR</span>→</div></div>
+</div></div><p class="frame-label">4 · Confirmado</p></div>
+
+<!-- 5 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="bar"><span class="lg">MIS TURNOS</span><span class="sq"><i data-i="menu"></i></span></div>
+  <div style="padding:16px"><div style="border:3px solid var(--k);box-shadow:5px 5px 0 var(--k)"><div class="board" style="border-bottom:3px solid var(--k)"><p class="xs" style="color:#999">PRÓXIMO · FALTAN 2D 06H</p><p class="led mt4" style="font-size:28px">MAR 02 · 21:00</p></div><div style="padding:12px 14px"><b>LOS AROMOS · CANCHA 1</b><div class="row g8 mt12"><span class="chip">AGENDAR</span><span class="chip">CANCELAR</span></div></div></div></div>
+  <div class="ov"></div>
+  <div class="box" style="top:330px"><h2 style="font-size:28px">¿CANCELAR EL TURNO?</h2><p class="mt12">MAR 02/12 · 21:00 · CANCHA 1. Queda libre para otro equipo. Estás en plazo: sin costo.</p><div class="btn r mt16">SÍ, CANCELAR <i data-i="x"></i></div><div class="btn o mt8">NO, VOLVER →</div></div>
+</div></div><p class="frame-label">5 · Cancelar</p></div>
+
+<!-- 6 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="bar"><span class="lg">PELOTA YA</span><span class="sq"><i data-i="map"></i></span></div>
+  <div style="padding:16px;border-bottom:3px solid var(--k)"><h1 style="font-size:30px">¿Qué jugás?</h1>
+    <div class="row g8 mt12 wrap"><span class="chip on">FÚTBOL 5</span><span class="chip">PÁDEL</span><span class="chip">TENIS</span><span class="chip">VÓLEY</span></div>
+    <div class="row g8 mt8"><span class="chip">MAR 02</span><span class="chip">19–22 H</span><span class="chip">≤ 5 KM</span></div></div>
+  <table class="tb2" style="border:0"><tr><th>CLUB</th><th>KM</th><th>LIBRES</th></tr>
+    <tr><td><b>LOS AROMOS</b></td><td>1.2</td><td><span class="chip on" style="padding:3px 6px">21:00</span> <span class="chip" style="padding:3px 6px">22:00</span></td></tr>
+    <tr><td><b>CLUB UNIÓN</b></td><td>2.8</td><td><span class="chip" style="padding:3px 6px">19:00</span></td></tr>
+    <tr><td><b>EL POTRERO</b></td><td>3.4</td><td><span class="chip" style="padding:3px 6px">20:00</span></td></tr>
+    <tr><td class="m">LA REDONDA</td><td class="m">4.1</td><td class="m">SIN LUGAR</td></tr>
+  </table>
+  <div style="padding:16px"><p class="sm">ORDENADO POR DISTANCIA · <u>CAMBIAR</u></p></div>
+</div></div><p class="frame-label">6 · Buscador <span>— futuro, tabla</span></p></div>
+
+</div></section>
+
+<section class="canvas-section"><h2>Panel del club</h2><div class="frames">
+
+<!-- 7 -->
+<div class="frame"><div class="phone"><div class="screen app" style="background:var(--k);color:var(--w)">
+  <div class="statusbar">9:41</div>
+  <div style="padding:60px 18px 0"><span class="lg" style="font-family:'Archivo Black';font-size:20px;background:var(--y);color:var(--k);padding:2px 8px">PELOTA YA</span><h1 style="font-size:46px;margin-top:24px;color:var(--y)">PANEL<br>DEL CLUB</h1></div>
+  <div style="padding:30px 18px" class="col g16"><div><p class="lb">Email</p><div class="in" style="border-color:var(--w);color:var(--w)">LUCIA@LOSAROMOS.COM</div></div><div><p class="lb">Contraseña</p><div class="in f" style="color:var(--k)">••••••••••</div></div><p class="sm"><u>OLVIDÉ LA CONTRASEÑA</u></p></div>
+  <div style="padding:0 18px 40px;margin-top:auto"><div class="btn y" style="box-shadow:5px 5px 0 #444">ENTRAR →</div></div>
+</div></div><p class="frame-label">7 · Login</p></div>
+
+<!-- 8 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="board" style="padding:12px 16px"><div class="row between"><span class="led" style="font-size:26px">MAR 02</span><div class="row g8"><span class="sq" style="background:transparent;color:var(--y);border-color:var(--y);width:34px;height:34px"><i data-i="left"></i></span><span class="sq" style="background:transparent;color:var(--y);border-color:var(--y);width:34px;height:34px"><i data-i="right"></i></span></div></div>
+    <div class="row g16 mt8 xs" style="color:#fff"><span>14 TURNOS</span><span style="color:var(--y)">06 LIBRES</span><span>$412K</span></div></div>
+  <table class="tb2" style="border:0"><tr><th style="width:50px">HORA</th><th>C1</th><th>C2</th></tr>
+    <tr><td><b>18</b></td><td class="tw"><b>LUCAS</b><br><span class="xs">WEB</span></td><td class="m">+ LIBRE</td></tr>
+    <tr><td><b>19</b></td><td class="tf"><b>LABURO</b><br><span class="xs">FIJO</span></td><td class="tm"><b>RODRI</b><br><span class="xs">MANUAL</span></td></tr>
+    <tr><td style="background:var(--r);color:#fff"><b>20</b></td><td class="tw"><b>MARTÍN</b><br><span class="xs">WEB · AHORA</span></td><td class="tb"><b>LLUVIA</b><br><span class="xs">BLOQUEO</span></td></tr>
+    <tr><td><b>21</b></td><td class="m">+ LIBRE</td><td class="tb"><b>LLUVIA</b></td></tr>
+    <tr><td><b>22</b></td><td class="tm"><b>SEBA</b><br><span class="xs">MANUAL</span></td><td class="tf"><b>VETERANOS</b><br><span class="xs">FIJO</span></td></tr>
+    <tr><td><b>23</b></td><td class="m">+ LIBRE</td><td class="m">+ LIBRE</td></tr>
+  </table>
+  <div style="padding:10px 16px" class="row g8 xs"><span class="tg tw">WEB</span><span class="tg tm">MANUAL</span><span class="tg tf">FIJO</span><span class="tg tb">BLOQ</span><span class="m">· DESLIZÁ → PÁDEL</span></div>
+  <div class="nav"><span class="on"><i data-i="calendar"></i>AGENDA</span><span><i data-i="repeat"></i>FIJOS</span><span><i data-i="users"></i>CLIENTES</span><span><i data-i="settings"></i>CLUB</span></div>
+</div></div><p class="frame-label">8 · Agenda <span>— tabla hora × cancha</span></p></div>
+
+<!-- 9 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="bar"><span class="bk" style="font-size:20px">+ NUEVO</span><span class="sq"><i data-i="x"></i></span></div>
+  <div class="steps"><span class="on">TURNO</span><span>BLOQUEO</span><span>FIJO</span></div>
+  <div style="padding:16px" class="col g16">
+    <div><p class="lb">Cliente</p><div class="in f"><i data-i="search"></i>RODRI_</div><div style="border:3px solid var(--k);border-top:0"><div class="row between" style="padding:10px 12px;border-bottom:2px solid var(--k)"><b>RODRIGO SOSA</b><span class="xs">11 4444-9876</span></div><div style="padding:10px 12px" class="sm"><b>+ NUEVO: "RODRI"</b></div></div></div>
+    <div class="row g10"><div class="grow"><p class="lb">Cancha</p><div class="in">C2 ▾</div></div><div class="grow"><p class="lb">Hora</p><div class="in">21:00 ▾</div></div></div>
+    <div><p class="lb">Duración</p><div class="row"><span class="chip on" style="padding:12px 16px">60'</span><span class="chip" style="padding:12px 16px;border-left:0">90'</span><span class="chip" style="padding:12px 16px;border-left:0">120'</span></div></div>
+    <div class="row between"><div><p class="lb">Precio</p><p class="bk" style="font-size:28px">$38.000</p></div><span class="chip">EDITAR</span></div>
+  </div>
+  <div style="padding:0 16px 40px;margin-top:auto"><div class="btn y">GUARDAR <i data-i="check"></i></div></div>
+</div></div><p class="frame-label">9 · Nuevo turno</p></div>
+
+<!-- 10 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="bar"><span class="bk" style="font-size:20px">FIJOS</span><span class="chip on">+ NUEVO</span></div>
+  <div style="background:var(--r);color:var(--w);padding:12px 16px;font-weight:800;border-bottom:3px solid var(--k)" class="row between"><span>⚠ 2 CHOQUES EL 09/12</span><u>RESOLVER</u></div>
+  <table class="tb2" style="border:0"><tr><th>DÍA</th><th>HORA</th><th>QUIÉN</th><th>C</th></tr>
+    <tr><td>MAR</td><td><b>21:00</b></td><td><b>LOS DEL LABURO</b><br><span class="xs">JUAN P.</span></td><td>1</td></tr>
+    <tr><td>MAR</td><td><b>22:00</b></td><td><b>VETERANOS</b><br><span class="xs">HUGO R.</span></td><td>2</td></tr>
+    <tr><td>JUE</td><td><b>19:30</b></td><td class="m"><b>ANA Y CARO</b><br><span class="xs">EN PAUSA</span></td><td>3</td></tr>
+    <tr><td>VIE</td><td><b>20:00</b></td><td><b>LOS PIBES</b><br><span class="xs">MAXI</span></td><td>1</td></tr>
+    <tr><td>SÁB</td><td><b>10:00</b></td><td><b>ESCUELITA</b><br><span class="xs">PROFE DANI</span></td><td>2</td></tr>
+  </table>
+  <div style="padding:14px 16px"><p class="lb">Próximas · Los del laburo</p><div class="row g6 wrap"><span class="chip">02/12 ✓</span><span class="chip" style="background:var(--r);color:#fff">09/12 ✕</span><span class="chip">16/12 ✓</span><span class="chip">23/12 ✓</span></div></div>
+  <div class="nav"><span><i data-i="calendar"></i>AGENDA</span><span class="on"><i data-i="repeat"></i>FIJOS</span><span><i data-i="users"></i>CLIENTES</span><span><i data-i="settings"></i>CLUB</span></div>
+</div></div><p class="frame-label">10 · Turnos fijos</p></div>
+
+<!-- 11 -->
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="bar"><span class="sq"><i data-i="back"></i></span><span>CANCHA 1 · F5 · 60'</span><span class="sq"><i data-i="dots"></i></span></div>
+  <div style="padding:16px"><h2 style="font-size:28px">Precios</h2></div>
+  <table class="tb2" style="border:0"><tr><th>DÍAS</th><th>DESDE</th><th>HASTA</th><th>$</th></tr>
+    <tr><td>L–V</td><td>09:00</td><td>18:00</td><td><b>30.000</b></td></tr>
+    <tr style="background:var(--y)"><td>L–V</td><td>18:00</td><td>01:00</td><td><b>38.000</b></td></tr>
+    <tr><td>SÁB</td><td>09:00</td><td>01:00</td><td><b>40.000</b></td></tr>
+    <tr><td>DOM</td><td>09:00</td><td>22:00</td><td><b>35.000</b></td></tr>
+  </table>
+  <div style="padding:16px" class="col g10"><div class="btn o">+ AGREGAR FRANJA <span></span></div>
+    <div class="row between" style="border:3px solid var(--k);padding:12px"><b>CANCHA ACTIVA</b><span class="chip on">SÍ</span></div>
+    <div class="row between" style="border:3px solid var(--k);padding:12px"><b>DURACIÓN</b><span class="row"><span class="chip on">60'</span><span class="chip" style="border-left:0">90'</span></span></div></div>
+  <div style="padding:0 16px 40px;margin-top:auto"><div class="btn">GUARDAR →</div></div>
+</div></div><p class="frame-label">11 · Canchas y precios</p></div>
+
+<!-- 12 -->
+<div class="frame"><div class="desktop"><div class="screen app dk">
+  <div class="bar" style="height:64px;padding:0 24px"><div class="row g20"><span class="lg">PELOTA YA</span><span style="background:var(--k);color:var(--y);padding:6px 10px">AGENDA</span><span>FIJOS</span><span>CLIENTES</span><span>PRECIOS</span><span>NÚMEROS</span></div><span>LOS AROMOS · LUCÍA</span></div>
+  <div class="board row between" style="padding:14px 24px"><span class="led" style="font-size:30px">MAR 02/12 · 19:42</span><div class="row g24" style="color:#fff;font-weight:800"><span>14 TURNOS</span><span style="color:var(--y)">06 LIBRES</span><span>$412.000</span></div><div class="btn y" style="height:46px;box-shadow:4px 4px 0 #555">+ NUEVO TURNO</div></div>
+  <div class="dg">
+    <div class="h">HORA</div><div class="h">C1 · F5</div><div class="h">C2 · F5</div><div class="h">C3 · PÁDEL</div><div class="h">C4 · PÁDEL</div><div class="h" style="border-right:0">C5 · TENIS</div>
+    <div class="t">18:00</div><div class="c"><div class="e tw">LUCAS F. · WEB</div></div><div class="c"></div><div class="c"><div class="e tw">ANA Y CARO · WEB · 90'</div></div><div class="c"></div><div class="c"><div class="e tw">GABY T. · WEB</div></div>
+    <div class="t">19:00</div><div class="c"><div class="e tf">LOS DEL LABURO · FIJO</div></div><div class="c"><div class="e tm">RODRIGO SOSA · MANUAL</div></div><div class="c"><div class="e tw">DOBLES MARTES · WEB</div></div><div class="c"></div><div class="c"></div>
+    <div class="t" style="background:var(--r);color:#fff">20:00</div><div class="c"><div class="e tw">MARTÍN GÓMEZ · WEB</div></div><div class="c"><div class="e tb">BLOQUEO · LLUVIA</div></div><div class="c"></div><div class="c"><div class="e tm">FLOR M. · MANUAL · 90'</div></div><div class="c"></div>
+    <div class="t">21:00</div><div class="c" style="background:var(--y)"><b class="sm">+ LIBRE $38.000</b></div><div class="c"><div class="e tb">BLOQUEO · LLUVIA</div></div><div class="c"><div class="e tf">PÁDEL NICO · FIJO</div></div><div class="c"></div><div class="c"></div>
+    <div class="t">22:00</div><div class="c"><div class="e tm">SEBA · MANUAL</div></div><div class="c"><div class="e tf">VETERANOS · FIJO</div></div><div class="c"></div><div class="c"></div><div class="c"></div>
+    <div class="t">23:00</div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div><div class="c"></div>
+  </div>
+</div></div><p class="frame-label">12 · Agenda desktop</p></div>
+
+<!-- 13 -->
+<div class="frame"><div class="desktop"><div class="screen app dk">
+  <div class="bar" style="height:64px;padding:0 24px"><div class="row g20"><span class="lg">PELOTA YA</span><span>AGENDA</span><span>FIJOS</span><span>CLIENTES</span><span>PRECIOS</span><span style="background:var(--k);color:var(--y);padding:6px 10px">NÚMEROS</span></div><span>NOVIEMBRE ▾</span></div>
+  <div style="padding:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+    <div class="k2"><p class="lb">Ocupación</p><p class="n">72%</p><p class="sm mt8">▲ +8 PTS</p></div>
+    <div class="k2"><p class="lb">Ingresos est.</p><p class="n">$4,9M</p><p class="sm mt8">▲ +12%</p></div>
+    <div class="k2" style="background:var(--y)"><p class="lb">Reservas web</p><p class="n">64</p><p class="sm mt8">38% DEL TOTAL</p></div>
+    <div class="k2"><p class="lb">No vinieron</p><p class="n">03</p><p class="sm mt8">1,8%</p></div>
+    <div class="k2" style="grid-column:span 2"><p class="lb">Ocupación por cancha</p>
+      <div class="col g10 mt12">
+        <div class="row g10"><b style="width:40px">C1</b><div class="grow" style="border:2px solid var(--k);height:22px"><div style="width:88%;height:100%;background:var(--k)"></div></div><b>88%</b></div>
+        <div class="row g10"><b style="width:40px">C2</b><div class="grow" style="border:2px solid var(--k);height:22px"><div style="width:74%;height:100%;background:var(--k)"></div></div><b>74%</b></div>
+        <div class="row g10"><b style="width:40px">C3</b><div class="grow" style="border:2px solid var(--k);height:22px"><div style="width:66%;height:100%;background:var(--k)"></div></div><b>66%</b></div>
+        <div class="row g10"><b style="width:40px">C4</b><div class="grow" style="border:2px solid var(--k);height:22px"><div style="width:51%;height:100%;background:var(--k)"></div></div><b>51%</b></div>
+        <div class="row g10"><b style="width:40px">C5</b><div class="grow" style="border:2px solid var(--k);height:22px"><div style="width:38%;height:100%;background:var(--y)"></div></div><b>38%</b></div>
+      </div></div>
+    <div class="k2" style="grid-column:span 2;background:var(--k);color:var(--w);box-shadow:5px 5px 0 var(--y)"><p class="lb" style="color:var(--y)">Hora pico</p><p class="led" style="font-size:64px">21:00</p><p class="mt8">MAR Y JUE · 96% LLENO</p><p class="lb mt16" style="color:var(--y)">Hora muerta</p><p class="led" style="font-size:32px">MAR 11:00 · 12%</p></div>
+  </div>
+</div></div><p class="frame-label">13 · Números del mes</p></div>
+
+</div></section>
+</body>
+</html>

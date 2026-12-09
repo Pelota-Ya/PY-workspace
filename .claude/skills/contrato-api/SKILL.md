@@ -1,6 +1,6 @@
 ---
 name: contrato-api
-description: Cambia o agrega un endpoint de la API de Cancha Ya y propaga el cambio a frontend y dashboard sin romper nada. Usar al modificar DTOs, formas de respuesta, rutas, códigos de error o paginación, o cuando un cliente "no recibe lo que espera" de la API.
+description: Cambia o agrega un endpoint de la API de Pelota Ya y propaga el cambio a frontend y dashboard sin romper nada. Usar al modificar DTOs, formas de respuesta, rutas, códigos de error o paginación, o cuando un cliente "no recibe lo que espera" de la API.
 argument-hint: [endpoint o cambio]
 ---
 
@@ -9,8 +9,8 @@ argument-hint: [endpoint o cambio]
 Cambio: $ARGUMENTS
 
 ## 1. Relevar impacto
-- Buscar el endpoint en `cancha-ya-api/src/**/**.controller.ts` y su DTO.
-- Buscar usos en los clientes: `grep -rn "<ruta o nombre del método>" cancha-ya-frontend/lib cancha-ya-dashboard/lib`.
+- Buscar el endpoint en `pelota-ya-api/src/**/**.controller.ts` y su DTO.
+- Buscar usos en los clientes: `grep -rn "<ruta o nombre del método>" pelota-ya-frontend/lib pelota-ya-dashboard/lib`.
 - Listar qué pantallas consumen el dato.
 
 ## 2. Convenciones del contrato (respetar siempre)
@@ -27,7 +27,7 @@ Cambio: $ARGUMENTS
 
 ## 4. Propagar
 1. API: DTO + controller + test del controller/service.
-2. Actualizar `cancha-ya-api/docs/contrato-api.md`.
+2. Actualizar `pelota-ya-api/docs/contrato-api.md`.
 3. Clientes: tipos en `lib/types/`, service en `lib/services/`, ajustar componentes.
 4. Correr build y tests de los tres repos.
 

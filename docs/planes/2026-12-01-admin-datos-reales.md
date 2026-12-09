@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Que el equipo de Cancha Ya entre al backoffice (`cancha-ya-admin`) con su usuario y vea los **datos reales** de la base:
+Que el equipo de Pelota Ya entre al backoffice (`pelota-ya-admin`) con su usuario y vea los **datos reales** de la base:
 - los clubes, con su uso, su estado de onboarding y los que están en riesgo de abandono;
 - los números del inicio;
 - el estado del sistema.
@@ -22,7 +22,7 @@ Hoy el admin muestra datos de ejemplo porque la API no tiene las rutas `/admin/*
 - [ ] Con `NEXT_PUBLIC_API_MOCKS=false`, el admin muestra los clubes de la base local (hoy: Club Los Aromos), con números reales.
 - [ ] Solo entra al admin un usuario con `platform_role` (`superadmin`, `support` o `sales`). Un dueño o encargado de club recibe "Email o contraseña incorrectos.", igual que un email inexistente.
 - [ ] **Sesiones separadas:**
-  - la del admin va en la cookie `cy_admin_session`, firmada con `aud: 'cy-admin'` y vigente 8 h;
+  - la del admin va en la cookie `py_admin_session`, firmada con `aud: 'py-admin'` y vigente 8 h;
   - la cookie del panel no abre `/admin/**`, y la del admin no abre las rutas del panel.
 - [ ] Sin sesión, el admin redirige a `/login`. Con la sesión vencida o inválida, la API responde 401 y el admin vuelve al login.
 - [ ] Cada login del admin, exitoso o fallido, queda en `admin_audit_log` con email, IP y resultado.
@@ -57,7 +57,7 @@ Hoy el admin muestra datos de ejemplo porque la API no tiene las rutas `/admin/*
 
 ## Cambios por repo
 
-### cancha-ya-api
+### pelota-ya-api
 
 **Migración `AdminReadOnly`** (con `down`):
 - `club_members.last_active_at timestamptz NULL`.
@@ -66,10 +66,10 @@ Hoy el admin muestra datos de ejemplo porque la API no tiene las rutas `/admin/*
   - índice por `created_at`.
 
 **Auth del admin** (zona sensible):
-- **Cookie y sesión:** `auth/admin-session.ts` define la cookie `cy_admin_session`, el `aud: 'cy-admin'` y la vigencia de 8 h.
+- **Cookie y sesión:** `auth/admin-session.ts` define la cookie `py_admin_session`, el `aud: 'py-admin'` y la vigencia de 8 h.
 - **Guard global (`JwtAuthGuard`):**
-  - una ruta marcada con `@AdminArea()` (decorador de clase) lee **solo** `cy_admin_session` y verifica `aud = cy-admin`;
-  - el resto lee **solo** `cy_session` y rechaza tokens que traigan `aud`.
+  - una ruta marcada con `@AdminArea()` (decorador de clase) lee **solo** `py_admin_session` y verifica `aud = py-admin`;
+  - el resto lee **solo** `py_session` y rechaza tokens que traigan `aud`.
   - Sigue siendo default-deny.
 - **`PlatformRoleGuard`:** exige `user.platformRole` y, si la ruta lo declara, uno de `@PlatformRoles(...)`. Si no tiene rol, responde 404, igual que `ClubAccessGuard`: no revela que la ruta existe.
 - **`admin/admin-auth.controller.ts`:**
@@ -81,7 +81,7 @@ Hoy el admin muestra datos de ejemplo porque la API no tiene las rutas `/admin/*
 
 | Método | Ruta | Respuesta |
 |---|---|---|
-| GET | `/admin/clubs?q&lifecycle&atRisk&page` | `Paginated<AdminClubSummary>` (contrato existente en `cancha-ya-admin/lib/types/admin.ts`) |
+| GET | `/admin/clubs?q&lifecycle&atRisk&page` | `Paginated<AdminClubSummary>` (contrato existente en `pelota-ya-admin/lib/types/admin.ts`) |
 | GET | `/admin/clubs/:id` | `AdminClubDetail` |
 | GET | `/admin/stats/overview` | `PlatformStats` |
 | GET | `/admin/system/checks` | `SystemCheck[]` |
@@ -109,7 +109,7 @@ Hoy el admin muestra datos de ejemplo porque la API no tiene las rutas `/admin/*
   - `last_active_at` se actualiza y respeta los 10 minutos.
 - Actualizar `docs/contrato-api.md`, sección Admin.
 
-### cancha-ya-admin
+### pelota-ya-admin
 
 - **Login real:**
   - `authService` en `lib/services`, contra `POST /admin/auth/login`;

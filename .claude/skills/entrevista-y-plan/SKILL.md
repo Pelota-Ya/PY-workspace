@@ -8,7 +8,7 @@ argument-hint: [descripción de la feature]
 
 Feature: $ARGUMENTS
 
-Inspirado en los flujos *grill-me* (Matt Pocock) y *brainstorm → plan* (Superpowers), adaptado a Cancha Ya.
+Inspirado en los flujos *grill-me* (Matt Pocock) y *brainstorm → plan* (Superpowers), adaptado a Pelota Ya.
 
 ## Fase 1 — Entender (no escribir código todavía)
 
@@ -33,9 +33,9 @@ Escribir `docs/planes/AAAA-MM-DD-<slug>.md` en el repo principal afectado (o en 
 ## Fuera de alcance
 ## Supuestos tomados
 ## Cambios por repo
-### cancha-ya-api — entidades, migración, endpoints (método + ruta + DTO in/out), tests
-### cancha-ya-dashboard — pantallas, componentes, services
-### cancha-ya-frontend — pantallas, componentes, services
+### pelota-ya-api — entidades, migración, endpoints (método + ruta + DTO in/out), tests
+### pelota-ya-dashboard — pantallas, componentes, services
+### pelota-ya-frontend — pantallas, componentes, services
 ## Orden de ejecución (pasos chicos, cada uno deja todo compilando y con tests verdes)
 ## Riesgos / preguntas abiertas
 ```

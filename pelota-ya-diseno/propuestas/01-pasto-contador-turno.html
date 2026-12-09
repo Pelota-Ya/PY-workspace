@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Pasto — Contador del turno en juego — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<style>
+.app{--bg:#F5F6F0;--card:#fff;--ink:#14231A;--mute:#5E6B62;--line:#E1E5DB;--g:#0F7A3D;--g2:#0A5C2D;--free:#E9F5EC;--lime:#C8F25A;
+  --warn:#E8A317;--warnbg:#FFF3D6;--warnfg:#7A5200;--red:#C4372C;--redbg:#FDECEA;
+  --web:#1F5FBF;--webbg:#E3F0FF;--man:#8A5A00;--manbg:#FFF3D6;--rec:#5B3BB5;--recbg:#EEE6FF;
+  font-family:Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+.app h1,.app h2,.app .disp{font-family:"Barlow Condensed",sans-serif;margin:0;letter-spacing:.01em}
+.app p{margin:0}
+.app .mute{color:var(--mute)}
+.app .sm{font-size:13px}
+.app .num{font-variant-numeric:tabular-nums}
+.app .top{padding:4px 20px 10px}
+.app .top h1{font-size:28px}
+.app .list{display:flex;flex-direction:column;gap:8px;padding:0 20px;overflow:hidden;flex:1}
+.app .hour{font:700 12px Barlow;letter-spacing:.08em;color:var(--mute);margin-top:6px}
+.app .card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--web);border-radius:14px;padding:10px 12px}
+.app .card.man{border-left-color:var(--man)} .app .card.rec{border-left-color:var(--rec)}
+.app .row{display:flex;align-items:center;gap:8px}
+.app .between{justify-content:space-between}
+.app .badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.app .b-web{background:var(--webbg);color:var(--web)} .app .b-man{background:var(--manbg);color:var(--man)} .app .b-rec{background:var(--recbg);color:var(--rec)}
+.app .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:12px;border:0;font:700 15px Barlow;padding:0 14px;cursor:pointer}
+.app .btn.go{background:var(--g);color:#fff}
+.app .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.app .btn.full{width:100%}
+.app svg.i{width:16px;height:16px;flex:none}
+/* Contador */
+.app .timer{margin-top:8px;border-radius:10px;background:var(--free);padding:8px 10px}
+.app .timer .left{font:800 26px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;white-space:nowrap}
+.app .timer .row .sm{text-align:right;line-height:1.25}
+.app .bar{height:6px;border-radius:3px;background:rgba(15,122,61,.15);overflow:hidden;margin-top:6px}
+.app .bar i{display:block;height:100%;background:var(--g);border-radius:3px}
+.app .timer.soon{background:var(--warnbg)} .app .timer.soon .left{color:var(--warnfg)} .app .timer.soon .bar{background:rgba(232,163,23,.2)} .app .timer.soon .bar i{background:var(--warn)}
+.app .timer.over{background:var(--redbg)} .app .timer.over .left{color:var(--red)} .app .timer.over .bar i{background:var(--red)}
+.app .clash{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:13px;color:var(--warnfg);background:var(--warnbg);border-radius:8px;padding:6px 8px}
+.app .linkbtn{background:none;border:0;padding:0;font:600 13px Barlow;color:var(--g);text-decoration:underline;cursor:pointer;min-height:24px}
+/* Tablero "En cancha" (B) */
+.app .board{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px 8px}
+.app .tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:96px;display:flex;flex-direction:column;gap:2px}
+.app .tile .court{font:700 13px Barlow;color:var(--mute)}
+.app .tile .big{font:800 34px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.app .tile.playing{background:var(--g);color:#fff;border-color:var(--g)} .app .tile.playing .court,.app .tile.playing .mute{color:#d7f0de}
+.app .tile.soon{background:var(--warnbg);border-color:var(--warn)} .app .tile.soon .big{color:var(--warnfg)}
+.app .tile.over{background:var(--redbg);border-color:var(--red)} .app .tile.over .big{color:var(--red)}
+.app .tile .btn{height:40px;margin-top:auto}
+/* Hoja inferior para corregir */
+.app .scrim{position:absolute;inset:0;background:rgba(20,35,26,.45);z-index:5}
+.app .sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px 34px}
+.app .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.app .stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 10px}
+.app .stepper .val{font:800 54px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;min-width:140px;text-align:center}
+.app .round{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 15px Barlow;cursor:pointer}
+.app .presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.app .chip{height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:600 13px Barlow;display:inline-flex;align-items:center}
+/* Modo tablero (C, compu / tablet del mostrador) */
+.wall{background:#0f1a14;color:#fff;flex:1;padding:28px 32px;display:flex;flex-direction:column;gap:20px;font-family:Barlow,sans-serif}
+.wall h1{font:700 30px "Barlow Condensed";margin:0}
+.wall .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;flex:1}
+.wall .t{border-radius:20px;background:#1b2a21;padding:20px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.wall .t .c{font:700 22px "Barlow Condensed";color:#a9c3b2}
+.wall .t .who{font-size:18px;font-weight:600}
+.wall .t .n{font:800 92px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;margin-top:auto}
+.wall .t .u{font:700 22px "Barlow Condensed";color:#a9c3b2}
+.wall .t .barw{height:10px;border-radius:5px;background:#2c3f33;overflow:hidden}
+.wall .t .barw i{display:block;height:100%;background:#C8F25A}
+.wall .t.soon{border-color:#E8A317} .wall .t.soon .n{color:#FFCB52} .wall .t.soon .barw i{background:#E8A317}
+.wall .t.over{border-color:#ff6b5e;background:#3a1c19} .wall .t.over .n{color:#ff8a80}
+.wall .t.wait .n{font-size:40px;color:#a9c3b2}
+.wall .t .go{margin-top:10px;height:56px;border-radius:14px;border:0;background:#C8F25A;color:#14231A;font:700 20px Barlow;cursor:pointer}
+.wall .col{display:flex;flex-direction:column;gap:12px;min-height:0} .wall .col>.t{flex:1}
+.wall .next{border-radius:16px;background:#141f18;border:2px dashed #2f4537;padding:14px 20px;display:flex;flex-direction:column;gap:2px;min-height:118px}
+.wall .next .l{font:700 13px Barlow;letter-spacing:.08em;color:#8fab99}
+.wall .next .h{font:800 34px/1.05 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.wall .next .w{font-size:15px;color:#cfe0d5;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wall .next .src{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
+.wall .next.none .w{color:#8fab99}
+.wall .t .clash{background:#4a3a12;color:#FFDF94;border-radius:10px;padding:8px 10px;font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Todas las propuestas</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">01 ·</span> Pasto — contador del turno en juego</h1>
+    <p class="concept">Los turnos arrancan tarde. El encargado toca <b>"Empezó"</b> cuando los jugadores entran y el panel cuenta la duración del turno desde ese momento: "Faltan 23 min". Ejemplo: Club Los Aromos, hoy martes 2/12, son las <b>21:35</b>.</p>
+    <dl>
+      <dt>A · En la tarjeta</dt><dd>El botón y el contador viven en la tarjeta del turno de la agenda de hoy. Es lo mínimo: no agrega pantallas.</dd>
+      <dt>B · Tablero arriba</dt><dd>Arriba de la agenda, un cuadro por cancha con lo que se está jugando ahora. De un vistazo: qué cancha termina primero.</dd>
+      <dt>C · Modo mostrador</dt><dd>Pantalla completa para la compu o tablet del mostrador: números grandes que se leen a 3 metros. Las mismas acciones que B.</dd>
+    </dl>
+  </div>
+  <div>
+    <h3>Estados del contador</h3>
+    <ul class="pros"><li><b>Sin empezar:</b> botón "Empezó" (desde 15 min antes de la hora reservada).</li><li><b>En juego:</b> verde, "Faltan 37 min · termina 22:12".</li><li><b>Últimos 5 min:</b> amarillo.</li><li><b>Terminó:</b> rojo, "Terminó hace 4 min" (sigue contando el exceso).</li></ul>
+    <h3>Decidido</h3>
+    <ul class="pros"><li><b>Si se pisa con el turno siguiente</b> de esa cancha: se juega el tiempo completo y el panel solo lo informa (A3). No corta ni mueve nada.</li></ul>
+    <h3>A decidir</h3>
+    <ul class="cons"><li>¿"Empezó" cuenta también como "sí vino"? Propuesta: sí, y ya no se puede marcar "no vino".</li></ul>
+  </div>
+</header>
+
+<section class="canvas-section">
+  <h2>A · En la tarjeta <small>el botón "Empezó" está andando: tocalo</small></h2>
+  <div class="frames">
+
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos</p><h1>Hoy · mar 2/12</h1></div>
+        <div class="list">
+          <p class="hour">20:00</p>
+          <div class="card">
+            <div class="row between"><b>Lucía Fernández</b><span class="badge b-web">Web</span></div>
+            <p class="sm mute">Cancha 3 · 20:00–21:30 · 90 min</p>
+            <div class="timer soon"><div class="row between"><span class="left">Faltan 3 min</span><span class="sm" style="color:var(--warnfg)">Empezó 20:08 · termina 21:38</span></div><div class="bar"><i style="width:97%"></i></div></div>
+          </div>
+          <div class="card man">
+            <div class="row between"><b>Juan Pérez</b><span class="badge b-man">Manual</span></div>
+            <p class="sm mute">Cancha 5 · 20:30–21:30 · 60 min</p>
+            <div class="timer over"><div class="row between"><span class="left">Terminó hace 4 min</span><span class="sm" style="color:var(--red)">Empezó 20:31 · terminó 21:31</span></div></div>
+          </div>
+          <p class="hour">21:00</p>
+          <div class="card">
+            <div class="row between"><b>Martín Gómez</b><span class="badge b-web">Web</span></div>
+            <p class="sm mute">Cancha 1 · 21:00–22:00 · 60 min</p>
+            <div class="timer"><div class="row between"><span class="left">Faltan 37 min</span><span class="sm mute">Empezó 21:12 · termina 22:12</span></div><div class="bar"><i style="width:38%"></i></div></div>
+            <div class="clash">⚠ <span>Se pisa 12 min con <b>Los del laburo</b> (22:00, Cancha 1).</span></div>
+          </div>
+          <div class="card man" id="demo">
+            <div class="row between"><b>Rodrigo Paz</b><span class="badge b-man">Manual</span></div>
+            <p class="sm mute">Cancha 2 · 21:00–22:00 · 60 min</p>
+            <div class="demo-slot" style="margin-top:8px"><div class="row between"><span class="sm" style="color:var(--warnfg);font-weight:600">Reservado 21:00 · hace 35 min</span><button class="btn go" data-start>▶ Empezó</button></div></div>
+          </div>
+          <p class="hour">21:30</p>
+          <div class="card rec">
+            <div class="row between"><b>Sofía Ruiz</b><span class="badge b-rec">Turno fijo</span></div>
+            <p class="sm mute">Cancha 4 · 21:30–23:00 · 90 min</p>
+            <div style="margin-top:8px" class="row between"><span class="sm mute">Reservado 21:30</span><button class="btn go">▶ Empezó</button></div>
+          </div>
+        </div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">A1 · Agenda de hoy <span>— los 4 estados</span></p>
+    </div>
+
+    <div class="frame">
+      <div class="phone"><div class="screen app" style="position:relative">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos</p><h1>Hoy · mar 2/12</h1></div>
+        <div class="list">
+          <p class="hour">21:00</p>
+          <div class="card">
+            <div class="row between"><b>Martín Gómez</b><span class="badge b-web">Web</span></div>
+            <p class="sm mute">Cancha 1 · 21:00–22:00 · 60 min</p>
+            <div class="timer"><div class="row between"><span class="left">Faltan 37 min</span><span class="sm mute">termina 22:12</span></div><div class="bar"><i style="width:38%"></i></div></div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <h2 style="font-size:24px">¿A qué hora empezaron?</h2>
+          <p class="sm mute">Martín Gómez · Cancha 1 · turno de 60 min</p>
+          <div class="stepper"><button class="round">−1</button><span class="val">21:12</span><button class="round">+1</button></div>
+          <div class="presets"><span class="chip">A la hora (21:00)</span><span class="chip">Hace 5 min (21:30)</span><span class="chip">Ahora (21:35)</span></div>
+          <p class="sm mute" style="text-align:center;margin-top:10px">Con 21:12, el turno termina a las <b style="color:var(--ink)">22:12</b>.</p>
+          <div style="display:grid;gap:8px;margin-top:14px"><button class="btn go full">Guardar</button><button class="btn ghost full" style="color:var(--red)">No empezó: sacar el contador</button></div>
+        </div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">A2 · Corregir <span>— tocando "Empezó 21:12" en la tarjeta</span></p>
+    </div>
+
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos</p><h1>Hoy · mar 2/12</h1></div>
+        <div class="list">
+          <p class="hour">21:00</p>
+          <div class="card">
+            <div class="row between"><b>Martín Gómez</b><span class="badge b-web">Web</span></div>
+            <p class="sm mute">Cancha 1 · 21:00–22:00 · 60 min</p>
+            <div class="timer"><div class="row between"><span class="left">Faltan 37 min</span><span class="sm mute">Empezó 21:12 · termina 22:12</span></div><div class="bar"><i style="width:38%"></i></div></div>
+            <div class="clash">⚠ <span>Se pisa 12 min con <b>Los del laburo</b> (22:00).</span></div>
+          </div>
+          <p class="hour">22:00</p>
+          <div class="card rec">
+            <div class="row between"><b>Los del laburo</b><span class="badge b-rec">Turno fijo</span></div>
+            <p class="sm mute">Cancha 1 · 22:00–23:00 · 60 min</p>
+            <div class="clash">⚠ <span>La cancha está ocupada hasta las 22:12 (Martín Gómez empezó tarde).</span></div>
+          </div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">A3 · Se pisa con el siguiente <span>— se juega completo, el panel solo avisa</span></p>
+    </div>
+
+  </div>
+</section>
+
+<section class="canvas-section">
+  <h2>B · Tablero "En cancha" arriba de la agenda</h2>
+  <div class="frames">
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos</p><h1>Hoy · mar 2/12</h1></div>
+        <p class="hour" style="padding:0 20px 6px">EN CANCHA AHORA</p>
+        <div class="board">
+          <div class="tile playing"><span class="court">Cancha 1 · Martín</span><span class="big">37'</span><span class="sm mute">termina 22:12 · ⚠ se pisa 12'</span></div>
+          <div class="tile"><span class="court">Cancha 2 · Rodrigo</span><span class="sm" style="color:var(--warnfg);font-weight:600">Reservado 21:00</span><button class="btn go">▶ Empezó</button></div>
+          <div class="tile soon"><span class="court">Cancha 3 · Lucía</span><span class="big">3'</span><span class="sm" style="color:var(--warnfg)">termina 21:38</span></div>
+          <div class="tile"><span class="court">Cancha 4 · Sofía</span><span class="sm mute">Reservado 21:30</span><button class="btn go">▶ Empezó</button></div>
+          <div class="tile over"><span class="court">Cancha 5 · Juan</span><span class="big">+4'</span><span class="sm" style="color:var(--red)">terminó 21:31</span></div>
+          <div class="tile"><span class="court">Cancha 6</span><span class="sm mute">Libre hasta 22:00</span></div>
+        </div>
+        <div class="list">
+          <p class="hour">22:00</p>
+          <div class="card rec"><div class="row between"><b>Los del laburo</b><span class="badge b-rec">Turno fijo</span></div><p class="sm mute">Cancha 1 · 22:00–23:00</p></div>
+          <div class="card"><div class="row between"><b>Ana Torres</b><span class="badge b-web">Web</span></div><p class="sm mute">Cancha 2 · 22:00–23:00</p></div>
+        </div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">B1 · Agenda con tablero <span>— minutos grandes, un cuadro por cancha</span></p>
+    </div>
+
+    <div class="frame">
+      <div class="phone"><div class="screen app">
+        <div class="statusbar">21:35</div>
+        <div class="top"><p class="sm mute">Club Los Aromos</p><h1>Hoy · mar 2/12</h1></div>
+        <p class="hour" style="padding:0 20px 6px">EN CANCHA AHORA</p>
+        <div style="display:flex;flex-direction:column;gap:6px;padding:0 20px 10px">
+          <div class="row between card" style="border-left-color:var(--red)"><span><b>Cancha 5</b> <span class="sm mute">· Juan</span></span><span class="disp num" style="font-size:24px;color:var(--red)">+4 min</span></div>
+          <div class="row between card" style="border-left-color:var(--warn)"><span><b>Cancha 3</b> <span class="sm mute">· Lucía</span></span><span class="disp num" style="font-size:24px;color:var(--warnfg)">3 min</span></div>
+          <div class="row between card" style="border-left-color:var(--g)"><span><b>Cancha 1</b> <span class="sm mute">· Martín · ⚠ se pisa</span></span><span class="disp num" style="font-size:24px">37 min</span></div>
+          <div class="row between card" style="border-left-color:var(--line)"><span><b>Cancha 2</b> <span class="sm mute">· 21:00</span></span><button class="btn go" style="height:40px">▶ Empezó</button></div>
+          <div class="row between card" style="border-left-color:var(--line)"><span><b>Cancha 4</b> <span class="sm mute">· 21:30</span></span><button class="btn go" style="height:40px">▶ Empezó</button></div>
+        </div>
+        <div class="list"><p class="hour">22:00</p><div class="card rec"><div class="row between"><b>Los del laburo</b><span class="badge b-rec">Turno fijo</span></div><p class="sm mute">Cancha 1 · 22:00–23:00</p></div></div>
+        <div class="homebar"></div>
+      </div></div>
+      <p class="frame-label">B2 · Variante en lista <span>— ordenada por la que termina primero</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="canvas-section">
+  <h2>C · Modo mostrador <small>pantalla completa en la compu o tablet, se lee de lejos</small></h2>
+  <div class="frames">
+    <div class="frame">
+      <div class="desktop"><div class="screen" style="display:flex">
+        <div class="wall">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><h1>Club Los Aromos · En cancha</h1><span style="font:700 30px 'Barlow Condensed';color:#a9c3b2">21:35</span></div>
+          <div class="grid">
+            <div class="col"><div class="t"><span class="c">Cancha 1</span><span class="who">Martín Gómez</span><span class="clash">⚠ Se pisa 12' con Los del laburo (22:00)</span><span class="n">37<span class="u"> min</span></span><span class="u">termina 22:12</span><div class="barw"><i style="width:38%"></i></div></div><div class="next"><span class="l">SIGUE</span><span class="h">22:00</span><span class="w">Los del laburo <span class="src" style="background:#eee6ff;color:#5b3bb5">Turno fijo</span></span></div></div>
+            <div class="col"><div class="t wait"><span class="c">Cancha 2</span><span class="who">Rodrigo Paz</span><span class="n">21:00</span><span class="u">reservado · hace 35 min</span><button class="go">▶ Empezó</button></div><div class="next"><span class="l">SIGUE</span><span class="h">22:00</span><span class="w">Ana Torres <span class="src" style="background:#e3f0ff;color:#1f5fbf">Web</span></span></div></div>
+            <div class="col"><div class="t soon"><span class="c">Cancha 3</span><span class="who">Lucía Fernández</span><span class="n">3<span class="u"> min</span></span><span class="u">termina 21:38</span><div class="barw"><i style="width:97%"></i></div></div><div class="next"><span class="l">SIGUE</span><span class="h">23:00</span><span class="w">Pablo Díaz <span class="src" style="background:#e3f0ff;color:#1f5fbf">Web</span></span></div></div>
+            <div class="col"><div class="t wait"><span class="c">Cancha 4</span><span class="who">Sofía Ruiz</span><span class="n">21:30</span><span class="u">reservado · hace 5 min</span><button class="go">▶ Empezó</button></div><div class="next none"><span class="l">SIGUE</span><span class="w">No hay más turnos hoy</span></div></div>
+            <div class="col"><div class="t over"><span class="c">Cancha 5</span><span class="who">Juan Pérez</span><span class="n">+4<span class="u"> min</span></span><span class="u">terminó 21:31</span></div><div class="next"><span class="l">SIGUE</span><span class="h">22:00</span><span class="w">Carla Méndez <span class="src" style="background:#fff3d6;color:#8a5a00">Manual</span></span></div></div>
+          </div>
+        </div>
+      </div></div>
+      <p class="frame-label">C1 · Modo mostrador en la compu <span>— se abre desde la agenda con "Pantalla completa"</span></p>
+    </div>
+  </div>
+</section>
+
+<script>
+/* Única interacción de la maqueta: tocar "Empezó" en la tarjeta de Rodrigo (A1) arranca un contador de 60 min. */
+document.querySelectorAll('[data-start]').forEach((btn) => btn.addEventListener('click', () => {
+  const slot = btn.closest('.demo-slot');
+  const started = Date.now(), total = 60 * 60 * 1000;
+  const hhmm = (d) => d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const end = new Date(started + total);
+  const tick = () => {
+    const left = Math.max(0, total - (Date.now() - started));
+    const m = Math.ceil(left / 60000);
+    slot.innerHTML = `<div class="timer"><div class="row between"><span class="left">Faltan ${m} min</span><span class="sm mute">Empezó ${hhmm(new Date(started))} · termina ${hhmm(end)}</span></div><div class="bar"><i style="width:${(100 * (total - left)) / total}%"></i></div><button class="linkbtn" style="margin-top:4px">Corregir hora</button></div>`;
+  };
+  tick(); setInterval(tick, 1000);
+}));
+</script>
+</body>
+</html>

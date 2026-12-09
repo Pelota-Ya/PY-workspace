@@ -1,11 +1,11 @@
-# Cómo usar Claude en Cancha Ya
+# Cómo usar Claude en Pelota Ya
 
 Guía rápida para los dos (o tres) developers del proyecto.
 
 ## Estructura
 
 ```
-Cancha Ya/                      ← abrí Claude Code ACÁ (la raíz)
+Pelota Ya/                      ← abrí Claude Code ACÁ (la raíz)
 ├── CLAUDE.md                   Contexto general: producto, dominio, reglas, stack
 ├── GUIA-IA.md                  Esta guía
 ├── SKILLS-EXTERNAS.md          Skills de terceros recomendadas y cómo instalarlas
@@ -15,14 +15,14 @@ Cancha Ya/                      ← abrí Claude Code ACÁ (la raíz)
 │   ├── hooks/format.js         Formatea con Prettier cada archivo que edita Claude
 │   ├── agents/                 Subagentes: code-reviewer, security-reviewer, ux-reviewer (revisan código) y ui-tester (usa la app en el navegador)
 │   └── skills/                 Skills compartidas por todos los repos (11)
-├── cancha-ya-api/              Backend NestJS · CLAUDE.md + 6 skills
-├── cancha-ya-frontend/         Web del jugador (Next.js PWA) · CLAUDE.md + 3 skills
-├── cancha-ya-dashboard/        Panel del club (Next.js) · CLAUDE.md + 5 skills
-├── cancha-ya-admin/            Backoffice interno del equipo (Next.js, ya creado) · CLAUDE.md + FUNCIONALIDADES.md + 2 skills
-└── cancha-ya-diseno/           Diseño: 12 propuestas + 8 skills de diseño
+├── pelota-ya-api/              Backend NestJS · CLAUDE.md + 6 skills
+├── pelota-ya-frontend/         Web del jugador (Next.js PWA) · CLAUDE.md + 3 skills
+├── pelota-ya-dashboard/        Panel del club (Next.js) · CLAUDE.md + 5 skills
+├── pelota-ya-admin/            Backoffice interno del equipo (Next.js, ya creado) · CLAUDE.md + FUNCIONALIDADES.md + 2 skills
+└── pelota-ya-diseno/           Diseño: 12 propuestas + 8 skills de diseño
 ```
 
-**Importante:** abrí VS Code o Claude Code en la carpeta `Cancha Ya` (la raíz), no en un repo suelto. Así Claude ve las skills compartidas y las de cada repo. Las skills de una subcarpeta se cargan la primera vez que Claude toca un archivo de esa carpeta. Para tenerlas desde el arranque, usá `/add-dir cancha-ya-api` (o el repo que corresponda).
+**Importante:** abrí VS Code o Claude Code en la carpeta `Pelota Ya` (la raíz), no en un repo suelto. Así Claude ve las skills compartidas y las de cada repo. Las skills de una subcarpeta se cargan la primera vez que Claude toca un archivo de esa carpeta. Para tenerlas desde el arranque, usá `/add-dir pelota-ya-api` (o el repo que corresponda).
 
 Cada repo de código tiene su propio `.claude/settings.json`, así los permisos y el formateo funcionan aunque lo abras solo. Pero las skills compartidas solo se ven desde la raíz.
 
@@ -44,23 +44,23 @@ Se invocan con `/nombre`. Claude también las usa solo cuando detecta que aplica
 | `/git-pr` (solo manual) | Commits y PR con las convenciones del equipo. **Commits y PRs siempre en inglés**: un hook de Claude y otro de git rechazan los mensajes en español. |
 | `/handoff` (solo manual) | Dejar un resumen para seguir mañana o pasarle el trabajo a tu socio. |
 
-### cancha-ya-api
+### pelota-ya-api
 
 `/nest-modulo` · `/migracion-typeorm` · `disponibilidad` · `endpoint-seguro` · `/tests-jest` · `/mercado-pago` (solo manual, fase 2)
 
-### cancha-ya-frontend
+### pelota-ya-frontend
 
 `flujo-reserva` · `/pwa` · `/link-whatsapp`
 
-### cancha-ya-dashboard
+### pelota-ya-dashboard
 
 `agenda-grilla` · `formularios-panel` · `auth-panel` · `turnos-fijos-ui` · `metricas-club`
 
-### cancha-ya-admin
+### pelota-ya-admin
 
 `admin-modulo` · `accion-sensible`
 
-### cancha-ya-diseno
+### pelota-ya-diseno
 
 `/direccion-visual` · `/mockup-html` · `/design-system` · `/design-to-code` · `/critica-ux` · `/accesibilidad` · `/microcopy` · `/investigacion-ux`
 
@@ -86,7 +86,7 @@ Pedile a Claude: *"revisá los cambios con el code-reviewer"*, *"pasale el secur
 
 ## Diseño: próximos pasos
 
-1. Abrí `cancha-ya-diseno/index.html` en el navegador (y en el celular) y recorré las 12 propuestas.
+1. Abrí `pelota-ya-diseno/index.html` en el navegador (y en el celular) y recorré las 12 propuestas.
 2. Elegí 2 o 3 y mostráselas a clubes con `/investigacion-ux`.
 3. Con la elegida: `/design-system 07-timeline` (por ejemplo) y después `/design-to-code tokens`.
 
@@ -101,9 +101,9 @@ Ver `SKILLS-EXTERNAS.md`. Las de este proyecto ya cubren lo esencial; instalá l
 - `scripts/trello-sync.mjs` crea una tarjeta en Trello por cada pendiente, con la etiqueta del repo. No duplica: si la tarjeta ya existe, la saltea.
 
 **Configurar Trello (una vez por máquina):**
-1. Entrá a https://trello.com/power-ups/admin, creá un Power-Up (cualquier nombre, por ejemplo "Cancha Ya sync") y copiá su **API key**.
+1. Entrá a https://trello.com/power-ups/admin, creá un Power-Up (cualquier nombre, por ejemplo "Pelota Ya sync") y copiá su **API key**.
 2. En esa misma página, generá un **token** con el link "Token" que aparece junto a la key.
-3. Creá el archivo `.trello.env` en la raíz del workspace (`Cancha Ya/`) con estas dos líneas:
+3. Creá el archivo `.trello.env` en la raíz del workspace (`Pelota Ya/`) con estas dos líneas:
    ```
    TRELLO_KEY=tu_key
    TRELLO_TOKEN=tu_token

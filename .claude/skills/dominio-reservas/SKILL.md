@@ -1,9 +1,9 @@
 ---
 name: dominio-reservas
-description: Reglas de negocio de Cancha Ya — reservas, disponibilidad, solapamientos, turnos fijos, franjas de precio, bloqueos, cancelaciones y zona horaria. Usar SIEMPRE que se toque lógica de turnos/reservas/agenda/precios en cualquiera de los repos, se diseñe una tabla o endpoint de reservas, o haya dudas sobre cómo debe comportarse un turno.
+description: Reglas de negocio de Pelota Ya — reservas, disponibilidad, solapamientos, turnos fijos, franjas de precio, bloqueos, cancelaciones y zona horaria. Usar SIEMPRE que se toque lógica de turnos/reservas/agenda/precios en cualquiera de los repos, se diseñe una tabla o endpoint de reservas, o haya dudas sobre cómo debe comportarse un turno.
 ---
 
-# Dominio de reservas — Cancha Ya
+# Dominio de reservas — Pelota Ya
 
 Este es el corazón del producto. Si una regla de acá contradice un pedido, **preguntar antes de implementar**.
 

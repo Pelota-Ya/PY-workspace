@@ -1,9 +1,9 @@
 ---
 name: nextjs-buenas-practicas
-description: Reglas de Next.js (App Router) y React para cancha-ya-frontend y cancha-ya-dashboard — server vs client components, fetching, caché, performance mobile, composición de componentes y tamaño de archivos. Usar al crear o refactorizar páginas, layouts, componentes o hooks en cualquiera de los dos repos Next.
+description: Reglas de Next.js (App Router) y React para pelota-ya-frontend y pelota-ya-dashboard — server vs client components, fetching, caché, performance mobile, composición de componentes y tamaño de archivos. Usar al crear o refactorizar páginas, layouts, componentes o hooks en cualquiera de los dos repos Next.
 ---
 
-# Next.js + React — buenas prácticas Cancha Ya
+# Next.js + React — buenas prácticas Pelota Ya
 
 Adaptado de *react-best-practices* y *composition-patterns* (Vercel) al contexto del proyecto. Ante dudas de API de Next/React, consultar la doc vigente con el MCP `context7` en vez de confiar en la memoria.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Levanta todo Cancha Ya en local con un solo comando (desde la raíz del workspace):
+ * Levanta todo Pelota Ya en local con un solo comando (desde la raíz del workspace):
  *
  *   npm run dev                       → Docker + Postgres + migraciones + api, frontend, dashboard y admin
  *   npm run dev -- api dashboard      → solo esas apps (Postgres se levanta si está la api)
@@ -11,7 +11,7 @@
  *   0. Trae lo último de GitHub en todos los repos (scripts/pull.mjs: solo avances rápidos, no pisa nada local).
  *   1. Chequea Node 24.
  *   2. Si Docker no responde, abre Docker Desktop y espera a que arranque.
- *   3. Levanta el Postgres del proyecto (docker compose de cancha-ya-api) y espera a que acepte conexiones.
+ *   3. Levanta el Postgres del proyecto (docker compose de pelota-ya-api) y espera a que acepte conexiones.
  *   4. Crea los .env / .env.local que falten a partir de .env.example (secretos aleatorios, nunca se imprimen).
  *   5. npm install en los repos sin node_modules, corre migraciones y el seed SOLO si la base está vacía.
  *   6. Arranca las apps en paralelo con la salida prefijada. Ctrl+C las cierra todas.
@@ -26,13 +26,13 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const IS_WIN = platform() === 'win32';
-const PG_CONTAINER = 'cancha-ya-api-postgres';
+const PG_CONTAINER = 'pelota-ya-api-postgres';
 
 const APPS = {
-  api: { dir: 'cancha-ya-api', cmd: 'npm run start:dev', port: 3001, color: 33, url: 'http://localhost:3001/health' },
-  frontend: { dir: 'cancha-ya-frontend', cmd: 'npm run dev', port: 3000, color: 32, url: 'http://localhost:3000/los-aromos' },
-  dashboard: { dir: 'cancha-ya-dashboard', cmd: 'npm run dev', port: 3002, color: 36, url: 'http://localhost:3002' },
-  admin: { dir: 'cancha-ya-admin', cmd: 'npm run dev', port: 3003, color: 35, url: 'http://localhost:3003' },
+  api: { dir: 'pelota-ya-api', cmd: 'npm run start:dev', port: 3001, color: 33, url: 'http://localhost:3001/health' },
+  frontend: { dir: 'pelota-ya-frontend', cmd: 'npm run dev', port: 3000, color: 32, url: 'http://localhost:3000/los-aromos' },
+  dashboard: { dir: 'pelota-ya-dashboard', cmd: 'npm run dev', port: 3002, color: 36, url: 'http://localhost:3002' },
+  admin: { dir: 'pelota-ya-admin', cmd: 'npm run dev', port: 3003, color: 35, url: 'http://localhost:3003' },
 };
 
 // ───────────────────────── helpers ─────────────────────────
@@ -117,7 +117,7 @@ async function ensurePostgres() {
     const up = run('docker compose up -d', { cwd: join(ROOT, APPS.api.dir) });
     if (!up.ok) fail(`docker compose up falló:\n${up.out}`);
   }
-  await waitFor(() => run(`docker exec ${PG_CONTAINER} pg_isready -U canchaya -d canchaya`).ok, {
+  await waitFor(() => run(`docker exec ${PG_CONTAINER} pg_isready -U pelotaya -d pelotaya`).ok, {
     timeoutMs: 60_000,
     everyMs: 1000,
     label: 'Postgres no acepta conexiones',
@@ -201,7 +201,7 @@ function prepareDatabase() {
   if (!mig.ok) fail(`Las migraciones fallaron:\n${mig.out}`);
   ok(/No migrations are pending/i.test(mig.out) ? 'Migraciones al día' : 'Migraciones aplicadas');
   // El seed borra y recrea el club de prueba: solo se corre con la base vacía, para no pisar lo que cargaste.
-  const count = run(`docker exec ${PG_CONTAINER} psql -U canchaya -d canchaya -tAc "select count(*) from clubs"`);
+  const count = run(`docker exec ${PG_CONTAINER} psql -U pelotaya -d pelotaya -tAc "select count(*) from clubs"`);
   if (count.ok && Number(count.out) === 0) {
     const seed = run('npm run seed', { cwd });
     if (!seed.ok) fail(`El seed falló:\n${seed.out}`);
@@ -270,7 +270,7 @@ async function main() {
   if (unknown.length) fail(`No conozco: ${unknown.join(', ')}. Opciones: ${Object.keys(APPS).join(', ')}`);
   let selected = asked.length ? asked : Object.keys(APPS);
 
-  console.log(c(1, '\n⚽ Cancha Ya — entorno local'));
+  console.log(c(1, '\n⚽ Pelota Ya — entorno local'));
   if (!args.includes('--no-pull')) {
     step('GitHub');
     run(`node "${join(ROOT, 'scripts', 'pull.mjs')}"`, { inherit: true });
@@ -302,7 +302,7 @@ async function main() {
 
   console.log(`\n${c(1, 'Abrí:')}`);
   for (const name of selected) console.log(`  ${c(APPS[name].color, name.padEnd(10))} ${APPS[name].url}`);
-  console.log(c(2, '\n  Panel: lucia@losaromos.com / SEED_OWNER_PASSWORD de cancha-ya-api/.env · Ctrl+C cierra todo\n'));
+  console.log(c(2, '\n  Panel: lucia@losaromos.com / SEED_OWNER_PASSWORD de pelota-ya-api/.env · Ctrl+C cierra todo\n'));
 }
 
 main().catch((e) => fail(e?.stack ?? String(e)));

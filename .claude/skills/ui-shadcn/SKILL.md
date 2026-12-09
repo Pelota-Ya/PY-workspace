@@ -1,13 +1,13 @@
 ---
 name: ui-shadcn
-description: Construye UI en cancha-ya-frontend y cancha-ya-dashboard con Tailwind + shadcn/ui respetando el design system elegido en cancha-ya-diseno (tokens, componentes, accesibilidad, mobile-first, microcopy en voseo). Usar al crear o modificar cualquier pantalla, componente visual o estilo.
+description: Construye UI en pelota-ya-frontend y pelota-ya-dashboard con Tailwind + shadcn/ui respetando el design system elegido en pelota-ya-diseno (tokens, componentes, accesibilidad, mobile-first, microcopy en voseo). Usar al crear o modificar cualquier pantalla, componente visual o estilo.
 ---
 
 # UI con Tailwind + shadcn/ui
 
 ## Fuente de verdad visual
-1. `cancha-ya-diseno/design-system/tokens.css` y `design-system/README.md` (cuando exista la propuesta elegida).
-2. La propuesta HTML elegida en `cancha-ya-diseno/propuestas/` como referencia de layout.
+1. `pelota-ya-diseno/design-system/tokens.css` y `design-system/README.md` (cuando exista la propuesta elegida).
+2. La propuesta HTML elegida en `pelota-ya-diseno/propuestas/` como referencia de layout.
 Si todavía no hay propuesta elegida, preguntar cuál usar antes de inventar estilos.
 
 ## Tokens, no valores sueltos

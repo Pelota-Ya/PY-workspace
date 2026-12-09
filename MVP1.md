@@ -11,8 +11,8 @@ Para pasar cambios de este archivo a Trello: `node scripts/trello-sync.mjs mvp` 
 ## Fase 0: arrancar ya, sin código
 
 1. [infra] **Elegir los clubes piloto y relevar sus datos**
-2. [infra] **Dominio `canchaya.com.ar`**
-3. [diseño] **Logo y marca de Cancha Ya**
+2. [infra] **Dominio `pelotaya.com.ar`**
+3. [diseño] **Logo y marca de Pelota Ya**
 4. [infra] **Registrar la marca en el INPI**
 5. [trello] **Investigar whatsapp business**
 

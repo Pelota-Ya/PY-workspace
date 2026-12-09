@@ -1,6 +1,6 @@
 # Contador del turno en juego
 
-Diseños elegidos (2026-12-06), en `cancha-ya-diseno/propuestas/01-pasto-contador-turno-v2.html`:
+Diseños elegidos (2026-12-06), en `pelota-ya-diseno/propuestas/01-pasto-contador-turno-v2.html`:
 - **Vista "Canchas"** = E1 + E2 (tarjeta por cancha con anillo, aviso rojo cuando una termina).
 - **Vista "Agenda"** = F1 + F2 + F3 (agenda con barra en vivo, deslizar para empezar, aviso con deshacer).
 - Selector "Agenda | Canchas" y pantalla de configuración: C1 + C2 de `01-pasto-contador-turno-v3.html`.
@@ -50,7 +50,7 @@ Los turnos arrancan tarde. El encargado marca **"Empezó"** cuando los jugadores
 - La preferencia de vista no viaja a la API (no hay cambios de contrato por eso).
 
 ## Cambios por repo
-### cancha-ya-api
+### pelota-ya-api
 - Migración `<timestamp>-BookingStartedAt.ts` (posterior a `1764979200000`): `ALTER TABLE bookings ADD started_at timestamptz NULL`.
 - `Booking.startedAt: Date | null` en `src/bookings/booking.entity.ts`.
 - Endpoints en `src/panel/panel.controller.ts` (mismo guard de miembro del club que `no-show`/`attended`):
@@ -61,7 +61,7 @@ Los turnos arrancan tarde. El encargado marca **"Empezó"** cuando los jugadores
 - Tests: rango válido de la hora, reserva de otro club, cancelada, bloqueo, deshacer, no-show bloqueado.
 - `docs/contrato-api.md`.
 
-### cancha-ya-dashboard
+### pelota-ya-dashboard
 - Tipo `startedAt: string | null` + `bookingsService.start/unstart`.
 - `lib/turn-timer.ts` (puro, con tests Vitest): dado el turno, `now` y el turno siguiente de la cancha → `{ state: 'waiting' | 'playing' | 'soon' | 'over' | 'gone', minutes, endsAt, overlapMinutes }` (`gone` = pasado hace más de 30 min o el siguiente ya empezó). También ordena por urgencia y elige el turno de la barra en vivo.
 - Hook `useNow(15_000)` para re-render.
@@ -73,7 +73,7 @@ Los turnos arrancan tarde. El encargado marca **"Empezó"** cuando los jugadores
 - Configuración "Turnos en juego": dónde vive lo decido al implementar según la navegación actual del panel (hoy hay `hoy`, `turnos-fijos`, `club`); si no hay lugar natural, va como sección en `club`.
 - ui-tester a 375/390/768/1280.
 
-### cancha-ya-frontend
+### pelota-ya-frontend
 - Sin cambios (el jugador no ve el contador).
 
 ## Orden de ejecución
@@ -102,7 +102,7 @@ Los turnos arrancan tarde. El encargado marca **"Empezó"** cuando los jugadores
 - De madrugada (antes de las 6), si ayer quedan turnos con contador (un 23:30–00:30), "Hoy" abre en ayer hasta que terminen.
 - Con mouse, un click en "Deslizá: empezaron" alcanza; con el dedo hay que deslizar.
 - En un turno ya terminado, la hora solo se corrige a "A la hora" (las opciones "hace N'" se calculan desde ahora).
-- Colores nuevos como tokens (`--warning-foreground`, `--warning-soft`, `--destructive-soft`, `--on-dark-*`) en `cancha-ya-diseno/design-system/tokens.css` y en el `globals.css` del dashboard.
+- Colores nuevos como tokens (`--warning-foreground`, `--warning-soft`, `--destructive-soft`, `--on-dark-*`) en `pelota-ya-diseno/design-system/tokens.css` y en el `globals.css` del dashboard.
 - La hora de inicio se acepta hasta **15 min antes** del turno (no 2 h como decía el plan): es la misma ventana en la que aparece el botón.
 - "Empezó" y su corrección tienen el mismo tope que "no vino": turnos de hasta 7 días atrás.
 - Dar de baja un turno fijo no cancela una fecha que ya marcaron "Empezó".

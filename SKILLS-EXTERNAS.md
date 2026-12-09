@@ -1,12 +1,12 @@
-# Skills externas recomendadas para Cancha Ya
+# Skills externas recomendadas para Pelota Ya
 
-Las skills de este workspace (`.claude/skills/` y las de cada repo) son **propias**: están escritas a medida para Cancha Ya y se inspiran en las skills más usadas de la comunidad. Esta lista es para quien quiera instalar además las **originales**.
+Las skills de este workspace (`.claude/skills/` y las de cada repo) son **propias**: están escritas a medida para Pelota Ya y se inspiran en las skills más usadas de la comunidad. Esta lista es para quien quiera instalar además las **originales**.
 
 > **Seguridad:** una skill es texto que Claude obedece y puede traer scripts. El análisis "ToxicSkills" de Snyk encontró inyección de instrucciones en una parte importante de las skills de terceros. Antes de instalar una: leer el `SKILL.md` y cada script que trae, mirar el `allowed-tools` y preferir autores conocidos. Las de Anthropic, Vercel y Trail of Bits son las más seguras de esta lista.
 
 ## Prioridad alta (recomendadas)
 
-| Skill | Para qué en Cancha Ya | Fuente | Instalación |
+| Skill | Para qué en Pelota Ya | Fuente | Instalación |
 |---|---|---|---|
 | **frontend-design** (Anthropic) | Que el front no se vea "hecho por IA". Nuestra versión: `direccion-visual`. | anthropics/skills | `/plugin marketplace add anthropics/skills` y luego `/plugin` para elegirla |
 | **webapp-testing** (Anthropic) | Probar los flujos en un navegador real. Nuestra versión: `e2e-playwright`. | anthropics/skills | mismo marketplace |
