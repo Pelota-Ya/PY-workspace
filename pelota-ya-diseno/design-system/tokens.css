@@ -24,6 +24,7 @@
   --destructive-foreground: #ffffff;
   --border: #e1e5db;
   --input: #e1e5db;
+  --skeleton: #d2d8ca; /* barras de carga: más oscuras que --border para que se vean al sol */
   --ring: #0f7a3d;
   --radius: 0.875rem; /* 14px: botones, slots, inputs. Tarjetas usan radius + 4px */
 
