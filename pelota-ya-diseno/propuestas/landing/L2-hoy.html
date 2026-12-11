@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing L2 · ¿Dónde juego hoy? — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../base/canvas.css">
+<link rel="stylesheet" href="landing.css">
+<script src="../../base/icons.js" defer></script>
+<style>
+.app .top{background:var(--lime);padding:0 20px 18px}
+.app .top h1{font-size:40px;font-weight:800}
+.app .pick{display:flex;gap:8px;margin-top:14px}
+.app .pick .sel{flex:1;display:flex;flex-direction:column;justify-content:center;height:56px;padding:0 14px;border-radius:14px;background:#fff;border:1.5px solid rgba(20,35,26,.15)}
+.app .pick .sel small{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.app .pick .sel b{font-size:16px}
+.app .iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(20,35,26,.08)}
+.app .row-club{padding:14px 16px}
+.app .row-club h3{font-size:20px}
+.app .times{display:flex;gap:6px;margin-top:10px;overflow:hidden}
+.app .price{font:700 15px Barlow;font-variant-numeric:tabular-nums}
+.app .soon{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:8px;background:#FFF6E3;color:#7A5200;font-size:12px;font-weight:700}
+.app .dlay{display:grid;grid-template-columns:340px 1fr;gap:32px}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="index.html">← Todas las landings</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">L2</span> ¿Dónde juego hoy?</h1>
+    <p class="concept">Para el que no tiene club fijo: elegís deporte y hora, y la landing te muestra qué clubes tienen cancha libre, ordenados por el horario más cercano. El club se busca igual, con la lupa.</p>
+    <div class="swatches"><span class="sw"><i style="background:#C8F25A"></i>#C8F25A lima (arriba)</span><span class="sw"><i style="background:#14231A"></i>#14231A tinta</span><span class="sw"><i style="background:#E9F5EC"></i>#E9F5EC libre</span><span class="sw"><i style="background:#F5F6F0"></i>#F5F6F0 tiza</span></div>
+    <dl><dt>Tipografía</dt><dd>Barlow Condensed + Barlow</dd><dt>Navegación</dt><dd>Barra lima con dos selectores (deporte y cuándo) y lupa</dd><dt>Buscar</dt><dd>Lupa arriba a la derecha (por nombre); el filtro principal es deporte + hora</dd><dt>Detalle memorable</dt><dd>"Faltan 40 min" en amarillo cuando el turno libre empieza pronto</dd></dl>
+  </div>
+  <div>
+    <h3>A favor</h3><ul class="pros"><li>Llena horas libres de verdad: el jugador ve turnos, no solo clubes.</li><li>Le sirve al que nunca fue a un club nuevo.</li></ul>
+    <h3>En contra</h3><ul class="cons"><li>Es un marketplace: pone a los clubes uno al lado del otro compitiendo por precio. El cliente que paga es el club; hay que ver si les gusta.</li><li>Es la que más trabajo de API pide (disponibilidad de todos los clubes por deporte y hora).</li><li>El que ya sabe a qué club va tiene que tocar la lupa.</li></ul>
+  </div>
+</header>
+
+<section class="canvas-section"><h2>Celular <small>390 × 844</small></h2><div class="frames">
+
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="top">
+    <div class="statusbar" style="margin:0 -20px">9:41</div>
+    <div class="row between mt4"><span class="logo dark">pel<span class="o" style="background:var(--g)"></span>ta<span class="ya">ya</span></span><span class="iconbtn"><i data-i="search"></i></span></div>
+    <h1 class="mt16">¿Dónde jugás hoy?</h1>
+    <div class="pick"><div class="sel"><small>Deporte</small><b>Fútbol 5 ▾</b></div><div class="sel"><small>Cuándo</small><b>Hoy · 20:00 ▾</b></div></div>
+  </div>
+  <p class="label px20 mt16">4 clubes con cancha libre</p>
+  <div class="col g8 px20 mt8 scroll">
+    <a class="card row-club"><div class="row between"><div class="grow"><h3>Club Los Aromos</h3><p class="sm mute">Centro · 1,2 km</p></div><span class="price">$38.000</span></div><div class="times"><span class="slot lg">21:00</span><span class="slot lg">22:30</span><span class="slot lg">23:00</span></div></a>
+    <a class="card row-club"><div class="row between"><div class="grow"><h3>Complejo El Potrero</h3><p class="sm mute">Barrio Norte · 3 km</p></div><span class="price">$34.000</span></div><div class="row g6 mt8"><span class="soon"><i data-i="clock"></i> Faltan 40 min</span></div><div class="times"><span class="slot lg">20:00</span><span class="slot lg">23:00</span></div></a>
+    <a class="card row-club"><div class="row between"><div class="grow"><h3>Club Atlético Unión</h3><p class="sm mute">Centro · 800 m</p></div><span class="price">$32.000</span></div><div class="times"><span class="slot lg">22:00</span></div></a>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">1 · Inicio <span>deporte + hora → turnos libres por club</span></p></div>
+
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="top">
+    <div class="statusbar" style="margin:0 -20px">9:41</div>
+    <div class="row g8 mt4"><span class="iconbtn"><i data-i="back"></i></span><div class="search focus grow" style="height:48px"><i data-i="search"></i>pote<span class="caret"></span></div></div>
+  </div>
+  <div class="col g8 px20 mt16">
+    <a class="card row-club"><div class="row between"><div class="grow"><h3>Complejo El <mark>Pote</mark>rro</h3><p class="sm mute">Ruta 5 km 3 · Barrio Norte</p></div><i data-i="right"></i></div></a>
+  </div>
+  <p class="label px20 mt24">Todos los clubes</p>
+  <div class="col px20 mt8">
+    <a class="row between" style="height:52px"><span class="b">Club Atlético Unión</span><i data-i="right"></i></a><hr>
+    <a class="row between" style="height:52px"><span class="b">Club Los Aromos</span><i data-i="right"></i></a><hr>
+    <a class="row between" style="height:52px"><span class="b">La Bombonera de Tito</span><i data-i="right"></i></a><hr>
+    <a class="row between" style="height:52px"><span class="b">Pádel Norte</span><i data-i="right"></i></a>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">2 · Buscar por nombre <span>la lupa abre la lista completa</span></p></div>
+
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="top">
+    <div class="statusbar" style="margin:0 -20px">9:41</div>
+    <h1 class="mt16" style="font-size:32px">¿Dónde jugás hoy?</h1>
+    <div class="pick"><div class="sel"><small>Deporte</small><b>Pádel ▾</b></div><div class="sel"><small>Cuándo</small><b>Hoy · 22:00 ▾</b></div></div>
+  </div>
+  <div class="card mt24" style="margin:24px 20px 0;padding:20px">
+    <p class="b" style="font-size:17px">Hoy no queda pádel libre desde las 22:00</p>
+    <p class="sm mute mt4">Mañana hay lugar en 2 clubes.</p>
+    <a class="btn md mt16">Ver mañana</a>
+    <a class="btn ghost md mt8">Probar más temprano</a>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">3 · Sin lugar <span>siempre ofrece una salida</span></p></div>
+
+</div></section>
+
+<section class="canvas-section"><h2>Compu <small>1280 × 800</small></h2><div class="frames">
+<div class="frame"><div class="desktop web"><div class="screen app">
+  <div style="background:var(--lime)"><div class="wrapw">
+    <div class="nav"><span class="logo dark" style="font-size:28px">pel<span class="o" style="background:var(--g)"></span>ta<span class="ya">ya</span></span><div class="row g16"><div class="search" style="height:44px;width:280px"><i data-i="search"></i>Buscar un club</div><a class="btn md" style="background:var(--ink)">Sumá tu club</a></div></div>
+    <div style="padding:20px 0 32px"><h1 style="font-size:64px;font-weight:800">¿Dónde jugás hoy?</h1></div>
+  </div></div>
+  <div class="wrapw mt24"><div class="dlay">
+    <div class="col g12">
+      <p class="label">Deporte</p><div class="row g8 wrap"><span class="chip on">Fútbol 5</span><span class="chip">Fútbol 7</span><span class="chip">Pádel</span><span class="chip">Tenis</span><span class="chip">Vóley</span></div>
+      <p class="label mt12">Cuándo</p><div class="row g8 wrap"><span class="chip on">Hoy</span><span class="chip">Mañana</span><span class="chip">mié 3</span></div>
+      <div class="row g8 wrap"><span class="chip">Desde 18:00</span><span class="chip on">Desde 20:00</span><span class="chip">Desde 22:00</span></div>
+    </div>
+    <div class="col g8">
+      <p class="label">4 clubes con cancha libre</p>
+      <a class="card row-club"><div class="row between"><div class="grow"><h3>Club Los Aromos</h3><p class="sm mute">Centro · Av. San Martín 1450</p></div><span class="price">$38.000</span></div><div class="times"><span class="slot lg">21:00</span><span class="slot lg">22:30</span><span class="slot lg">23:00</span></div></a>
+      <a class="card row-club"><div class="row between"><div class="grow"><h3>Complejo El Potrero</h3><p class="sm mute">Barrio Norte · Ruta 5 km 3</p></div><span class="price">$34.000</span></div><div class="times"><span class="soon">Faltan 40 min</span><span class="slot lg">20:00</span><span class="slot lg">23:00</span></div></a>
+    </div>
+  </div></div>
+</div></div><p class="frame-label">4 · Inicio en compu <span>filtros a la izquierda</span></p></div>
+</div></section>
+</body>
+</html>
