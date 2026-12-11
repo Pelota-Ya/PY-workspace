@@ -13,7 +13,8 @@
     "trello": "node scripts/trello-sync.mjs",
     "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}\"",
     "qa": "node scripts/qa/crawl.mjs",
-    "qa:setup": "node scripts/qa/setup.mjs"
+    "qa:setup": "node scripts/qa/setup.mjs",
+    "qa:campos": "node scripts/qa/campos.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
