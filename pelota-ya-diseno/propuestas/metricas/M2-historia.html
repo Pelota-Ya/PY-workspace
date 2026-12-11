@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métricas M2 · El mes contado — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../base/canvas.css">
+<link rel="stylesheet" href="metricas.css">
+<script src="../../base/icons.js" defer></script>
+<style>
+.hero { background: var(--noche); color: #fff; border-radius: 22px; padding: 22px 20px; margin-bottom: 16px; position: relative; overflow: hidden; }
+.hero::after { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border: 2px solid rgba(255,255,255,.12); border-radius: 50%; }
+.hero .eyebrow { font-size: 13px; font-weight: 600; color: #c3d4c8; text-transform: uppercase; letter-spacing: .08em; }
+.hero h2 { font: 700 30px/1.1 var(--display); margin: 8px 0 10px; max-width: 18ch; }
+.hero h2 em { font-style: normal; color: var(--lime); }
+.hero .prev { color: #c3d4c8; font-size: 14px; }
+.chapters { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 4px; }
+.chapter { position: relative; scroll-snap-align: center; flex: 0 0 88%; background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-height: 420px; }
+.chapter .num { font: 800 14px var(--display); color: var(--muted-fg); letter-spacing: .08em; }
+.chapter h3 { font: 700 27px/1.08 var(--display); }
+.chapter h3 b { color: var(--primary); }
+.chapter p { margin: 0; color: var(--muted-fg); }
+.chapter .foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.dots { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 12px 0; }
+.dots button { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; padding: 0; }
+.dots button::before { content: ''; width: 8px; height: 8px; border-radius: 99px; background: #c9cfc4; transition: width .2s; }
+.dots button[aria-current="true"]::before { width: 24px; background: var(--fg); }
+.nextbar { display: flex; gap: 10px; }
+.nextbar .btn { flex: 1; }
+.waffle { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; max-width: 220px; }
+.waffle i { aspect-ratio: 1; border-radius: 3px; background: var(--muted); }
+.waffle i.on { background: var(--primary); }
+.vs-bars { display: grid; gap: 8px; }
+.vs-bars div { display: grid; grid-template-columns: 74px 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
+.vs-bars span.t { height: 14px; border-radius: 0 4px 4px 0; }
+.mini .hm-x { font-size: 10px; }
+.mini .hm-legend { display: none; }
+.names { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.names li { display: flex; justify-content: space-between; background: var(--bg); padding: 8px 12px; border-radius: 10px; }
+.bigline { font: 800 44px/1 var(--display); font-variant-numeric: tabular-nums; }
+.idea { background: var(--warning-soft); border-radius: 14px; padding: 12px 14px; color: var(--warning-fg); font-size: 14px; display: flex; gap: 10px; }
+.idea .ic { flex: none; margin-top: 2px; }
+.sharebar { display: flex; justify-content: center; margin: 20px 0 8px; }
+@media (min-width: 768px) {
+  .chapters { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; margin: 0; padding: 0; }
+  .chapter { min-height: 0; }
+  .dots, .nextbar { display: none; }
+  .hero { padding: 32px; } .hero h2 { font-size: 44px; max-width: 22ch; }
+}
+@media (min-width: 1100px) { .chapters { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="index.html">← Todas las propuestas de métricas</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">M2</span> El mes contado</h1>
+    <p class="concept">En vez de un tablero, el mes en frases: "Llenaste 44 de cada 100 turnos", "377 reservas llegaron solas por el link". Cada tarjeta responde una pregunta con un solo gráfico. En el celular se pasan como historias; en la compu se ven en grilla.</p>
+    <div class="swatches"><span class="sw"><i style="background:#0B1F14"></i>#0B1F14 noche (titular)</span><span class="sw"><i style="background:#C8F25A"></i>#C8F25A lima (el dato)</span><span class="sw"><i style="background:#0F7A3D"></i>#0F7A3D cancha</span><span class="sw"><i style="background:#FFF6E3"></i>#FFF6E3 ideas</span></div>
+    <dl><dt>Tipografía</dt><dd>Barlow Condensed grande para las frases, como titulares</dd><dt>Navegación</dt><dd>"Resumen" como 5.ª pestaña. Tarjetas deslizables con puntos y "Siguiente"</dd><dt>Interacción</dt><dd>Deslizá o tocá "Siguiente". Cambiá el mes arriba. Las tarjetas flojas proponen una acción (precio, freno de faltazos). "Compartir resumen" copia el texto para mandarlo por WhatsApp.</dd><dt>Detalle memorable</dt><dd>La cuadrícula de 100 turnos: se ve de un golpe cuántos llenaste</dd></dl>
+  </div>
+  <div>
+    <h3>A favor</h3><ul class="pros"><li>Se entiende sin saber leer gráficos: es la que mejor cumple "sin explicación".</li><li>Es la que mejor muestra cuánto ayuda la app (la usaría el vendedor con clubes nuevos).</li><li>Las ideas al final llevan a acciones concretas del panel.</li></ul>
+    <h3>En contra</h3><ul class="cons"><li>Para buscar un dato puntual (cancha 3 en octubre) hay que pasar tarjetas.</li><li>Las frases se generan con reglas: hay que cuidar los casos raros (meses con pocos datos).</li></ul>
+  </div>
+</header>
+
+<main class="app p-main" id="app"></main>
+
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<script>
+(function () {
+  if (!PYKIT.embed) return;
+  const { $, segmented, periodOptions, delta, heatmap, splitBar, emptyState, toast, icons } = PYKIT;
+  const { stats, fmt, DOW_LONG, DOW_SHORT, DOW } = PYDATA;
+  const st = { period: 'nov', idx: 0 };
+
+  // Franja de lunes a viernes donde el promedio pasa (o no llega) a un umbral: "de 19 a 22".
+  function band(a, test) {
+    let best = null, cur = null;
+    for (let hr = 9; hr <= 23; hr++) {
+      const cells = [1, 2, 3, 4, 5].map((d) => a.heat[d][hr]).filter((c) => c.slots);
+      const occ = cells.reduce((s, c) => s + c.booked, 0) / Math.max(1, cells.reduce((s, c) => s + c.slots, 0));
+      if (test(occ)) { cur = cur ? { ...cur, to: hr + 1, sum: cur.sum + occ, n: cur.n + 1 } : { from: hr, to: hr + 1, sum: occ, n: 1 }; if (!best || cur.n > best.n) best = cur; }
+      else cur = null;
+    }
+    return best && { ...best, occ: best.sum / best.n };
+  }
+
+  function render() {
+    const s = stats(st.period, 'all', PYKIT.empty), a = s.cur, p = s.prev, vs = s.prevLabel, mes = s.id === '4s' ? 'estas 4 semanas' : `${s.label.toLowerCase()}`;
+    const app = $('#app');
+    if (s.empty) {
+      app.innerHTML = `<div class="p-head"><div><h1>Resumen</h1></div></div>${emptyState('Tu primer mes se cuenta acá')}`;
+      return icons();
+    }
+    const gold = band(a, (o) => o >= 0.8), slow = band(a, (o) => o <= 0.25);
+    const filled = Math.round(a.occ * 100);
+    const maxInc = Math.max(a.income, p.income);
+    const chapters = [
+      `<span class="num">1 · OCUPACIÓN</span><h3>Llenaste <b>${filled} de cada 100</b> turnos que abriste</h3>
+        <div class="waffle" role="img" aria-label="${filled} de 100 turnos ocupados">${Array.from({ length: 100 }, (_, i) => `<i class="${i < filled ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="foot">${delta(a.occ, p.occ, { kind: 'pts', vs })}<p>En ${vs}: ${fmt.pct(p.occ)}. Son ${fmt.int(a.booked)} turnos jugados de ${fmt.int(a.slots)} posibles.</p></div>`,
+      `<span class="num">2 · PLATA</span><h3>Entraron <b>≈ ${fmt.moneyShort(a.income)}</b> por turnos jugados</h3>
+        <div class="vs-bars"><div><span>${s.short}</span><span class="t" style="background:var(--primary);width:${(a.income / maxInc) * 100}%"></span><b class="tnum">${fmt.moneyShort(a.income)}</b></div>
+        <div><span>${s.prevShort}</span><span class="t" style="background:#b9c2b5;width:${(p.income / maxInc) * 100}%"></span><b class="tnum">${fmt.moneyShort(p.income)}</b></div></div>
+        <ul class="names">${Object.entries(a.courts.reduce((m, c) => ({ ...m, [c.sportName]: (m[c.sportName] || 0) + c.income }), {})).map(([k, v]) => `<li><span>${k}</span><b class="tnum">${fmt.money(v)}</b></li>`).join('')}</ul>
+        <div class="foot">${delta(a.income, p.income, { vs })}<p>Ticket promedio: ${fmt.money(a.ticket)}. Es un estimado con tus precios: no incluye lo que cobraste aparte.</p></div>`,
+      `<span class="num">3 · HORARIOS</span><h3>${gold ? `Tus horas de oro: <b>de lunes a viernes de ${gold.from} a ${gold.to}</b>` : `Tu horario más pedido: <b>${DOW_LONG[a.top[0].dow]} ${fmt.hour(a.top[0].hour)}</b>`}</h3>
+        <div class="mini" id="mini-heat"></div>
+        <div class="foot"><p>Los más llenos: ${a.top.slice(0, 3).map((c) => `${DOW_SHORT[c.dow]} ${fmt.hour(c.hour)}`).join(', ')}.</p></div>`,
+      `<span class="num">4 · ONLINE</span><h3><b>${a.web} reservas</b> llegaron solas por tu link</h3>
+        <div class="bigline">≈ ${fmt.hours(a.minutesSaved)}</div><p>de WhatsApp que te ahorraste (calculamos 4 min por reserva)</p>
+        ${splitBar(a)}
+        <div class="foot">${delta(a.web / a.bookings, p.web / p.bookings, { kind: 'pts', vs })}<p>De cada 100 reservas, ${Math.round((a.web / a.bookings) * 100)} entraron por el link.</p></div>`,
+      `<span class="num">5 · FALTAZOS</span><h3><b>${a.noShows} turnos</b> quedaron vacíos sin aviso</h3>
+        <div class="bigline" style="color:var(--destructive)">${fmt.money(a.lost)}</div><p>que no entraron</p>
+        <ul class="names">${a.whoList.slice(0, 3).map((w) => `<li><span>${w.name}</span><b>${w.n} ${w.n === 1 ? 'vez' : 'veces'}</b></li>`).join('')}</ul>
+        <div class="foot">${delta(a.noShows, p.noShows, { kind: 'abs', bad: true, vs })}<button class="btn" type="button" data-act="freno"><i data-i="lock"></i> Activar el freno de faltazos</button></div>`,
+      `<span class="num">6 · LO QUE SOBRA</span><h3>${slow ? `De lunes a viernes <b>de ${slow.from} a ${slow.to}</b> casi no se juega` : `Tu hora más floja: <b>${DOW_LONG[a.flojos[0].dow]} ${fmt.hour(a.flojos[0].hour)}</b>`}</h3>
+        <div class="bigline">${fmt.pct(slow ? slow.occ : a.flojos[0].occ)}</div><p>lleno en esa franja</p>
+        <div class="idea"><i data-i="zap"></i><span>Probá un precio más bajo en esa franja o ofrecéselo a las escuelitas y a los profes.</span></div>
+        <div class="foot"><button class="btn" type="button" data-act="precio"><i data-i="money"></i> Cambiar el precio de esa franja</button></div>`,
+    ];
+    app.innerHTML = `
+      <div class="p-head"><div><h1>Resumen</h1><div class="sub">${PYDATA.CLUB.name}</div></div><div class="p-filters"><div id="f-period"></div></div></div>
+      <section class="hero" aria-label="Titular del mes"><div class="eyebrow">${s.label}</div>
+        <h2>Llenaste el <em>${fmt.pct(a.occ)}</em> de tus canchas y facturaste <em>≈ ${fmt.moneyShort(a.income)}</em></h2>
+        <div class="prev">En ${vs}: ${fmt.pct(p.occ)} y ${fmt.moneyShort(p.income)}</div></section>
+      <div class="chapters" id="ch" tabindex="0" aria-label="Resumen en ${chapters.length} tarjetas">${chapters.map((c, i) => `<article class="chapter" aria-label="Tarjeta ${i + 1} de ${chapters.length}">${c}</article>`).join('')}</div>
+      <div class="dots" role="group" aria-label="Ir a la tarjeta">${chapters.map((_, i) => `<button type="button" aria-label="Tarjeta ${i + 1}" data-i="${i}"></button>`).join('')}</div>
+      <div class="nextbar"><button class="btn" type="button" id="prev" aria-label="Tarjeta anterior"><i data-i="left"></i></button><button class="btn primary" type="button" id="next">Siguiente <i data-i="right"></i></button></div>
+      <div class="sharebar"><button class="btn lime" type="button" id="share"><i data-i="share"></i> Compartir resumen</button></div>`;
+    segmented($('#f-period'), periodOptions(innerWidth < 600), st.period, (v) => { st.period = v; st.idx = 0; render(); }, 'Período');
+    heatmap($('#mini-heat'), a);
+    const ch = $('#ch'), cards = [...ch.children];
+    const go = (i) => { st.idx = Math.max(0, Math.min(cards.length - 1, i)); ch.scrollTo({ left: cards[st.idx].offsetLeft - 16, behavior: 'smooth' }); };
+    const mark = () => {
+      const i = Math.round(ch.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft)); st.idx = i;
+      document.querySelectorAll('.dots button').forEach((b, k) => b.setAttribute('aria-current', k === i));
+      $('#next').innerHTML = i === cards.length - 1 ? 'Volver al principio' : 'Siguiente <i data-i="right"></i>'; icons();
+      $('#prev').disabled = i === 0;
+    };
+    ch.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+    document.querySelectorAll('.dots button').forEach((b) => b.onclick = () => go(+b.dataset.i));
+    $('#next').onclick = () => go(st.idx === cards.length - 1 ? 0 : st.idx + 1);
+    $('#prev').onclick = () => go(st.idx - 1);
+    app.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => toast(b.dataset.act === 'freno' ? 'Te llevaría a Club → Freno de faltazos' : 'Te llevaría a Canchas → Precios por franja'));
+    $('#share').onclick = () => {
+      const txt = `${PYDATA.CLUB.name} · ${s.label}\nOcupación ${fmt.pct(a.occ)} (${vs}: ${fmt.pct(p.occ)})\nIngresos ≈ ${fmt.money(a.income)}\n${a.web} reservas online · ${a.noShows} faltazos`;
+      navigator.clipboard?.writeText(txt).catch(() => {}); toast('Copiado: pegalo en WhatsApp');
+    };
+    mark(); icons();
+  }
+  document.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>

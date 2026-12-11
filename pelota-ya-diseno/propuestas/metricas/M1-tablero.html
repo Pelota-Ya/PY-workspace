@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métricas M1 · Tablero — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../base/canvas.css">
+<link rel="stylesheet" href="metricas.css">
+<script src="../../base/icons.js" defer></script>
+<style>
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.kpi { text-align: left; background: #fff; border: 1px solid var(--border); border-radius: var(--rc); padding: 14px; display: flex; flex-direction: column; gap: 2px; min-height: 128px; }
+.kpi[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.kpi .k-label { font-size: 13px; font-weight: 600; color: var(--muted-fg); display: flex; gap: 6px; align-items: center; }
+.kpi .k-val { font: 800 34px/1 var(--display); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.kpi .k-sub { font-size: 13px; color: var(--muted-fg); }
+.kpi .delta { margin-top: auto; padding-top: 6px; }
+.tabs { margin-bottom: 12px; overflow-x: auto; }
+.panels { display: grid; gap: 14px; }
+.tabpanel[hidden] { display: none; }
+.top { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+.top li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; background: var(--bg); border-radius: 10px; }
+.top .n { font: 800 18px var(--display); color: var(--muted-fg); }
+.top b { font-variant-numeric: tabular-nums; }
+.saved { display: flex; gap: 12px; align-items: center; background: var(--secondary); border-radius: 14px; padding: 12px 14px; margin: 14px 0; }
+.saved .ic { width: 28px; height: 28px; color: var(--primary); }
+.saved b { font: 800 24px var(--display); display: block; }
+.who { list-style: none; margin: 12px 0; padding: 0; }
+.who li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.big { font: 800 48px/1 var(--display); }
+@media (min-width: 768px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1100px) {
+  .tabs { display: none; }
+  .panels { grid-template-columns: 1.6fr 1fr; }
+  .tabpanel[hidden] { display: block; }
+  #tp-horarios { grid-row: span 2; }
+  #tp-online { grid-row: span 2; }
+}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="index.html">← Todas las propuestas de métricas</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">M1</span> Tablero</h1>
+    <p class="concept">El resumen clásico: 4 números arriba, cada uno con su comparación contra el mes anterior, y abajo un gráfico por pregunta. En el celular se ve un gráfico por vez con pestañas; en la compu, todos juntos.</p>
+    <div class="swatches"><span class="sw"><i style="background:#0F7A3D"></i>#0F7A3D cancha (ocupación)</span><span class="sw"><i style="background:#1F5FBF"></i>#1F5FBF online</span><span class="sw"><i style="background:#8A5A00"></i>#8A5A00 a mano</span><span class="sw"><i style="background:#5B3BB5"></i>#5B3BB5 fijos</span></div>
+    <dl><dt>Tipografía</dt><dd>Barlow Condensed para los números grandes, Barlow para el resto</dd><dt>Navegación</dt><dd>"Resumen" como 5.ª pestaña del panel (entre Fijos y Clientes)</dd><dt>Interacción</dt><dd>Tocá un número para ir a su gráfico. Mes, deporte y cancha filtran todo. Pasá el dedo o el mouse por el mapa y las barras.</dd><dt>Detalle memorable</dt><dd>"≈ 9 horas de WhatsApp que te ahorraste": lo que la app hizo por el club, en su idioma</dd></dl>
+  </div>
+  <div>
+    <h3>A favor</h3><ul class="pros"><li>Es lo que el encargado ya conoce de otras apps: no hay que explicarlo.</li><li>Los 4 números responden lo que pide la tarjeta en un vistazo.</li><li>Escala bien: agregar una métrica es agregar una pestaña.</li></ul>
+    <h3>En contra</h3><ul class="cons"><li>En el celular, lo de las pestañas de abajo hay que descubrirlo.</li><li>Es la más "genérica": no cuenta una historia.</li></ul>
+  </div>
+</header>
+
+<main class="app p-main" id="app"></main>
+
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<script>
+(function () {
+  if (!PYKIT.embed) return;
+  const { $, segmented, periodOptions, sportOptions, delta, heatmap, weekBars, splitBar, courtBars, emptyState, toast, icons } = PYKIT;
+  const { stats, fmt, DOW_SHORT } = PYDATA;
+  const st = { period: 'nov', sport: 'all', tab: 'horarios', court: 'occ' };
+  const narrow = () => innerWidth < 600;
+
+  function render() {
+    const s = stats(st.period, st.sport, PYKIT.empty), a = s.cur, p = s.prev, vs = s.prevLabel;
+    const app = $('#app');
+    app.innerHTML = `
+      <div class="p-head"><div><h1>Resumen</h1><div class="sub">${s.empty ? 'Cómo le va a tu club' : `Cómo te fue · ${s.label.toLowerCase()} contra ${vs}`}</div></div>
+        <div class="p-filters"><div id="f-period"></div><div class="chips" id="f-sport"></div></div></div>
+      ${s.empty ? emptyState() : `
+      <div class="kpis">
+        <button class="kpi" data-go="horarios"><span class="k-label"><i data-i="court"></i>Ocupación</span><span class="k-val">${fmt.pct(a.occ)}</span><span class="k-sub">de los turnos que abriste</span>${delta(a.occ, p.occ, { kind: 'pts', vs })}</button>
+        <button class="kpi" data-go="canchas"><span class="k-label"><i data-i="money"></i>Ingresos estimados</span><span class="k-val">${fmt.moneyShort(a.income)}</span><span class="k-sub">por turnos jugados</span>${delta(a.income, p.income, { vs })}</button>
+        <button class="kpi" data-go="online"><span class="k-label"><i data-i="phone"></i>Reservas online</span><span class="k-val">${a.web}</span><span class="k-sub">${fmt.pct(a.web / a.bookings)} de ${a.bookings} reservas</span>${delta(a.web / a.bookings, p.web / p.bookings, { kind: 'pts', vs })}</button>
+        <button class="kpi" data-go="faltazos"><span class="k-label"><i data-i="ban"></i>Faltazos</span><span class="k-val">${a.noShows}</span><span class="k-sub">${fmt.money(a.lost)} sin cobrar</span>${delta(a.noShows, p.noShows, { kind: 'abs', bad: true, vs })}</button>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="panels">
+        <section class="card tabpanel" id="tp-horarios" aria-labelledby="h-hor"><div class="card-head"><h2 id="h-hor">¿Cuándo se llenan tus canchas?</h2></div>
+          <p class="hint">Cada cuadrito es un día y una hora. Más oscuro, más lleno. Tocalo para ver el detalle.</p>
+          <div id="heat"></div>
+          <h3 style="font-size:20px;margin-top:18px">Los horarios más pedidos</h3>
+          <ol class="top">${a.top.map((c, i) => `<li><span class="n">${i + 1}</span><span>${DOW_SHORT[c.dow]} ${fmt.hour(c.hour)}</span><b>${fmt.pct(c.occ)} lleno</b></li>`).join('')}</ol></section>
+        <section class="card tabpanel" id="tp-canchas" aria-labelledby="h-can"><div class="card-head"><h2 id="h-can">Por cancha</h2><div id="f-court"></div></div><div id="courts"></div></section>
+        <section class="card tabpanel" id="tp-online" aria-labelledby="h-onl"><div class="card-head"><h2 id="h-onl">Online contra a mano</h2></div>
+          ${splitBar(a)}
+          <div class="saved"><i data-i="chat"></i><div><b>≈ ${fmt.hours(a.minutesSaved)} de WhatsApp</b><span class="k-sub">que te ahorraste: ${a.web} reservas entraron solas por tu link (calculamos 4 min cada una)</span></div></div>
+          <h3 style="font-size:18px;margin-bottom:8px">Semana por semana</h3><div id="weeks"></div></section>
+        <section class="card tabpanel" id="tp-faltazos" aria-labelledby="h-fal"><div class="card-head"><h2 id="h-fal">Faltazos</h2></div>
+          <div><span class="big">${a.noShows}</span> <span class="k-sub">turnos sin aviso · ${fmt.pct(a.noShows / a.bookings)} de las reservas</span></div>
+          <p style="margin:8px 0 0">${delta(a.noShows, p.noShows, { kind: 'abs', bad: true, vs })}</p>
+          <ul class="who">${a.whoList.slice(0, 4).map((w) => `<li><span>${w.name}</span><b>${w.n} ${w.n === 1 ? 'faltazo' : 'faltazos'}</b></li>`).join('')}</ul>
+          <button class="btn" type="button" id="freno"><i data-i="lock"></i> Configurar el freno de faltazos</button></section>
+      </div>`}`;
+    segmented($('#f-period'), periodOptions(narrow()), st.period, (v) => { st.period = v; render(); }, 'Período');
+    segmented($('#f-sport'), sportOptions, st.sport, (v) => { st.sport = v; render(); }, 'Deporte');
+    $('#f-sport').classList.replace('seg', 'chips');
+    if (!s.empty) {
+      heatmap($('#heat'), a, { vertical: narrow() });
+      segmented($('#f-court'), [['occ', 'Ocupación'], ['income', 'Ingresos']], st.court, (v) => { st.court = v; courtBars($('#courts'), a, v, p); }, 'Medir por');
+      courtBars($('#courts'), a, st.court, p);
+      weekBars($('#weeks'), a);
+      const tabs = [['horarios', 'Horarios'], ['canchas', 'Canchas'], ['online', 'Online'], ['faltazos', 'Faltazos']];
+      const show = (t) => { st.tab = t; tabs.forEach(([k]) => $('#tp-' + k).hidden = k !== t); document.querySelectorAll('.kpi').forEach((k) => k.setAttribute('aria-pressed', k.dataset.go === t)); };
+      segmented($('#tabs'), tabs, st.tab, show, 'Gráfico');
+      show(st.tab);
+      document.querySelectorAll('.kpi').forEach((k) => k.onclick = () => {
+        segmented($('#tabs'), tabs, k.dataset.go, show, 'Gráfico'); show(k.dataset.go);
+        $('#tp-' + k.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      $('#freno').onclick = () => toast('Te llevaría a Club → Freno de faltazos');
+    }
+    icons();
+  }
+  let w = innerWidth;
+  addEventListener('resize', () => { if ((innerWidth < 600) !== (w < 600)) { w = innerWidth; render(); } });
+  document.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>
