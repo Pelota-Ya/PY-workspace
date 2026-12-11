@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing L4 · Cartelera de dos caras — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../base/canvas.css">
+<link rel="stylesheet" href="landing.css">
+<script src="../../base/icons.js" defer></script>
+<style>
+.app .toggle{display:flex;background:rgba(255,255,255,.1);border-radius:14px;padding:4px}
+.app .toggle span{flex:1;display:grid;place-items:center;height:40px;border-radius:10px;font-weight:700;font-size:14px;color:rgba(255,255,255,.75)}
+.app .toggle span.on{background:var(--lime);color:var(--ink)}
+.app .big{font-size:52px;font-weight:800;line-height:.92;text-transform:uppercase}
+.app .big em{font-style:normal;color:var(--lime)}
+/* cartelera: filas tipo tablero, letra condensada grande */
+.app .board .item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1.5px solid var(--line)}
+.app .board .num{font:800 28px "Barlow Condensed";color:#C9CFC3;width:34px;font-variant-numeric:tabular-nums}
+.app .board h3{font-size:24px;text-transform:uppercase}
+.app .board .meta{font-size:13px;color:var(--mute);margin-top:2px}
+.app .az{display:flex;gap:4px;overflow:hidden}
+.app .az span{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;font:700 14px "Barlow Condensed";color:var(--mute)}
+.app .az span.on{background:var(--ink);color:#fff}
+.app .step{display:flex;gap:14px;align-items:flex-start;padding:14px 0}
+.app .step b.n{width:36px;height:36px;flex:none;border-radius:10px;background:var(--lime);color:var(--ink);display:grid;place-items:center;font:800 20px "Barlow Condensed"}
+.app .stat{font:800 44px "Barlow Condensed";color:var(--lime);line-height:1}
+.app .dgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:48px}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="index.html">← Todas las landings</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">L4</span> Cartelera de dos caras</h1>
+    <p class="concept">Una sola página para los dos públicos: arriba un selector "Quiero jugar / Tengo un club". El jugador ve la cartelera de clubes con buscador; el dueño ve cómo funciona y "Sumá tu club". Estética de tablero de estadio, como los posteos de Instagram.</p>
+    <div class="swatches"><span class="sw"><i style="background:#0B1F14"></i>#0B1F14 noche</span><span class="sw"><i style="background:#C8F25A"></i>#C8F25A lima</span><span class="sw"><i style="background:#F5F6F0"></i>#F5F6F0 tiza</span><span class="sw"><i style="background:#C9CFC3"></i>#C9CFC3 número</span></div>
+    <dl><dt>Tipografía</dt><dd>Barlow Condensed en mayúsculas para la cartelera, Barlow para el resto</dd><dt>Navegación</dt><dd>Selector de dos caras arriba; abajo, índice A–Z</dd><dt>Buscar</dt><dd>Buscador + índice por letra + filtro de deporte</dd><dt>Detalle memorable</dt><dd>La lista numerada como tablero de estadio, igual que las placas de Instagram</dd></dl>
+  </div>
+  <div>
+    <h3>A favor</h3><ul class="pros"><li>Sirve también como página para vender a los clubes (el cliente que paga): el link de la bio de Instagram tiene a dónde caer.</li><li>No necesita API nueva de disponibilidad: lista nombre, barrio y deportes (un endpoint simple).</li><li>La más liviana: carga rápido con 4G.</li></ul>
+    <h3>En contra</h3><ul class="cons"><li>No muestra horarios libres en la lista: hay un toque más hasta ver turnos.</li><li>Dos públicos en una página: si el selector no se entiende, confunde.</li></ul>
+  </div>
+</header>
+
+<section class="canvas-section"><h2>Celular <small>390 × 844</small></h2><div class="frames">
+
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="night" style="padding:0 20px 22px">
+    <div class="statusbar" style="color:#fff;margin:0 -20px">9:41</div>
+    <span class="logo mt4">pel<span class="o"></span>ta<span class="ya">ya</span></span>
+    <div class="toggle mt16"><span class="on">Quiero jugar</span><span>Tengo un club</span></div>
+    <p class="big mt20">Elegí club.<br><em>Reservá ya.</em></p>
+    <div class="search mt20"><i data-i="search"></i>Buscá tu club</div>
+  </div>
+  <div class="px20 mt12 row g8" style="overflow:hidden"><span class="chip sm on">Todos</span><span class="chip sm">Fútbol</span><span class="chip sm">Pádel</span><span class="chip sm">Tenis</span><span class="chip sm">Vóley</span></div>
+  <div class="px20 board mt8 scroll">
+    <a class="item"><span class="num">01</span><div class="grow"><h3>Club Atlético Unión</h3><p class="meta">Centro · Vóley · Handball · Fútbol 5</p></div><i data-i="right"></i></a>
+    <a class="item"><span class="num">02</span><div class="grow"><h3>Club Los Aromos</h3><p class="meta">Centro · Fútbol 5 · Pádel · Tenis</p></div><i data-i="right"></i></a>
+    <a class="item"><span class="num">03</span><div class="grow"><h3>Complejo El Potrero</h3><p class="meta">Barrio Norte · Fútbol 5 · Fútbol 7</p></div><i data-i="right"></i></a>
+    <a class="item"><span class="num">04</span><div class="grow"><h3>La Bombonera de Tito</h3><p class="meta">Barrio Sur · Fútbol 5</p></div><i data-i="right"></i></a>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">1 · Quiero jugar <span>cartelera + buscador</span></p></div>
+
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="px20"><div class="search focus"><i data-i="search"></i>padel<span class="caret"></span><span class="grow"></span><i data-i="x"></i></div></div>
+  <div class="px20 mt12 az"><span>A</span><span>C</span><span>L</span><span class="on">P</span><span>T</span><span>U</span></div>
+  <p class="label px20 mt16">2 clubes con pádel</p>
+  <div class="px20 board">
+    <a class="item"><span class="num">01</span><div class="grow"><h3>Club Los Aromos</h3><p class="meta">Centro · <mark>Pádel</mark> · Fútbol 5 · Tenis</p></div><i data-i="right"></i></a>
+    <a class="item"><span class="num">02</span><div class="grow"><h3><mark>Pádel</mark> Norte</h3><p class="meta">Barrio Norte · <mark>Pádel</mark></p></div><i data-i="right"></i></a>
+  </div>
+  <p class="sm mute px20 mt16">Buscamos por nombre, barrio y deporte: "padel" encuentra "Pádel".</p>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">2 · Buscando <span>sin acentos y por deporte</span></p></div>
+
+<div class="frame"><div class="phone"><div class="screen app" style="background:var(--noche);color:#fff">
+  <div style="padding:0 20px">
+    <div class="statusbar" style="color:#fff;margin:0 -20px">9:41</div>
+    <span class="logo mt4">pel<span class="o"></span>ta<span class="ya">ya</span></span>
+    <div class="toggle mt16"><span>Quiero jugar</span><span class="on">Tengo un club</span></div>
+    <p class="big mt20">Chau planilla<br><em>y WhatsApp</em></p>
+    <p class="mt12" style="opacity:.8">Tus jugadores reservan solos desde tu link. Vos manejás la agenda desde el celular.</p>
+    <div class="step mt8"><b class="n">1</b><div><p class="b">Cargamos tus canchas, horarios y precios</p></div></div>
+    <div class="step"><b class="n">2</b><div><p class="b">Pegás tu link en WhatsApp e Instagram</p><p class="sm" style="opacity:.7">pelotaya.com.ar/tu-club</p></div></div>
+    <div class="step"><b class="n">3</b><div><p class="b">Te avisamos cada reserva</p><p class="sm" style="opacity:.7">Turnos fijos, bloqueos y carga manual incluidos</p></div></div>
+    <a class="btn lime mt16">Sumá tu club</a>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">3 · Tengo un club <span>la cara para vender</span></p></div>
+
+</div></section>
+
+<section class="canvas-section"><h2>Compu <small>1280 × 800</small></h2><div class="frames">
+<div class="frame"><div class="desktop web"><div class="screen app">
+  <div class="night"><div class="wrapw">
+    <div class="nav"><span class="logo" style="font-size:28px">pel<span class="o"></span>ta<span class="ya">ya</span></span><div class="toggle" style="width:340px"><span class="on">Quiero jugar</span><span>Tengo un club</span></div></div>
+    <div class="dgrid" style="padding:24px 0 40px;align-items:end">
+      <p class="big" style="font-size:80px">Elegí club.<br><em>Reservá ya.</em></p>
+      <div><div class="search" style="height:64px;font-size:18px"><i data-i="search"></i>Buscá tu club</div><p class="sm mt8" style="opacity:.7">Sin app y sin crear cuenta.</p></div>
+    </div>
+  </div></div>
+  <div class="wrapw mt16">
+    <div class="row between"><div class="row g8"><span class="chip sm on">Todos</span><span class="chip sm">Fútbol</span><span class="chip sm">Pádel</span><span class="chip sm">Tenis</span><span class="chip sm">Vóley</span></div><div class="az"><span class="on">A</span><span>C</span><span>L</span><span>P</span><span>T</span><span>U</span></div></div>
+    <div class="board dgrid mt8" style="gap:0 48px">
+      <a class="item"><span class="num">01</span><div class="grow"><h3>Club Atlético Unión</h3><p class="meta">Centro · Vóley · Handball · Fútbol 5</p></div><i data-i="right"></i></a>
+      <a class="item"><span class="num">02</span><div class="grow"><h3>Club Los Aromos</h3><p class="meta">Centro · Fútbol 5 · Pádel · Tenis</p></div><i data-i="right"></i></a>
+      <a class="item"><span class="num">03</span><div class="grow"><h3>Complejo El Potrero</h3><p class="meta">Barrio Norte · Fútbol 5 · Fútbol 7</p></div><i data-i="right"></i></a>
+      <a class="item"><span class="num">04</span><div class="grow"><h3>La Bombonera de Tito</h3><p class="meta">Barrio Sur · Fútbol 5</p></div><i data-i="right"></i></a>
+    </div>
+  </div>
+</div></div><p class="frame-label">4 · Inicio en compu</p></div>
+</div></section>
+</body>
+</html>

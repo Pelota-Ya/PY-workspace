@@ -5,7 +5,7 @@
 // Salida de emergencia, solo para cambios que de verdad no se ven: QA_SKIP="<reason in English>" git commit …
 const { execFileSync } = require('node:child_process');
 const { existsSync, readFileSync, statSync } = require('node:fs');
-const { join, resolve } = require('node:path');
+const { dirname, join, resolve } = require('node:path');
 
 const ROOT = resolve(__dirname, '..', '..');
 const APPS = { frontend: 'pelota-ya-frontend', dashboard: 'pelota-ya-dashboard', admin: 'pelota-ya-admin' };
@@ -47,9 +47,7 @@ function run({ tool_input: { command = '' } = {}, cwd = process.cwd() }) {
       .map((l) => l.slice(3).replace(/^"|"$/g, '').split(' -> ').pop())
       .filter((f) => VISIBLE.test(f) && !/\.(test|spec)\.tsx?$/.test(f));
     if (!changed.length) continue;
-    const lastChange = Math.max(
-      ...changed.map((f) => (existsSync(join(repo, f)) ? statSync(join(repo, f)).mtimeMs : Date.now())),
-    );
+    const lastChange = Math.max(...changed.map((f) => changedAt(join(repo, f))));
     const tested = runs[app] ? Date.parse(runs[app].at) : 0;
     if (tested < lastChange) pending.push(`${app} (${changed.slice(0, 4).join(', ')}${changed.length > 4 ? '…' : ''})`);
   }
@@ -63,4 +61,10 @@ function run({ tool_input: { command = '' } = {}, cwd = process.cwd() }) {
       'antes de git commit y contale al usuario por qué.\n',
   );
   process.exit(2);
+}
+
+// Un archivo borrado no tiene fecha: se toma la de la carpeta que lo contenía, que cambia al borrarlo.
+function changedAt(path) {
+  while (!existsSync(path) && dirname(path) !== path) path = dirname(path);
+  return statSync(path).mtimeMs;
 }
