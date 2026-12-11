@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métricas M3 · Mes contra mes — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../base/canvas.css">
+<link rel="stylesheet" href="metricas.css">
+<script src="../../base/icons.js" defer></script>
+<style>
+.verdict { display: flex; gap: 14px; align-items: center; background: var(--secondary); border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; }
+.verdict .score { font: 800 40px/1 var(--display); color: var(--primary); white-space: nowrap; }
+.verdict .score small { font-size: 22px; color: var(--muted-fg); }
+.verdict p { margin: 0; font-weight: 600; }
+.verdict p span { display: block; font-weight: 500; color: var(--muted-fg); font-size: 14px; }
+.verdict.meh { background: var(--warning-soft); } .verdict.meh .score { color: var(--warning-fg); }
+.layout { display: grid; gap: 14px; align-items: start; }
+.rows { display: grid; gap: 8px; }
+.row { position: relative; width: 100%; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; }
+.row[aria-expanded="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.row .r-label { font-weight: 600; font-size: 14px; color: var(--muted-fg); display: flex; gap: 6px; align-items: center; }
+.row .r-val { font: 800 28px/1.05 var(--display); font-variant-numeric: tabular-nums; }
+.row .r-prev { font-size: 13px; color: var(--muted-fg); }
+.row .r-side { grid-row: 1 / span 3; grid-column: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.row .r-chev { color: var(--muted-fg); }
+.pair { display: grid; gap: 3px; width: 92px; }
+.pair span { height: 6px; border-radius: 0 3px 3px 0; display: block; }
+.pair .c { background: var(--primary); } .pair .p { background: #b9c2b5; }
+.detail { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+.detail h2 { font-size: 24px; } .detail .hint { color: var(--muted-fg); font-size: 14px; margin: 4px 0 14px; }
+.pb { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pb li { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 14px; }
+.pb .lbl { font-weight: 600; } .pb .lbl small { color: var(--muted-fg); font-weight: 500; }
+.pb .bars { grid-column: 1 / -1; display: grid; gap: 3px; }
+.pb .bars span { height: 10px; border-radius: 0 4px 4px 0; display: block; min-width: 2px; }
+.pb .bars .c { background: var(--primary); } .pb .bars .p { background: #b9c2b5; }
+.pb .vals { font-variant-numeric: tabular-nums; text-align: right; }
+.pb .vals small { color: var(--muted-fg); margin-left: 6px; }
+.key { display: flex; gap: 14px; font-size: 13px; color: var(--muted-fg); margin-bottom: 12px; }
+.key i { display: inline-block; width: 12px; height: 6px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.note { font-size: 13px; color: var(--muted-fg); margin-top: 14px; }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(340px, 1fr) 1.2fr; }
+  .detail { position: sticky; top: 20px; padding: 22px; }
+  .row .r-chev { transform: rotate(-90deg); }
+}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="index.html">← Todas las propuestas de métricas</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">M3</span> Mes contra mes</h1>
+    <p class="concept">La pregunta del dueño es "¿vamos mejor o peor?". Arriba, el veredicto: "Noviembre le ganó a octubre en 4 de 6 números". Abajo, cada número con el del mes anterior al lado (verde contra gris) y, al tocarlo, el detalle por cancha o por semana.</p>
+    <div class="swatches"><span class="sw"><i style="background:#0F7A3D"></i>#0F7A3D este mes</span><span class="sw"><i style="background:#B9C2B5"></i>#B9C2B5 mes anterior</span><span class="sw"><i style="background:#E9F5EC"></i>#E9F5EC veredicto bueno</span><span class="sw"><i style="background:#FFF6E3"></i>#FFF6E3 veredicto flojo</span></div>
+    <dl><dt>Tipografía</dt><dd>Barlow Condensed para los valores, Barlow para rótulos</dd><dt>Navegación</dt><dd>"Resumen" como 5.ª pestaña. Lista y detalle: en el celular el detalle se abre debajo; en tablet y compu, al costado</dd><dt>Interacción</dt><dd>Tocá un número para ver con qué se compara. Cambiá mes y deporte arriba.</dd><dt>Detalle memorable</dt><dd>El marcador del mes: "4/6", como un resultado de partido</dd></dl>
+  </div>
+  <div>
+    <h3>A favor</h3><ul class="pros"><li>La comparación con el mes anterior es lo central, como pide la tarjeta.</li><li>La lista se lee en el celular de arriba abajo sin pestañas ni deslizar.</li><li>Es la más fácil de construir y de mantener.</li></ul>
+    <h3>En contra</h3><ul class="cons"><li>Los horarios más pedidos quedan escondidos dentro de un detalle.</li><li>Un mes de 31 días contra uno de 30 mueve las cantidades: hay que aclararlo.</li></ul>
+  </div>
+</header>
+
+<main class="app p-main" id="app"></main>
+
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<script>
+(function () {
+  if (!PYKIT.embed) return;
+  const { $, esc, segmented, periodOptions, sportOptions, delta, heatmap, emptyState, toast, icons } = PYKIT;
+  const { stats, fmt, DOW_SHORT } = PYDATA;
+  const st = { period: 'nov', sport: 'all', open: 'occ' };
+  const wide = () => innerWidth >= 900;
+
+  // Detalle: barras de a pares (este período en verde, el anterior en gris).
+  function pairs(items, f, s) {
+    const max = Math.max(1, ...items.flatMap((i) => [i.cur, i.prev]));
+    return `<div class="key"><span><i style="background:var(--primary)"></i>${s.label}</span><span><i style="background:#b9c2b5"></i>${s.prevLabel[0].toUpperCase() + s.prevLabel.slice(1)}</span></div>
+      <ul class="pb">${items.map((i) => `<li><span class="lbl">${i.label}${i.sub ? ` <small>${i.sub}</small>` : ''}</span><span class="vals"><b>${f(i.cur)}</b><small>antes ${f(i.prev)}</small></span>
+        <span class="bars" role="img" aria-label="${esc(i.label)}: ${f(i.cur)}, antes ${f(i.prev)}"><span class="c" style="width:${(i.cur / max) * 100}%"></span><span class="p" style="width:${(i.prev / max) * 100}%"></span></span></li>`).join('')}</ul>`;
+  }
+  const byCourt = (a, p, v) => a.courts.map((c) => ({ label: c.name, sub: c.sportName, cur: v(c), prev: v(p.courts.find((x) => x.id === c.id)) }));
+  const byWeek = (a, p, v) => a.weeks.map((w, i) => ({ label: `Semana ${i + 1}`, sub: w.label, cur: v(w), prev: p.weeks[i] ? v(p.weeks[i]) : 0 }));
+
+  function render() {
+    const s = stats(st.period, st.sport, PYKIT.empty), a = s.cur, p = s.prev, vs = s.prevLabel;
+    const app = $('#app');
+    app.innerHTML = `<div class="p-head"><div><h1>Resumen</h1><div class="sub">${s.empty ? 'Cómo le va a tu club' : `${s.label} contra ${vs}`}</div></div>
+      <div class="p-filters"><div id="f-period"></div><div id="f-sport"></div></div></div><div id="body"></div>`;
+    segmented($('#f-period'), periodOptions(innerWidth < 600), st.period, (v) => { st.period = v; render(); }, 'Período');
+    segmented($('#f-sport'), sportOptions, st.sport, (v) => { st.sport = v; render(); }, 'Deporte');
+    $('#f-sport').classList.replace('seg', 'chips');
+    if (s.empty) { $('#body').innerHTML = emptyState('Todavía no hay meses para comparar'); return icons(); }
+
+    const M = [
+      { k: 'occ', icon: 'court', label: 'Ocupación', cur: a.occ, prev: p.occ, f: fmt.pct, kind: 'pts',
+        detail: () => `<h2>Ocupación por cancha</h2><p class="hint">Qué parte de los turnos abiertos se jugaron.</p>${pairs(byCourt(a, p, (c) => c.occ), fmt.pct, s)}` },
+      { k: 'income', icon: 'money', label: 'Ingresos estimados', cur: a.income, prev: p.income, f: fmt.moneyShort,
+        detail: () => `<h2>Ingresos por cancha</h2><p class="hint">Suma del precio de los turnos jugados (sin faltazos).</p>${pairs(byCourt(a, p, (c) => c.income), fmt.money, s)}` },
+      { k: 'bookings', icon: 'calendar', label: 'Reservas', cur: a.bookings, prev: p.bookings, f: fmt.int,
+        detail: () => `<h2>Reservas por semana</h2><p class="hint">Todas: online, a mano y turnos fijos.</p>${pairs(byWeek(a, p, (w) => w.web + w.manual + w.fixed), fmt.int, s)}<p class="note">La última semana puede estar incompleta.</p>` },
+      { k: 'web', icon: 'phone', label: 'Online (por tu link)', cur: a.web, prev: p.web, f: fmt.int,
+        detail: () => `<h2>Reservas online por semana</h2><p class="hint">Entraron solas: ≈ ${fmt.hours(a.minutesSaved)} de WhatsApp que te ahorraste (4 min cada una).</p>${pairs(byWeek(a, p, (w) => w.web), fmt.int, s)}` },
+      { k: 'manual', icon: 'edit', label: 'Cargadas a mano', cur: a.manual, prev: p.manual, f: fmt.int, neutral: true,
+        detail: () => `<h2>Cargadas a mano por semana</h2><p class="hint">Las que tomaste por teléfono o en el mostrador. Si baja mientras sube online, el link está trabajando por vos.</p>${pairs(byWeek(a, p, (w) => w.manual), fmt.int, s)}` },
+      { k: 'fixed', icon: 'repeat', label: 'Turnos fijos', cur: a.fixed, prev: p.fixed, f: fmt.int,
+        detail: () => `<h2>Turnos fijos por semana</h2><p class="hint">Los que se repiten solos cada semana.</p>${pairs(byWeek(a, p, (w) => w.fixed), fmt.int, s)}` },
+      { k: 'noShows', icon: 'ban', label: 'Faltazos', cur: a.noShows, prev: p.noShows, f: fmt.int, bad: true, kind: 'abs',
+        detail: () => `<h2>Faltazos</h2><p class="hint">${fmt.money(a.lost)} que no entraron (antes ${fmt.money(p.lost)}). Quiénes faltaron más:</p>
+          ${pairs(a.whoList.slice(0, 5).map((w) => ({ label: w.name, cur: w.n, prev: p.who[w.name] || 0 })), fmt.int, s)}
+          <p style="margin-top:16px"><button class="btn" type="button" data-act="freno"><i data-i="lock"></i> Configurar el freno de faltazos</button></p>` },
+      { k: 'top', icon: 'clock', label: 'Horario más pedido', cur: a.top[0].occ, prev: p.heat[a.top[0].dow][a.top[0].hour].occ, f: fmt.pct, kind: 'pts', name: `${DOW_SHORT[a.top[0].dow]} ${fmt.hour(a.top[0].hour)}`,
+        detail: () => `<h2>Horarios más pedidos</h2><p class="hint">Cada cuadrito es un día y una hora. Más oscuro, más lleno.</p><div id="d-heat"></div>
+          <h3 style="font-size:18px;margin:18px 0 10px">Top 5 contra ${vs}</h3>${pairs(a.top.map((c) => ({ label: `${DOW_SHORT[c.dow]} ${fmt.hour(c.hour)}`, cur: c.occ, prev: p.heat[c.dow][c.hour].occ || 0 })), fmt.pct, s)}` },
+    ];
+    const better = M.filter((m) => !m.neutral && !m.name && (m.bad ? m.cur < m.prev : m.cur > m.prev)).length;
+    const counted = M.filter((m) => !m.neutral && !m.name).length;
+    const good = better / counted >= 0.5;
+    $('#body').innerHTML = `
+      <div class="verdict ${good ? '' : 'meh'}" role="status"><div class="score">${better}<small>/${counted}</small></div>
+        <p>${s.id === '4s' ? 'Estas 4 semanas le ganaron a las anteriores' : `${s.label} le ganó a ${vs}`} en ${better} de ${counted} números<span>${good ? 'Vas bien: mirá abajo qué mejoró.' : 'Mes flojo: tocá cada número para ver dónde se cayó.'}</span></p></div>
+      <div class="layout"><div class="rows" id="rows">${M.map((m) => {
+        const pw = Math.max(m.cur, m.prev) || 1;
+        return `<button class="row" type="button" data-k="${m.k}" aria-expanded="${m.k === st.open}" aria-controls="detail">
+          <span class="r-label"><i data-i="${m.icon}"></i>${m.label}</span>
+          <span class="r-val">${m.name ? `${m.name} <small style="font-size:18px">${m.f(m.cur)}</small>` : m.f(m.cur)}</span>
+          <span class="r-prev">${m.name ? `${m.f(m.prev)} en ${vs}` : `${vs[0].toUpperCase() + vs.slice(1)}: ${m.f(m.prev)}`}</span>
+          <span class="r-side">${m.neutral ? `<span class="delta eq">${m.cur > m.prev ? '▲' : '▼'} ${Math.abs(m.cur - m.prev)}</span>` : delta(m.cur, m.prev, { kind: m.kind, bad: m.bad })}
+            <span class="pair" aria-hidden="true"><span class="c" style="width:${(m.cur / pw) * 100}%"></span><span class="p" style="width:${(m.prev / pw) * 100}%"></span></span>
+            <i data-i="down" class="r-chev"></i></span></button>`;
+      }).join('')}</div><section class="detail" id="detail" aria-live="polite"></section></div>`;
+
+    const showDetail = () => {
+      const m = M.find((x) => x.k === st.open), det = $('#detail');
+      document.querySelectorAll('.row').forEach((r) => r.setAttribute('aria-expanded', r.dataset.k === st.open));
+      det.innerHTML = m.detail();
+      if (m.k === 'top') heatmap($('#d-heat'), a, { vertical: innerWidth < 600 });
+      if (wide()) $('.layout').append(det); else $(`.row[data-k="${st.open}"]`).after(det);
+      det.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => toast('Te llevaría a Club → Freno de faltazos'));
+      icons();
+    };
+    document.querySelectorAll('.row').forEach((r) => r.onclick = () => {
+      st.open = r.dataset.k; showDetail();
+      if (!wide()) r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    showDetail();
+  }
+  let w = wide();
+  addEventListener('resize', () => { if (wide() !== w) { w = wide(); render(); } });
+  document.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>

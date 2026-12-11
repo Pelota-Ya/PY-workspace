@@ -74,6 +74,7 @@
       el.outerHTML = `<svg class="ic ${el.className || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     });
   }
+  window.PYIcons = { render };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
   else render();
 })();
