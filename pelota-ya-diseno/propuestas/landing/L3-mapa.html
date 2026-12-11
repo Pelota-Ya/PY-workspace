@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing L3 · Mapa del pueblo — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../base/canvas.css">
+<link rel="stylesheet" href="landing.css">
+<script src="../../base/icons.js" defer></script>
+<style>
+/* Mapa ilustrado: manzanas en tiza sobre verde claro, calles blancas. En producción: mapa real con estilo propio. */
+.map{position:relative;background:#E4ECDD;overflow:hidden;
+  background-image:
+    linear-gradient(90deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%),
+    linear-gradient(0deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%);
+  background-size:96px 96px}
+.map::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 47%,#fff 47%,#fff 50%,transparent 50%)}
+.map .park{position:absolute;background:#CFE3C4;border-radius:10px}
+.app .pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.app .pin b{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;white-space:nowrap;box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
+.app .pin b.on{background:var(--g);height:38px;font-size:15px;box-shadow:0 0 0 4px rgba(15,122,61,.25)}
+.app .pin b .dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.app .pin b .dot.off{background:#8A948D}
+.app .pin::after{content:"";width:2px;height:8px;background:var(--ink)}
+.app .floating{position:absolute;left:16px;right:16px;top:58px;z-index:10}
+.app .floating .search{box-shadow:0 10px 24px -14px rgba(0,0,0,.45);border:0}
+.app .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -12px 30px -18px rgba(0,0,0,.4);padding:10px 20px 34px;z-index:10}
+.app .grab{width:40px;height:5px;border-radius:3px;background:#C9CFC3;margin:0 auto 12px}
+.app .mini{display:flex;gap:12px;align-items:center;padding:12px 0}
+.app .legend{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.app .legend i.d{width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block;outline:1.5px solid var(--ink)}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="index.html">← Todas las landings</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">L3</span> Mapa del pueblo</h1>
+    <p class="concept">En un pueblo todos se ubican por la zona: los clubes aparecen como pines en el mapa, con un punto lima si les queda cancha hoy. Abajo, una hoja con la lista que se desliza.</p>
+    <div class="swatches"><span class="sw"><i style="background:#E4ECDD"></i>#E4ECDD mapa</span><span class="sw"><i style="background:#14231A"></i>#14231A pin</span><span class="sw"><i style="background:#0F7A3D"></i>#0F7A3D elegido</span><span class="sw"><i style="background:#C8F25A"></i>#C8F25A tiene lugar</span></div>
+    <dl><dt>Tipografía</dt><dd>Barlow Condensed + Barlow</dd><dt>Navegación</dt><dd>Buscador flotante sobre el mapa + hoja deslizable abajo (zona del pulgar)</dd><dt>Buscar</dt><dd>Por nombre o barrio; el mapa se centra en el resultado</dd><dt>Detalle memorable</dt><dd>El punto lima del pin: de un vistazo sabés quién tiene lugar hoy</dd></dl>
+  </div>
+  <div>
+    <h3>A favor</h3><ul class="pros"><li>El modelo ya guarda lat/lng de cada club: no pide migraciones.</li><li>Prepara el buscador entre clubes que quedó para después del MVP.</li><li>Se entiende "cuál me queda cerca".</li></ul>
+    <h3>En contra</h3><ul class="cons"><li>Un mapa real suma un proveedor (Mapbox, Google o MapLibre con OpenStreetMap) y peso de descarga: más lento con 4G.</li><li>Con 3 clubes el mapa queda vacío; tiene más sentido con varios.</li><li>Sin GPS ni ubicación pedida, "cerca" no se puede calcular.</li></ul>
+  </div>
+</header>
+
+<section class="canvas-section"><h2>Celular <small>390 × 844</small></h2><div class="frames">
+
+<div class="frame"><div class="phone"><div class="screen app map">
+  <div class="park" style="left:200px;top:300px;width:120px;height:80px"></div>
+  <div class="statusbar">9:41</div>
+  <div class="floating"><div class="search"><i data-i="search"></i>Club o barrio</div><div class="row g8 mt8" style="overflow:hidden"><span class="chip sm on">Todos</span><span class="chip sm">Fútbol</span><span class="chip sm">Pádel</span><span class="chip sm">Tenis</span></div></div>
+  <div class="pin" style="left:110px;top:250px"><b><span class="dot"></span>Los Aromos</b></div>
+  <div class="pin" style="left:280px;top:220px"><b><span class="dot"></span>Pádel Norte</b></div>
+  <div class="pin" style="left:300px;top:300px"><b><span class="dot"></span>El Potrero</b></div>
+  <div class="pin" style="left:150px;top:400px"><b><span class="dot off"></span>Lo de Tito</b></div>
+  <div class="pin" style="left:240px;top:450px"><b><span class="dot"></span>Unión</b></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="row between"><p class="b">6 clubes</p><span class="legend"><i class="d"></i> tiene lugar hoy</span></div>
+    <div class="mini"><div class="crest">LA</div><div class="grow"><p class="b">Club Los Aromos</p><p class="sm mute">Centro · Fútbol 5, Pádel, Tenis</p></div><span class="slot">19:00</span></div><hr>
+    <div class="mini"><div class="crest c3">PN</div><div class="grow"><p class="b">Pádel Norte</p><p class="sm mute">Barrio Norte · Pádel</p></div><span class="slot">18:30</span></div>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">1 · Inicio <span>mapa + hoja con la lista</span></p></div>
+
+<div class="frame"><div class="phone"><div class="screen app map">
+  <div class="park" style="left:200px;top:300px;width:120px;height:80px"></div>
+  <div class="statusbar">9:41</div>
+  <div class="floating"><div class="search"><i data-i="back"></i>Club Los Aromos</div></div>
+  <div class="pin" style="left:190px;top:300px"><b class="on"><span class="dot"></span>Los Aromos</b></div>
+  <div class="pin" style="left:330px;top:250px"><b><span class="dot"></span>Pádel Norte</b></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="row g12"><div class="crest">LA</div><div class="grow"><h2 style="font-size:26px">Club Los Aromos</h2><p class="sm mute">Av. San Martín 1450 · Centro</p></div></div>
+    <div class="row g6 mt12"><span class="tag">Fútbol 5</span><span class="tag">Pádel</span><span class="tag">Tenis</span></div>
+    <p class="xs mute b mt16">LIBRES HOY · FÚTBOL 5</p>
+    <div class="row g6 mt4"><span class="slot lg">19:00</span><span class="slot lg">21:00</span><span class="slot lg">22:30</span><span class="slot lg">23:00</span></div>
+    <div class="row g8 mt16"><a class="btn ghost md" style="flex:1"><i data-i="nav"></i>Cómo llegar</a><a class="btn md" style="flex:1.4">Ver el club</a></div>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">2 · Club elegido <span>pin verde + hoja con horarios</span></p></div>
+
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="px20"><div class="search"><i data-i="search"></i>Club o barrio</div></div>
+  <div class="row between px20 mt16"><p class="b">6 clubes</p><span class="chip sm"><i data-i="map"></i>Ver mapa</span></div>
+  <div class="col px20 mt8">
+    <div class="mini"><div class="crest">LA</div><div class="grow"><p class="b">Club Los Aromos</p><p class="sm mute">Centro · Fútbol 5, Pádel, Tenis</p></div><span class="slot">19:00</span></div><hr>
+    <div class="mini"><div class="crest c3">PN</div><div class="grow"><p class="b">Pádel Norte</p><p class="sm mute">Barrio Norte · Pádel</p></div><span class="slot">18:30</span></div><hr>
+    <div class="mini"><div class="crest c2">EP</div><div class="grow"><p class="b">Complejo El Potrero</p><p class="sm mute">Barrio Norte · Fútbol 5, Fútbol 7</p></div><span class="slot">20:00</span></div><hr>
+    <div class="mini"><div class="crest c5">BT</div><div class="grow"><p class="b">La Bombonera de Tito</p><p class="sm mute">Barrio Sur · Fútbol 5</p></div><span class="full">Completo</span></div><hr>
+    <div class="mini"><div class="crest c4">AU</div><div class="grow"><p class="b">Club Atlético Unión</p><p class="sm mute">Centro · Vóley, Handball, Fútbol 5</p></div><span class="slot">19:00</span></div>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">3 · Hoja abierta del todo <span>la lista sin mapa (también para 4G lento)</span></p></div>
+
+</div></section>
+
+<section class="canvas-section"><h2>Compu <small>1280 × 800</small></h2><div class="frames">
+<div class="frame"><div class="desktop web"><div class="screen app" style="flex-direction:row">
+  <div style="width:420px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line)">
+    <div class="night" style="padding:20px 24px 24px"><span class="logo" style="font-size:26px">pel<span class="o"></span>ta<span class="ya">ya</span></span><h1 class="mt16" style="font-size:40px">Los clubes de tu zona</h1><div class="search mt16"><i data-i="search"></i>Club o barrio</div></div>
+    <div class="col" style="padding:8px 24px">
+      <div class="mini"><div class="crest">LA</div><div class="grow"><p class="b">Club Los Aromos</p><p class="sm mute">Centro · Fútbol 5, Pádel, Tenis</p></div><span class="slot">19:00</span></div><hr>
+      <div class="mini"><div class="crest c3">PN</div><div class="grow"><p class="b">Pádel Norte</p><p class="sm mute">Barrio Norte · Pádel</p></div><span class="slot">18:30</span></div><hr>
+      <div class="mini"><div class="crest c2">EP</div><div class="grow"><p class="b">Complejo El Potrero</p><p class="sm mute">Barrio Norte · Fútbol 5, Fútbol 7</p></div><span class="slot">20:00</span></div><hr>
+      <div class="mini"><div class="crest c5">BT</div><div class="grow"><p class="b">La Bombonera de Tito</p><p class="sm mute">Barrio Sur · Fútbol 5</p></div><span class="full">Completo</span></div>
+    </div>
+  </div>
+  <div class="map grow" style="position:relative">
+    <div class="park" style="left:380px;top:260px;width:200px;height:120px"></div>
+    <a class="btn lime md" style="position:absolute;right:24px;top:20px;z-index:5">Sumá tu club</a>
+    <div class="pin" style="left:240px;top:240px"><b class="on"><span class="dot"></span>Los Aromos</b></div>
+    <div class="pin" style="left:520px;top:190px"><b><span class="dot"></span>Pádel Norte</b></div>
+    <div class="pin" style="left:600px;top:330px"><b><span class="dot"></span>El Potrero</b></div>
+    <div class="pin" style="left:300px;top:450px"><b><span class="dot off"></span>Lo de Tito</b></div>
+    <div class="pin" style="left:460px;top:520px"><b><span class="dot"></span>Unión</b></div>
+  </div>
+</div></div><p class="frame-label">4 · Inicio en compu <span>lista a la izquierda, mapa a la derecha</span></p></div>
+</div></section>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing L1 · Buscador primero — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../base/canvas.css">
+<link rel="stylesheet" href="landing.css">
+<script src="../../base/icons.js" defer></script>
+<style>
+.app .hero{padding:0 20px 28px}
+.app .hero h1{font-size:44px;font-weight:800}
+.app .hero h1 em{font-style:normal;color:var(--lime)}
+.app .club{display:flex;flex-direction:column;gap:12px;padding:16px}
+.app .club .top{display:flex;gap:12px;align-items:center}
+.app .club h3{font-size:22px}
+.app .slots{display:flex;gap:6px;overflow:hidden}
+.app .sticky{position:sticky;top:0;background:var(--bg);padding:12px 20px;z-index:5;border-bottom:1px solid var(--line)}
+/* desktop */
+.app .dhero{padding:28px 0 56px}
+.app .dhero h1{font-size:76px;font-weight:800;max-width:780px}
+.app .dhero h1 em{font-style:normal;color:var(--lime)}
+.app .dsearch{display:flex;gap:12px;max-width:760px;margin-top:28px}
+.app .dsearch .search{flex:1;height:64px;font-size:18px}
+.app .dsearch .btn{height:64px;padding:0 28px}
+.app .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="index.html">← Todas las landings</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">L1</span> Buscador primero</h1>
+    <p class="concept">La pregunta del jugador es "¿cuál era el club?": un buscador grande arriba y abajo los clubes como tarjetas, cada una con los horarios libres de hoy para entrar directo.</p>
+    <div class="swatches"><span class="sw"><i style="background:#0B1F14"></i>#0B1F14 noche</span><span class="sw"><i style="background:#C8F25A"></i>#C8F25A lima</span><span class="sw"><i style="background:#0F7A3D"></i>#0F7A3D cancha</span><span class="sw"><i style="background:#F5F6F0"></i>#F5F6F0 tiza</span></div>
+    <dl><dt>Tipografía</dt><dd>Barlow Condensed (títulos) + Barlow (texto), las de Pasto</dd><dt>Navegación</dt><dd>Sin menú: logo, "Sumá tu club" arriba y el buscador como protagonista</dd><dt>Buscar</dt><dd>Por nombre del club, barrio o calle; filtro por deporte con chips</dd><dt>Detalle memorable</dt><dd>Los horarios libres de hoy en cada tarjeta: tocás "21:00" y caés en "Confirmá tu turno"</dd></dl>
+  </div>
+  <div>
+    <h3>A favor</h3><ul class="pros"><li>Es lo más directo para quien ya sabe a qué club va.</li><li>Funciona con 3 clubes y con 300: la lista crece y el buscador ya está.</li><li>Reutiliza las piezas del perfil (chips, horarios).</li></ul>
+    <h3>En contra</h3><ul class="cons"><li>Mostrar horarios en cada tarjeta pide un endpoint nuevo de la API (disponibilidad de varios clubes a la vez).</li><li>Con 2 o 3 clubes piloto la lista se ve corta.</li></ul>
+  </div>
+</header>
+
+<section class="canvas-section"><h2>Celular <small>390 × 844</small></h2><div class="frames">
+
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="night hero">
+    <div class="statusbar" style="color:#fff;margin:0 -20px">9:41</div>
+    <div class="row between mt8"><span class="logo">pel<span class="o"></span>ta<span class="ya">ya</span></span><a class="chip sm" style="background:rgba(255,255,255,.12);border:0;color:#fff">Sumá tu club</a></div>
+    <h1 class="mt24">Encontrá tu club y <em>reservá</em></h1>
+    <p class="mt8" style="opacity:.8">Sin app y sin crear cuenta.</p>
+    <div class="search mt20"><i data-i="search"></i>Club, barrio o calle</div>
+  </div>
+  <div class="row g8 px20 mt16" style="overflow:hidden"><span class="chip on">Todos</span><span class="chip"><i data-i="ball"></i>Fútbol</span><span class="chip"><i data-i="racket"></i>Pádel</span><span class="chip"><i data-i="tennis"></i>Tenis</span></div>
+  <p class="label px20 mt20">6 clubes</p>
+  <div class="col g12 px20 mt8 scroll">
+    <a class="card club">
+      <div class="top"><div class="crest">LA</div><div class="grow"><h3>Club Los Aromos</h3><p class="sm mute trunc"><i data-i="pin"></i> Av. San Martín 1450 · Centro</p></div><i data-i="right"></i></div>
+      <div class="row g6"><span class="tag">Fútbol 5</span><span class="tag">Pádel</span><span class="tag">Tenis</span></div>
+      <div><p class="xs mute b">LIBRES HOY</p><div class="slots mt4"><span class="slot">19:00</span><span class="slot">21:00</span><span class="slot">22:30</span><span class="slot">23:00</span></div></div>
+    </a>
+    <a class="card club">
+      <div class="top"><div class="crest c2">EP</div><div class="grow"><h3>Complejo El Potrero</h3><p class="sm mute trunc"><i data-i="pin"></i> Ruta 5 km 3 · Barrio Norte</p></div><i data-i="right"></i></div>
+      <div class="row g6"><span class="tag">Fútbol 5</span><span class="tag">Fútbol 7</span></div>
+      <div><p class="xs mute b">LIBRES HOY</p><div class="slots mt4"><span class="slot">20:00</span><span class="slot">23:00</span></div></div>
+    </a>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">1 · Inicio <span>buscador + clubes con horarios de hoy</span></p></div>
+
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="sticky"><div class="search focus"><i data-i="search"></i>aro<span class="caret"></span><span class="grow"></span><i data-i="x"></i></div></div>
+  <p class="label px20 mt16">1 club</p>
+  <div class="col g12 px20 mt8">
+    <a class="card club">
+      <div class="top"><div class="crest">LA</div><div class="grow"><h3>Club Los <mark>Aro</mark>mos</h3><p class="sm mute trunc"><i data-i="pin"></i> Av. San Martín 1450 · Centro</p></div><i data-i="right"></i></div>
+      <div class="row g6"><span class="tag">Fútbol 5</span><span class="tag">Pádel</span><span class="tag">Tenis</span></div>
+      <div><p class="xs mute b">LIBRES HOY</p><div class="slots mt4"><span class="slot">19:00</span><span class="slot">21:00</span><span class="slot">22:30</span></div></div>
+    </a>
+  </div>
+  <div class="px20 mt32"><p class="label">Sin resultados</p></div>
+  <div class="card px20 mt8" style="margin:8px 20px 0;padding:20px">
+    <p class="b">No encontramos "cancha tito"</p>
+    <p class="sm mute mt4">Probá con el barrio o la calle. Si tu club todavía no está, contale que existe Pelota Ya.</p>
+    <a class="btn ghost md mt12"><i data-i="share"></i>Pasale el link al club</a>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">2 · Buscando <span>resultado resaltado + estado sin resultados</span></p></div>
+
+<div class="frame"><div class="phone"><div class="screen app">
+  <div class="statusbar">9:41</div>
+  <div class="col g12 px20 mt8 scroll">
+    <a class="card club">
+      <div class="top"><div class="crest c5">BT</div><div class="grow"><h3>La Bombonera de Tito</h3><p class="sm mute trunc"><i data-i="pin"></i> Rivadavia 1120 · Barrio Sur</p></div><i data-i="right"></i></div>
+      <div class="row g6"><span class="tag">Fútbol 5</span></div>
+      <div><p class="xs mute b">HOY</p><div class="slots mt4"><span class="full">Completo hoy</span><span class="slot">mié 20:00</span></div></div>
+    </a>
+    <a class="card club">
+      <div class="top"><div class="crest c6">TA</div><div class="grow"><h3>Tenis Club Las Acacias</h3><p class="sm mute trunc"><i data-i="pin"></i> Sarmiento 55 · Barrio Parque</p></div><i data-i="right"></i></div>
+      <div class="row g6"><span class="tag">Tenis</span><span class="tag">Pádel</span></div>
+      <div><p class="xs mute b">LIBRES HOY</p><div class="slots mt4"><span class="slot">17:00</span><span class="slot">18:00</span></div></div>
+    </a>
+    <div class="night" style="border-radius:18px;padding:20px">
+      <p class="label" style="color:var(--lime)">¿Tenés un club?</p>
+      <h3 class="mt8" style="font-size:28px">Que tus jugadores reserven solos, a cualquier hora</h3>
+      <a class="btn lime md mt16">Sumá tu club</a>
+    </div>
+  </div>
+  <div class="homebar"></div>
+</div></div><p class="frame-label">3 · Final de la lista <span>club completo hoy + llamado a clubes</span></p></div>
+
+</div></section>
+
+<section class="canvas-section"><h2>Compu <small>1280 × 800</small></h2><div class="frames">
+<div class="frame"><div class="desktop web"><div class="screen app">
+  <div class="night"><div class="wrapw">
+    <div class="nav"><span class="logo" style="font-size:28px">pel<span class="o"></span>ta<span class="ya">ya</span></span><div class="row g24"><a class="lnk">Cómo funciona</a><a class="btn lime md">Sumá tu club</a></div></div>
+    <div class="dhero"><h1>Encontrá tu club y <em>reservá</em> en segundos</h1>
+      <div class="dsearch"><div class="search"><i data-i="search"></i>Club, barrio o calle</div><a class="btn">Buscar</a></div>
+      <div class="row g8 mt16"><span class="chip on">Todos</span><span class="chip"><i data-i="ball"></i>Fútbol</span><span class="chip"><i data-i="racket"></i>Pádel</span><span class="chip"><i data-i="tennis"></i>Tenis</span><span class="chip"><i data-i="volley"></i>Vóley</span></div>
+    </div>
+  </div></div>
+  <div class="wrapw mt32">
+    <p class="label">6 clubes</p>
+    <div class="grid3 mt12">
+      <a class="card club"><div class="top"><div class="crest">LA</div><div class="grow"><h3>Club Los Aromos</h3><p class="sm mute trunc">Av. San Martín 1450 · Centro</p></div></div><div class="row g6"><span class="tag">Fútbol 5</span><span class="tag">Pádel</span><span class="tag">Tenis</span></div><div class="slots"><span class="slot">19:00</span><span class="slot">21:00</span><span class="slot">22:30</span></div></a>
+      <a class="card club"><div class="top"><div class="crest c2">EP</div><div class="grow"><h3>Complejo El Potrero</h3><p class="sm mute trunc">Ruta 5 km 3 · Barrio Norte</p></div></div><div class="row g6"><span class="tag">Fútbol 5</span><span class="tag">Fútbol 7</span></div><div class="slots"><span class="slot">20:00</span><span class="slot">23:00</span></div></a>
+      <a class="card club"><div class="top"><div class="crest c3">PN</div><div class="grow"><h3>Pádel Norte</h3><p class="sm mute trunc">Belgrano 820 · Barrio Norte</p></div></div><div class="row g6"><span class="tag">Pádel</span></div><div class="slots"><span class="slot">18:30</span><span class="slot">20:00</span><span class="slot">21:30</span></div></a>
+    </div>
+  </div>
+</div></div><p class="frame-label">4 · Inicio en compu</p></div>
+</div></section>
+</body>
+</html>
