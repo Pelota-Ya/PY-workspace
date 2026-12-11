@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métricas M4 · Mapa de la semana — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../base/canvas.css">
+<link rel="stylesheet" href="metricas.css">
+<script src="../../base/icons.js" defer></script>
+<style>
+.strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 14px; padding: 0 16px; }
+.stat { flex: 0 0 auto; min-width: 148px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; }
+.stat span { display: block; font-size: 12px; font-weight: 600; color: var(--muted-fg); }
+.stat b { font: 800 26px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.layout4 { display: grid; gap: 14px; align-items: start; }
+.mapcard .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.mapcard h2 { font-size: 24px; }
+.tablebtn { min-height: 40px; }
+table.grid { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.grid th, table.grid td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--border); }
+table.grid th[scope="row"] { text-align: left; }
+.tablewrap { overflow-x: auto; }
+.lists { display: grid; gap: 14px; }
+.lst { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lst button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; background: var(--bg); border-radius: 10px; text-align: left; }
+.lst button:hover { background: var(--muted); }
+.lst i.sq { box-shadow: inset 0 0 0 1px rgba(20,35,26,.18); width: 14px; height: 14px; border-radius: 4px; display: inline-block; margin-right: 8px; vertical-align: -2px; }
+.idea { background: var(--warning-soft); border-radius: 12px; padding: 10px 12px; color: var(--warning-fg); font-size: 14px; margin-top: 10px; }
+/* Detalle del cuadrito: hoja abajo en el celular, panel al costado en la compu */
+.sheet-bg { position: fixed; inset: 0; background: rgba(11,31,20,.4); z-index: 30; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.sheet-bg.open { opacity: 1; pointer-events: auto; }
+.cell-detail { position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 22px 22px 0 0; padding: 10px 18px calc(20px + env(safe-area-inset-bottom)); transform: translateY(105%); visibility: hidden; transition: transform .25s, visibility .25s; max-height: 85vh; overflow: auto; }
+.cell-detail.open { transform: none; visibility: visible; }
+.cell-detail .grab { width: 40px; height: 4px; border-radius: 99px; background: #cfd5ca; margin: 0 auto 12px; }
+.cd-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+.cd-head h2 { font-size: 28px; }
+.cd-close { width: 44px; height: 44px; border: 0; background: var(--muted); border-radius: 12px; display: grid; place-items: center; }
+.cd-big { font: 800 52px/1 var(--display); margin: 10px 0 2px; }
+.cd-rows { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 0; }
+.cd-rows li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.cd-actions { display: grid; gap: 8px; margin-top: 14px; }
+.cd-empty { color: var(--muted-fg); text-align: center; padding: 40px 10px; }
+.cd-empty .ic { width: 36px; height: 36px; color: var(--primary); }
+@media (min-width: 768px) { .lists { grid-template-columns: 1fr 1fr; } .strip { margin: 0 0 16px; padding: 0; } .stat { flex: 1; } }
+@media (min-width: 1000px) {
+  .layout4 { grid-template-columns: 1fr 320px; }
+  .sheet-bg { display: none; }
+  .cell-detail { position: sticky; top: 20px; transform: none; border-radius: 18px; border: 1px solid var(--border); padding: 18px; max-height: none; z-index: 1; visibility: visible; }
+  .cell-detail .grab, .cd-close { display: none; }
+}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="index.html">← Todas las propuestas de métricas</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">M4</span> Mapa de la semana</h1>
+    <p class="concept">El protagonista es el mapa de calor: la semana tipo del club, día por hora. Se ve de un golpe qué horarios se llenan solos y cuáles sobran. Cambiás entre ocupación, plata y faltazos, y al tocar un cuadrito ves todo de ese horario: cuánto se llenó, de dónde vinieron las reservas y cómo estaba el mes anterior.</p>
+    <div class="swatches"><span class="sw"><i style="background:#D6ECDC"></i>#D6ECDC poco</span><span class="sw"><i style="background:#349A5F"></i>#349A5F medio</span><span class="sw"><i style="background:#0A4F28"></i>#0A4F28 lleno</span><span class="sw"><i style="background:#FFF6E3"></i>#FFF6E3 ideas</span></div>
+    <dl><dt>Tipografía</dt><dd>Barlow Condensed para números, Barlow chica en los cuadritos</dd><dt>Navegación</dt><dd>"Resumen" como 5.ª pestaña. En el celular el mapa va vertical (días en columnas) para que los cuadritos se puedan tocar</dd><dt>Interacción</dt><dd>Tocá un cuadrito o un horario de las listas para ver el detalle. "Ver como tabla" muestra los números. Mes, deporte y medida filtran el mapa.</dd><dt>Detalle memorable</dt><dd>La hoja del horario: "Martes 21:00 · 96% lleno · 9 online, 8 a mano, 5 fijos · octubre 88%"</dd></dl>
+  </div>
+  <div>
+    <h3>A favor</h3><ul class="pros"><li>Es la que mejor responde "horarios más pedidos" y ayuda a decidir precios por franja.</li><li>Un solo gráfico para aprender: todo lo demás es tocarlo.</li><li>En la compu, con los números adentro, sirve como planilla.</li></ul>
+    <h3>En contra</h3><ul class="cons"><li>Online contra a mano queda en segundo plano (en los números de arriba y en el detalle).</li><li>Un mapa de calor necesita un primer uso para entenderse: hay que poner bien la leyenda.</li></ul>
+  </div>
+</header>
+
+<main class="app p-main" id="app"></main>
+
+<script src="data.js"></script>
+<script src="kit.js"></script>
+<script>
+(function () {
+  if (!PYKIT.embed) return;
+  const { $, segmented, periodOptions, sportOptions, delta, heatmap, splitBar, emptyState, toast, icons, rampFor } = PYKIT;
+  const { stats, fmt, DOW, DOW_SHORT, DOW_LONG, HOURS } = PYDATA;
+  const st = { period: 'nov', sport: 'all', metric: 'occ', table: false, sel: null };
+  const desk = () => innerWidth >= 1000;
+
+  function render() {
+    const s = stats(st.period, st.sport, PYKIT.empty), a = s.cur, p = s.prev, vs = s.prevLabel;
+    const app = $('#app');
+    app.innerHTML = `<div class="p-head"><div><h1>Resumen</h1><div class="sub">${s.empty ? 'Cómo le va a tu club' : `${s.label} · comparado con ${vs}`}</div></div>
+      <div class="p-filters"><div id="f-period"></div><div id="f-sport"></div></div></div><div id="body"></div>`;
+    segmented($('#f-period'), periodOptions(innerWidth < 600), st.period, (v) => { st.period = v; render(); }, 'Período');
+    segmented($('#f-sport'), sportOptions, st.sport, (v) => { st.sport = v; render(); }, 'Deporte');
+    $('#f-sport').classList.replace('seg', 'chips');
+    if (s.empty) { $('#body').innerHTML = emptyState('Tu semana todavía está en blanco'); return icons(); }
+    if (desk() && !st.sel) st.sel = { dow: a.top[0].dow, hour: a.top[0].hour };
+
+    $('#body').innerHTML = `
+      <div class="strip" aria-label="Números del período">
+        <div class="stat"><span>Ocupación</span><b>${fmt.pct(a.occ)}</b> ${delta(a.occ, p.occ, { kind: 'pts' })}</div>
+        <div class="stat"><span>Ingresos estimados</span><b>${fmt.moneyShort(a.income)}</b> ${delta(a.income, p.income)}</div>
+        <div class="stat"><span>Online</span><b>${fmt.pct(a.web / a.bookings)}</b> ${delta(a.web / a.bookings, p.web / p.bookings, { kind: 'pts' })}</div>
+        <div class="stat"><span>Faltazos</span><b>${a.noShows}</b> ${delta(a.noShows, p.noShows, { kind: 'abs', bad: true })}</div>
+      </div>
+      <div class="layout4">
+        <div style="display:grid;gap:14px">
+          <section class="card mapcard"><div class="tools"><h2>Tu semana, hora por hora</h2><div id="f-metric"></div></div>
+            <p class="hint">Cada cuadrito es un día y una hora del ${s.id === '4s' ? 'período' : 'mes'}. ${st.metric === 'occ' ? 'Más oscuro, más lleno.' : st.metric === 'income' ? 'Más oscuro, más plata.' : 'Más oscuro, más faltazos.'} Tocalo para ver el detalle.</p>
+            <div id="heat"></div>
+            <p style="margin:12px 0 0"><button class="btn ghost tablebtn" type="button" id="tbl" aria-expanded="${st.table}"><i data-i="list"></i> ${st.table ? 'Ocultar la tabla' : 'Ver como tabla'}</button></p>
+            <div class="tablewrap" id="tablewrap" ${st.table ? '' : 'hidden'}></div></section>
+          <div class="lists">
+            <section class="card"><h2>Se llenan solos</h2><p class="hint">Los 5 horarios más pedidos</p><ul class="lst">${a.top.map(li).join('')}</ul></section>
+            <section class="card"><h2>Quedan vacíos</h2><p class="hint">Los 5 que menos se usan</p><ul class="lst">${a.flojos.map(li).join('')}</ul>
+              <div class="idea">Idea: bajá el precio de esas franjas o ofrecéselas a escuelitas y profes.</div></section>
+          </div>
+        </div>
+        <div class="sheet-bg" id="bg"></div>
+        <aside class="cell-detail" id="cd" aria-label="Detalle del horario" aria-live="polite"></aside>
+      </div>`;
+    function li(c) { return `<li><button type="button" data-dw="${c.dow}" data-h="${c.hour}"><span><i class="sq" style="background:${rampFor(c.occ)}"></i>${DOW_SHORT[c.dow]} ${fmt.hour(c.hour)}</span><b class="tnum">${fmt.pct(c.occ)}</b></button></li>`; }
+
+    segmented($('#f-metric'), [['occ', 'Ocupación'], ['income', 'Plata'], ['noshow', 'Faltazos']], st.metric, (v) => { st.metric = v; render(); }, 'Medir por');
+    const pick = (c) => { st.sel = { dow: c.dow, hour: c.hour }; drawHeat(); detail(true); };
+    const drawHeat = () => heatmap($('#heat'), a, { metric: st.metric, vertical: innerWidth < 600, values: desk(), onPick: pick, selected: st.sel });
+    drawHeat();
+    app.querySelectorAll('.lst button').forEach((b) => b.onclick = () => pick(a.heat[b.dataset.dw][b.dataset.h]));
+    $('#tbl').onclick = () => { st.table = !st.table; render(); };
+    if (st.table) $('#tablewrap').innerHTML = `<table class="grid"><caption class="sr">Porcentaje lleno por día y hora</caption><thead><tr><th scope="col">Día</th>${HOURS.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+      <tbody>${DOW.map((d) => `<tr><th scope="row">${DOW_SHORT[d]}</th>${HOURS.map((h) => { const c = a.heat[d][h]; return `<td>${c.slots ? Math.round(c.occ * 100) : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+
+    function detail(open) {
+      const cd = $('#cd'), bg = $('#bg');
+      if (!st.sel) { cd.innerHTML = `<div class="cd-empty"><i data-i="grid"></i><p>Tocá un cuadrito del mapa para ver ese horario.</p></div>`; return icons(); }
+      const c = a.heat[st.sel.dow][st.sel.hour], pc = p.heat[st.sel.dow][st.sel.hour];
+      cd.innerHTML = `<div class="grab"></div><div class="cd-head"><div><h2>${DOW_LONG[c.dow][0].toUpperCase() + DOW_LONG[c.dow].slice(1)} ${fmt.hour(c.hour)}</h2><div class="hint" style="margin:0">${s.label}</div></div>
+          <button class="cd-close" type="button" aria-label="Cerrar"><i data-i="x"></i></button></div>
+        <div class="cd-big">${fmt.pct(c.occ)} <small style="font-size:20px">lleno</small></div>${delta(c.occ, pc.occ || 0, { kind: 'pts', vs: `${vs} (${fmt.pct(pc.occ || 0)})` })}
+        <ul class="cd-rows"><li><span>Turnos jugados</span><b>${c.booked} de ${c.slots}</b></li><li><span>Ingresos estimados</span><b>${fmt.money(c.income)}</b></li><li><span>Faltazos</span><b>${c.noShows}</b></li></ul>
+        <h3 style="font-size:18px;margin-bottom:8px">¿De dónde vinieron?</h3>${c.booked ? splitBar(c) : '<p class="hint">Sin reservas en este horario.</p>'}
+        <div class="cd-actions"><button class="btn" type="button" data-act="agenda"><i data-i="calendar"></i> Ver estos turnos en la agenda</button><button class="btn" type="button" data-act="precio"><i data-i="money"></i> Cambiar el precio de esta franja</button></div>`;
+      cd.querySelector('.cd-close').onclick = close; bg.onclick = close;
+      cd.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => toast(b.dataset.act === 'agenda' ? `Te llevaría a la agenda filtrada en ${DOW_LONG[c.dow]} ${fmt.hour(c.hour)}` : 'Te llevaría a Canchas → Precios por franja'));
+      if (open && !desk()) { cd.classList.add('open'); bg.classList.add('open'); cd.querySelector('.cd-close').focus(); }
+      icons();
+    }
+    function close() { $('#cd').classList.remove('open'); $('#bg').classList.remove('open'); }
+    addEventListener('keydown', (e) => e.key === 'Escape' && close());
+    detail(false);
+    icons();
+  }
+  let w = innerWidth;
+  addEventListener('resize', () => { const b = (x) => (x < 600 ? 0 : x < 1000 ? 1 : 2); if (b(innerWidth) !== b(w)) { w = innerWidth; render(); } });
+  document.addEventListener('DOMContentLoaded', render);
+})();
+</script>
+</body>
+</html>
