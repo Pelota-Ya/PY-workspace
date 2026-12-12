@@ -32,7 +32,7 @@ Las pruebas viven **en cada repo de front** (`e2e/`) y corren contra la **API de
 
 ## Correr
 ```bash
-npm run dev                       # en la raíz: API + fronts
+npm run dev                       # en la raíz: API + fronts. Lo corre el usuario en la terminal de VS Code (tarea "Pelota Ya: todo"), no Claude
 cd pelota-ya-frontend && npm run e2e
 npx playwright test e2e/reserva.spec.ts --headed   # para mirar
 npx playwright test --project=mobile               # solo celular (panel y admin también tienen desktop)
