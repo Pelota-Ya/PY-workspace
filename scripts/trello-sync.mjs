@@ -17,6 +17,7 @@
  *   node scripts/trello-sync.mjs sync --list "Tareas" --only "Título" [--apply]  → solo esa tarjeta
  *   node scripts/trello-sync.mjs checklist --title "…" --repo dashboard --name "Pantallas" --items "a|b|c" [--apply]
  *                                                              → agrega una checklist a una tarjeta que ya existe
+ *   node scripts/trello-sync.mjs comment --title "…" --repo frontend --note "…"  → comenta sin moverla de lista
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -216,6 +217,21 @@ async function log(creds, { title, list: listName, repo, note }) {
   console.log(`✔ ${found[0] ? 'movida' : 'creada'} en ${listName}: ${title}`);
 }
 
+/** Comenta una tarjeta que ya existe sin moverla. El título va sin el emoji de prioridad, como en `log`. */
+async function comment(creds, { title, repo, note }) {
+  const section = MVP_SECTIONS[repo];
+  if (!title || !note || !section) fail('Uso: comment --title "…" --repo frontend --note "…"');
+  const [labels, all] = await Promise.all([
+    trello(creds, 'GET', `/boards/${BOARD}/labels`, { limit: '100' }),
+    trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name,idLabels' }),
+  ]);
+  const label = matchLabel(labels, section);
+  const found = all.filter((c) => bare(c.name) === bare(title) && c.idLabels.includes(label?.id));
+  if (found.length !== 1) fail(`Encontré ${found.length} tarjetas "${title}" de ${repo}: tiene que ser una.`);
+  await trello(creds, 'POST', `/cards/${found[0].id}/actions/comments`, { text: note });
+  console.log(`✔ comentada: ${found[0].name}`);
+}
+
 /**
  * Escribe las descripciones de un archivo con secciones "## repo | título exacto". Solo pisa las que generó este
  * script (o las vacías): lo que escribió o editó el equipo no se toca.
@@ -391,6 +407,8 @@ if (cmd === 'parse') {
   else if (cmd === 'cards') await cards(creds, args.includes('--desc'));
   else if (cmd === 'log')
     await log(creds, { title: flag('--title'), list: flag('--list'), repo: flag('--repo'), note: flag('--note') });
+  else if (cmd === 'comment')
+    await comment(creds, { title: flag('--title'), repo: flag('--repo'), note: flag('--note') });
   else if (cmd === 'describe') await describe(creds, args[0], args.includes('--apply'));
   else if (cmd === 'rename') await rename(creds, ...args);
   else if (cmd === 'mvp') await mvp(creds, args.includes('--apply'));
