@@ -1,0 +1,55 @@
+{
+  // Servidores de Pelota Ya en la terminal de VS Code: Ctrl+Shift+P → "Tasks: Run Task" → elegir una.
+  // Cada una abre su propia terminal con los logs; se corta con Ctrl+C (o el tachito de la terminal).
+  // Claude no levanta servidores (hook .claude/hooks/servers-in-terminal.cjs): te pide que corras una de estas.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Pelota Ya: todo",
+      "detail": "API 3001 + web 3000 + panel 3002 + admin 3003 (npm run dev)",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "problemMatcher": [],
+      // Arranca sola al abrir la carpeta en VS Code (la primera vez pregunta si permitís tareas automáticas).
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": { "panel": "dedicated", "reveal": "always", "focus": false }
+    },
+    {
+      "label": "Pelota Ya: API",
+      "detail": "Solo la API en 3001",
+      "type": "shell",
+      "command": "npm run dev -- api",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always", "focus": false }
+    },
+    {
+      "label": "Pelota Ya: web del jugador",
+      "detail": "API 3001 + web del jugador 3000",
+      "type": "shell",
+      "command": "npm run dev -- api frontend",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always", "focus": false }
+    },
+    {
+      "label": "Pelota Ya: panel",
+      "detail": "API 3001 + panel del club 3002",
+      "type": "shell",
+      "command": "npm run dev -- api dashboard",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always", "focus": false }
+    },
+    {
+      "label": "Pelota Ya: admin",
+      "detail": "API 3001 + admin 3003",
+      "type": "shell",
+      "command": "npm run dev -- api admin",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always", "focus": false }
+    }
+  ]
+}
