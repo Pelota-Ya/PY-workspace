@@ -62,6 +62,8 @@
   --warning-ink: #3b2a00;        /* texto sobre --warning */
   --warning-soft: #fff6e3;
   --destructive-soft: #fdecea;
+  --destructive-ink: #a52a21;          /* texto rojo sobre --destructive-soft (6,2:1) */
+  --destructive-soft-border: #f5c9c4;
   /* Sobre fondo oscuro (barra en vivo, aviso de "Empezó") */
   --on-dark-muted: #c3d4c8;
   --on-dark-warning: #ffcb52;
