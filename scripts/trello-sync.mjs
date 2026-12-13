@@ -10,7 +10,7 @@
  *
  * Uso:
  *   node scripts/trello-sync.mjs info                          → listas y etiquetas del tablero
- *   node scripts/trello-sync.mjs cards                         → tarjetas de cada lista
+ *   node scripts/trello-sync.mjs cards [--desc] [--members]    → tarjetas de cada lista (--members: nombre del responsable)
  *   node scripts/trello-sync.mjs mvp [--apply]                  → ordena la columna MVP1 según MVP1.md
  *   node scripts/trello-sync.mjs sync --list "Pendientes"      → muestra qué crearía (no toca nada)
  *   node scripts/trello-sync.mjs sync --list "Pendientes" --apply  → crea las tarjetas
@@ -143,21 +143,23 @@ async function info(creds) {
 }
 
 /** Tarjetas abiertas por lista, en orden (solo lectura). */
-async function cards(creds, withDesc) {
-  const [lists, all] = await Promise.all([
+async function cards(creds, withDesc, withMembers) {
+  const [lists, all, members] = await Promise.all([
     trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
     trello(creds, 'GET', `/boards/${BOARD}/cards`, {
       filter: 'open',
       fields: 'name,desc,idList,pos,labels,badges,idMembers',
     }),
+    withMembers ? trello(creds, 'GET', `/boards/${BOARD}/members`) : [],
   ]);
+  const memberName = (id) => members.find((m) => m.id === id)?.fullName ?? id;
   for (const l of lists) {
     const own = all.filter((c) => c.idList === l.id).sort((a, b) => a.pos - b.pos);
     console.log(`
 ## ${l.name} (${own.length})`);
     for (const c of own) {
       const extra = [
-        c.idMembers.length && 'con responsable',
+        c.idMembers.length && (withMembers ? c.idMembers.map(memberName).join(' + ') : 'con responsable'),
         c.badges.comments && `${c.badges.comments} comentarios`,
         c.badges.checkItems && 'checklist',
       ].filter(Boolean);
@@ -404,7 +406,7 @@ if (cmd === 'parse') {
 } else {
   const creds = loadCreds();
   if (cmd === 'info') await info(creds);
-  else if (cmd === 'cards') await cards(creds, args.includes('--desc'));
+  else if (cmd === 'cards') await cards(creds, args.includes('--desc'), args.includes('--members'));
   else if (cmd === 'log')
     await log(creds, { title: flag('--title'), list: flag('--list'), repo: flag('--repo'), note: flag('--note') });
   else if (cmd === 'comment')
