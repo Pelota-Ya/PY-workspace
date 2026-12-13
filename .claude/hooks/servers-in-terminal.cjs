@@ -1,20 +1,26 @@
 #!/usr/bin/env node
 /**
- * PreToolUse hook (Bash): frena a Claude (y a sus subagentes) cuando intenta levantar un servidor que queda corriendo:
- * npm run dev, next dev/start, nest start, node dist/.../main, docker compose up sin -d, etc.
- * Regla del usuario: los servidores corren en la terminal de VS Code, donde ve los logs y los corta con Ctrl+C.
- * Claude le pide que los levante (tareas en .vscode/tasks.json) y espera. Exit code 2 = bloquear y explicarle a Claude.
+ * PreToolUse hook (Bash): frena a Claude (y a sus subagentes) cuando intenta levantar en primer plano un servidor que
+ * queda corriendo (npm run dev, next dev/start, nest start, node dist/.../main, docker compose up sin -d, etc.): la
+ * sesión quedaría colgada esperando un comando que no termina. En segundo plano (run_in_background) sí puede, con
+ * permiso del usuario (2026-12-13). Lo normal sigue siendo que el usuario los corra en la terminal de VS Code (tareas en
+ * .vscode/tasks.json). Exit code 2 = bloquear y explicarle a Claude.
  * Playwright no se frena: su webServer levanta y apaga los servidores dentro de la misma prueba.
  */
 let raw = '';
 process.stdin.on('data', (c) => (raw += c));
 process.stdin.on('end', () => {
   let cmd = '';
+  let background = false;
   try {
-    cmd = JSON.parse(raw)?.tool_input?.command ?? '';
+    const input = JSON.parse(raw)?.tool_input ?? {};
+    cmd = input.command ?? '';
+    background = input.run_in_background === true;
   } catch {
     process.exit(0);
   }
+  // En segundo plano no cuelga la sesión: Claude ve su salida y lo corta por su id.
+  if (background) process.exit(0);
   // Solo cuenta lo que se ejecuta: el comienzo de cada parte (separada por &&, ||, ;, | o salto de línea), sin las
   // variables de entorno de adelante. Así un grep, un echo o un commit que nombran "npm run dev" no se frenan.
   const SERVER = [
@@ -34,8 +40,8 @@ process.stdin.on('end', () => {
 
   process.stderr.write(
     [
-      'Servidor frenado: no lo levantes vos. El usuario los corre en la terminal de VS Code, donde ve los logs y los corta con Ctrl+C.',
-      'Pedile que lo levante y esperá a que te avise. Decile qué tarea correr (Ctrl+Shift+P → "Tasks: Run Task"):',
+      'Servidor frenado: en primer plano dejaría la sesión colgada. Si hace falta levantarlo, corrélo con run_in_background,',
+      'o pedile al usuario que lo levante en la terminal de VS Code (Ctrl+Shift+P → "Tasks: Run Task"):',
       '  "Pelota Ya: todo" (npm run dev) · "Pelota Ya: API" · "Pelota Ya: web del jugador" · "Pelota Ya: panel" · "Pelota Ya: admin"',
       'o el comando para pegar en una terminal: npm run dev -- <apps>.',
       'Para saber si ya está arriba: node scripts/qa/wait.mjs <apps>.',
