@@ -14,10 +14,10 @@ Que el panel del club use el tema del sistema (Windows, Android, iOS), claro u o
 - **Workspace:** rama `chore/dark-mode-docs`, con `pelota-ya-diseno/design-system/tokens.css`, su `README.md`, `PENDIENTES.md` y este archivo.
 
 ## Qué falta (pasos concretos, en orden)
-1. Resolver el conflicto del PR #84: `develop` borró `components/turn-timer/live-bar.tsx` y esta rama le cambia una línea. Hay que dejarlo borrado.
-2. Con `develop` ya unido, correr lint, tipos y tests, y volver a pasar el `ui-tester` por la agenda del día, la campanita y los cronómetros. Esas pantallas cambiaron en `develop` y no se probaron en oscuro.
-3. Esperar el CI en verde (incluye el build, que no se corrió en local).
-4. Mergear los dos PR y marcar la tarea como hecha en `PENDIENTES.md`.
+1. Confirmar que el CI del PR #84 esté en verde.
+2. Mergear los dos PR y marcar la tarea como hecha en `PENDIENTES.md`.
+
+`develop` ya está unida en `feat/dark-mode` (`fa4bd42`). `components/turn-timer/live-bar.tsx` quedó borrado, como en el PR #82. Después de unir, el `ui-tester` probó en los dos temas la agenda del día, la campanita y los cronómetros, sin problemas. E2E: 29 pasaron y 4 se saltean en compu a propósito.
 
 ## Decisiones tomadas y por qué
 - Solo CSS (`prefers-color-scheme`): sin JavaScript ni dependencias, y cambia sin recargar.
@@ -25,7 +25,7 @@ Que el panel del club use el tema del sistema (Windows, Android, iOS), claro u o
 - En el mapa de ocupación, lleno es más claro en oscuro. Por eso el texto dice "Más intenso, más lleno".
 
 ## Problemas abiertos / dudas para el usuario
-- No se probó en un celular real ni en Safari.
+- No se probó en un celular real ni en Safari, ni el cronómetro en estado "por terminar".
 - El `ui-tester` vio una vez 6 px de scroll horizontal a 375 px. No se pudo repetir.
 - El botón "Saltar el mapa" mide 36 px de alto, menos que los 44 de la regla. Ya era así.
 
@@ -42,4 +42,4 @@ A mano: con el panel abierto, cambiar el tema de Windows o del celular.
 ## Contexto que no está en el código (aprendizajes, gotchas)
 - El chequeo de textos cortados marca "Saltar el mapa": es una falsa alarma, está oculto hasta que recibe foco con Tab.
 - No correr `npm run build` del panel con `npm run dev` levantado: los dos escriben en `.next`.
-- En el Club QA de la base local quedaron datos de prueba: turno "QA Oscuro Uno" y bloqueo "Lluvia QA" (jueves 17/12), y turno fijo "QA Oscuro Fijo" (jueves 20:00).
+- En el Club QA de la base local quedaron datos de prueba: turno "QA Oscuro Uno" y bloqueo "Lluvia QA" (jueves 17/12), turno fijo "QA Oscuro Fijo" (jueves 20:00) y turno pasado "Ya Termino" (16/12 14:58).
