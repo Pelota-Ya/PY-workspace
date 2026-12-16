@@ -209,7 +209,8 @@ async function log(creds, { title, list: listName, repo, note }) {
   const list = lists.find((l) => l.name === listName);
   const label = matchLabel(labels, section);
   if (!list || !label) fail(`No encontré la lista "${listName}" o la etiqueta de ${repo}.`);
-  const found = all.filter((c) => bare(c.name) === title && c.idLabels.includes(label.id));
+  // Con o sin el emoji de prioridad: si no, no la encuentra y crea otra igual.
+  const found = all.filter((c) => bare(c.name) === bare(title) && c.idLabels.includes(label.id));
   if (found.length > 1) fail(`Hay ${found.length} tarjetas "${title}".`);
   if (found[0]?.idList === list.id) return console.log(`= ya estaba en ${listName}: ${title}`);
   const card = found[0]
