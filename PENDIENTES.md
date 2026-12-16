@@ -40,6 +40,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [x] 🟢 **E2E en cada repo.** Hecho el 2026-12-11 (PRs `feat/e2e` de API, web, panel y admin, mergeados). Cubre reserva, cancelación, 409, aprobación, freno al acaparamiento, clientes, canchas y precios, equipo, turnos fijos y alta y estado de clubes (lista en la skill `e2e-playwright`). Queda: confirmar que el secret `API_REPO_TOKEN` esté en PY-frontend y PY-admin (en PY-dashboard el E2E ya corre en verde) y renovar ese token antes de que venza.
 - [ ] 🟢 **Formularios que `npm run qa:campos` todavía no recorre:** panel → Club → Equipo → "Sumar encargado" (nombre, email, celular); panel → `/clave/<token>` "Elegí tu contraseña" (necesita generar un link en la prueba); admin → ficha del club → "Mandar link de contraseña" (motivo); admin → "Estado del club" (motivo y slug). El código del 2FA del admin queda afuera a propósito (cada prueba gasta intentos de login). Se agregan en la lista `FORMS` de `scripts/qa/campos.mjs`.
 - [ ] 🟢 **`npm run build` en un repo con `npm run dev` corriendo rompe el servidor de desarrollo:** comparten la carpeta `.next`. Para builds locales, usar otra carpeta (`distDir` por variable de entorno) o parar el dev antes. Si pasa, se arregla parando el dev, borrando `.next` y levantándolo de nuevo.
+- [ ] 🟢 **El panel en dev se cuelga con "Jest worker encountered 2 child process exceptions".** Pasó tres veces el 2026-12-15/16 (Next 15.5, Windows): las páginas con sesión responden 500 hasta reiniciar el `next dev`. Una de las veces fue después de borrar archivos con el servidor andando. Investigar la causa (memoria de los workers, el watcher de Windows o Turbopack en lugar de webpack) y dejar anotado cómo evitarlo. Está lista cuando se puede trabajar una sesión larga sin reiniciar el panel.
 
 ## pelota-ya-api
 
@@ -97,6 +98,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [x] 🔴 **ESLint en la API.** Hecho el 2026-12-05 (PY-backend#8): `eslint.config.mjs` con las reglas de `typescript-eslint` que usan los tipos, `npm run lint` y el paso Lint en CI.
 - [ ] 🟡 **Test del mapa de acceso** (`auth/tests/access-map.spec.ts`): lista cada ruta con quién puede entrar y falla si alguien abre o cierra una sin querer (skill `/endpoint-seguro`). Incluir las rutas nuevas del freno al acaparamiento: `settings/web-bookings` solo dueño y `customers/:id/trust` con `trust`/`reset` solo dueño (hoy se prueban a nivel de servicio, no por HTTP con un usuario staff).
 - [x] 🟡 **Dockerfile** para el deploy y que las migraciones corran en el pipeline (nunca a mano en producción). Hecho el 2026-12-08 (rama `chore/production-deploy`): el contenedor las corre antes de arrancar la API.
+- [ ] 🟢 **Mensaje confuso con un nombre largo en el turno manual.** Un nombre de más de 60 letras responde 400 "Ingresá el nombre del cliente.", cuando el nombre está y lo que pasa es que es demasiado largo. Separar el mensaje: "El nombre puede tener hasta N letras." (y mostrar el límite en el formulario del panel). Visto por el ui-tester el 2026-12-16.
 
 ## pelota-ya-frontend (jugador)
 
