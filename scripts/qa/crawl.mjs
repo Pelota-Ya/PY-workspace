@@ -50,6 +50,8 @@ const ROUTES = {
     ['agenda-semana-grande', `/${s.bigClub.id}/hoy?vista=semana`, true],
     ['agenda-mes', `/${s.club.id}/hoy?vista=mes`, true],
     ['agenda-mes-grande', `/${s.bigClub.id}/hoy?vista=mes`, true],
+    ['cronometros', `/${s.club.id}/cronometros`, true],
+    ['cronometros-grande', `/${s.bigClub.id}/cronometros`, true],
     ['notificaciones', `/${s.club.id}/hoy`, true, { open: /^Notificaciones/ }],
     ['turnos-fijos', `/${s.club.id}/turnos-fijos`, true],
     ['club', `/${s.club.id}/club`, true],
