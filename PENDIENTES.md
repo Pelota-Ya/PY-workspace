@@ -142,7 +142,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
   - Decidido: si se pisa con el siguiente turno se juega completo y el panel solo avisa; "Empezó" cuenta como "vino"; un turno pasado se sigue viendo hasta que empieza el siguiente o 30 min después.
 - [x] 🟢 **Avisos verdes del panel con poco contraste.** Hecho el 2026-12-13 (rama `fix/toast-contrast`), junto con "Contraste de los toasts del panel".
 - [ ] 🟢 **Aviso de arriba estirado un instante.** Si sale un aviso arriba mientras está el de "Empezó" abajo, durante la animación de entrada (~0,4 s) el de arriba se ve como una caja vacía alta. Opción: un segundo `Toaster` con `id` para los avisos de abajo.
-- [ ] 🟡 **Crear un botón desplegable para ver las notificaciones en el dashboard.** Hecho el 2026-12-16 en las ramas `feat/notification-bell` de la API y del panel, falta mergear. Plan en `docs/planes/2026-12-16-campana-notificaciones.md`. La API se publica antes que el panel.
+- [x] 🟡 **Crear un botón desplegable para ver las notificaciones en el dashboard.** Hecho el 2026-12-16 (PY-backend#59 y PY-dashboard#79). Plan en `docs/planes/2026-12-16-campana-notificaciones.md`. La API se publica antes que el panel.
 - [ ] 🟢 **Aviso con sonido cuando termina un turno.** Cuando el contador llega a cero, sonar por el parlante de la computadora y mostrar una notificación del sistema ("Cancha 2: terminó el turno"). Necesita permiso del navegador para notificar y el panel abierto. Va después del contador.
 - [x] 🔴 **Pulir el panel antes del piloto.** Hecho el 2026-12-05 (PY-dashboard#8):
   - En "Nuevo", el precio se precarga de la franja al elegir la hora, la cancha o el día, salvo que el encargado lo haya escrito a mano.
