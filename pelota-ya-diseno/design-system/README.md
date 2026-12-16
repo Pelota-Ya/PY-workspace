@@ -16,6 +16,10 @@ En [`tokens.css`](tokens.css). Los repos los copian en `app/globals.css`: no se 
 | Ocupado | `--slot-taken` + tachado + "Ocupado" | Nunca solo color |
 | Origen | `--source-web/manual/recurring/block` | Agenda del club (Web / Manual / Fijo / Bloqueo) |
 
+## Modo oscuro (solo el panel)
+
+Sigue el tema del sistema (`prefers-color-scheme`), sin selector. Los valores están en el bloque oscuro de `tokens.css`. `--primary` y `--destructive` se aclaran para leerse como texto: encima llevan siempre `--primary-foreground` / `--destructive-foreground`, nunca `text-white`.
+
 ## Tipografía
 
 - **Barlow Condensed** (600–800): títulos, horas, precios grandes. Las horas entran grandes en poco ancho.
