@@ -50,6 +50,7 @@ const ROUTES = {
     ['agenda-semana-grande', `/${s.bigClub.id}/hoy?vista=semana`, true],
     ['agenda-mes', `/${s.club.id}/hoy?vista=mes`, true],
     ['agenda-mes-grande', `/${s.bigClub.id}/hoy?vista=mes`, true],
+    ['notificaciones', `/${s.club.id}/hoy`, true, { open: /^Notificaciones/ }],
     ['turnos-fijos', `/${s.club.id}/turnos-fijos`, true],
     ['club', `/${s.club.id}/club`, true],
   ],
@@ -82,6 +83,12 @@ for (const app of targets) {
           await ctx.page.waitForLoadState('networkidle').catch(() => {});
           const rest = ctx.problems.filter((p) => !/404/.test(p));
           ctx.problems.splice(0, ctx.problems.length, ...rest);
+        }
+        if (opts?.open) {
+          await ctx.page
+            .getByRole('button', { name: opts.open })
+            .click()
+            .catch((e) => ctx.problems.push(`no abre ${name}: ${e.message}`));
         }
         const found = await audit(ctx, name, findings);
         console.log(`${app} · ${vp} · ${name}: ${found.length ? `${found.length} hallazgos` : 'ok'}`);
