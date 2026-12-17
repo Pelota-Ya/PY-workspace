@@ -61,6 +61,17 @@ Antes de empezar, `main` tiene que tener lo último: hacé el PR `develop` → `
 
   No hace falta `PORT`: Render lo pone solo y la API lo lee.
 
+  **Cobro a los clubes ("Mi plan" del panel).** Son opcionales: si faltan, la API arranca igual y el club ve "Todavía no cargamos los datos para pagar". Las que estén cargadas se validan al arrancar.
+
+  | Variable | Valor |
+  |---|---|
+  | `BILLING_PRICE` | precio mensual en pesos, solo números (ej. `25000`) |
+  | `BILLING_ALIAS` | alias de la cuenta del equipo (6 a 20 caracteres) |
+  | `BILLING_CBU` | CBU o CVU, 22 números |
+  | `BILLING_HOLDER` | titular de la cuenta, como lo ve quien transfiere |
+  | `BILLING_MP_LINK` | link de pago fijo de Mercado Pago, con `https://` (`mpago.la/…` o `mercadopago.com.ar/…`) |
+  | `BILLING_WHATSAPP` | WhatsApp para mandar el comprobante, con código de país y solo números (ej. `5492923123456`) |
+
 - *Health check path*: `/health`.
 - *Settings* → *Custom domain*: `api.pelotaya.com.ar`. En Cloudflare, el CNAME que te indique Render, **con la nube gris** (DNS only).
 - Si falta una variable o tiene un valor de prueba, la API no arranca y en los logs dice cuál es. Es a propósito.
