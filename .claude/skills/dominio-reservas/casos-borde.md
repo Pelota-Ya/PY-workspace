@@ -23,7 +23,7 @@ Cada ítem debería tener al menos un test en `pelota-ya-api` (unitario o de int
 
 ## Turnos fijos
 - [ ] Materializar dos veces seguidas → no duplica (idempotente).
-- [ ] Ocurrencia que choca con un bloqueo → no se crea, queda registrado el conflicto.
+- [ ] Ocurrencia tapada solo por un bloqueo → no se crea ni se registra conflicto (`blocked`); si se quita el bloqueo, se agenda. Si la tapa otra reserva → conflicto.
 - [ ] Turno fijo con `endsOn` → no genera después de esa fecha.
 - [ ] Desactivar turno fijo → cancela ocurrencias futuras, conserva las pasadas.
 

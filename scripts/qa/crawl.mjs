@@ -54,6 +54,8 @@ const ROUTES = {
     ['cronometros-grande', `/${s.bigClub.id}/cronometros`, true],
     ['notificaciones', `/${s.club.id}/hoy`, true, { open: /^Notificaciones/ }],
     ['turnos-fijos', `/${s.club.id}/turnos-fijos`, true],
+    ['resumen', `/${s.club.id}/resumen`, true],
+    ['resumen-grande', `/${s.bigClub.id}/resumen`, true],
     ['club', `/${s.club.id}/club`, true],
   ],
   admin: [
