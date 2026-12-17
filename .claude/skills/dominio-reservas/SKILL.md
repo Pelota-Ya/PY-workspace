@@ -64,7 +64,7 @@ Detalle con casos borde: ver [casos-borde.md](casos-borde.md).
 
 - `RecurringBooking`: `courtId`, `dayOfWeek`, `startTime` (local), `durationMinutes`, `customerId`, `startsOn`, `endsOn?`, `active`.
 - Un job diario (cron en la API) **materializa** reservas `source='recurring'` para las próximas `N` semanas (default 4). Es idempotente: clave única `(recurring_booking_id, starts_at)`.
-- Si una fecha choca (ya hay reserva/bloqueo), **no se pisa**: se registra el conflicto y se avisa al encargado en el panel.
+- Si una fecha choca con otra reserva, **no se pisa**: se registra el conflicto y se avisa al encargado en el panel. Si solo la tapa un bloqueo, no hay aviso: el panel la muestra como `blocked` y el job la reintenta cada noche (se agenda sola si el bloqueo se quita).
 - Cancelar *una* ocurrencia = cancelar esa `Booking`. Dar de baja el turno fijo = `active=false` + cancelar ocurrencias futuras.
 
 ## Cancelaciones
