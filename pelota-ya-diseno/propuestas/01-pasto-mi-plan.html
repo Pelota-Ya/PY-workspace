@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Pasto — Mi plan (4 versiones) — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<script src="../base/icons.js" defer></script>
+<style>
+/* Tokens Pasto (design-system/tokens.css). .dk = modo oscuro, como lo ve el dueño en la compu. */
+.app{--bg:#F5F6F0;--card:#fff;--ink:#14231A;--mute:#5E6B62;--line:#E1E5DB;--g:#0F7A3D;--gfg:#fff;--soft:#E9F5EC;--softfg:#0A5C2D;
+  --lime:#C8F25A;--limefg:#14231A;--warn:#E8A317;--warnsoft:#FFF6E3;--warnfg:#7A5200;--red:#C4372C;--redfg:#fff;--redsoft:#FDECEA;--redink:#A52A21;
+  --side:#14231A;--sidefg:#E8EFE9;--track:#E6EBE3;
+  font-family:Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.35}
+.app.dk{--bg:#0E1712;--card:#17231C;--ink:#E8EFE9;--mute:#A3B1A8;--line:#304037;--g:#4CC27D;--gfg:#08190F;--soft:#1A3826;--softfg:#A8E6BF;
+  --warnsoft:#33280F;--warnfg:#FFCB52;--red:#FF8A80;--redfg:#2D0805;--redsoft:#3D1C19;--redink:#FFB4AC;--side:#1C2A22;--track:#233029}
+.app h1,.app h2,.app .disp{font-family:"Barlow Condensed",sans-serif;margin:0;letter-spacing:.01em}
+.app p{margin:0}
+.app .mute{color:var(--mute)} .app .sm{font-size:13px} .app .xs{font-size:12px} .app .b{font-weight:700}
+.app .num{font-variant-numeric:tabular-nums}
+.app .body{flex:1;min-height:0;overflow:hidden;padding:4px 20px 90px;display:flex;flex-direction:column;gap:14px}
+.app .top h1{font-size:28px}
+.app .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.app .lbl{font:700 12px Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:6px 0 -6px}
+.app .pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font:700 13px Barlow;white-space:nowrap}
+.app .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.app .pill.ok{background:var(--soft);color:var(--softfg)}
+.app .pill.warn{background:var(--warnsoft);color:var(--warnfg)}
+.app .pill.bad{background:var(--redsoft);color:var(--redink)}
+.app .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;font:700 16px Barlow;border:0;width:100%;text-decoration:none}
+.app .btn.go{background:var(--g);color:var(--gfg)}
+.app .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.app .btn.red{background:var(--red);color:var(--redfg)}
+.app .btn.sm{height:44px;font-size:15px}
+.app .copy{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.app .copy:first-child{border-top:0}
+.app .copy .k{font-size:12px;color:var(--mute)} .app .copy .v{font-weight:700;word-break:break-all}
+.app .copy a{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 10px;border-radius:12px;color:var(--g);font-weight:700;font-size:14px;flex:none}
+.app .pay{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.app .pay:first-child{border-top:0}
+.app .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--softfg)}
+/* barra de abajo del celular */
+.app .tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px 26px;z-index:4}
+.app .tabs span{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px Barlow;color:var(--mute)}
+.app .tabs span.on{color:var(--g)}
+.app .tabs i{font-size:20px}
+/* compu: menú lateral + contenido en dos columnas (hoy queda todo en una columna angosta) */
+.app .side{width:220px;flex:none;background:var(--side);color:var(--sidefg);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.app .side .club{font:800 22px "Barlow Condensed";padding:0 8px 12px}
+.app .side a{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:12px;color:inherit;text-decoration:none;font-weight:600}
+.app .side a.on{background:var(--g);color:var(--gfg)}
+.app .side a.out{margin-top:auto}
+.app .dmain{flex:1;min-width:0;padding:28px 48px;overflow:hidden}
+.app .dmain h1{font-size:34px}
+.app .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;margin-top:16px;align-items:start}
+.app .stack{display:flex;flex-direction:column;gap:14px}
+
+/* ===== A · Abono: un número grande y una barra ===== */
+.a-hero .when{font:800 44px/1 "Barlow Condensed";margin-top:10px}
+.a-bar{position:relative;display:flex;gap:3px;height:12px;margin-top:16px}
+.a-bar span{border-radius:6px;height:100%}
+.a-bar .t{background:var(--soft);border:1.5px dashed var(--g)}
+.a-bar .p{background:var(--g)}
+.a-bar .now{position:absolute;top:-6px;width:3px;height:24px;border-radius:2px;background:var(--ink)}
+.a-leg{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--mute)}
+.a-leg b{color:var(--ink);display:block;font-size:13px}
+.a-price{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.a-price .amt{font:800 26px "Barlow Condensed"}
+.a-empty{display:flex;gap:12px;align-items:flex-start}
+
+/* ===== B · Temporada: lo pagado y lo que viene en una sola línea de tiempo ===== */
+.b-sum{display:flex;justify-content:space-between;align-items:flex-end}
+.b-sum .big{font:800 36px/1 "Barlow Condensed"}
+.tl{position:relative;padding-left:30px}
+.tl::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.tl .st{position:relative;padding:10px 0 14px}
+.tl .st::before{content:"";position:absolute;left:-26px;top:12px;width:16px;height:16px;border-radius:50%;background:var(--card);border:2.5px solid var(--line)}
+.tl .st.done::before{background:var(--g);border-color:var(--g)}
+.tl .st.trial::before{border-color:var(--g);border-style:dashed}
+.tl .st.next::before{border-color:var(--warn);background:var(--warnsoft)}
+.tl .st.late::before{border-color:var(--red);background:var(--red)}
+.tl .st.today::after{content:"Hoy";position:absolute;left:-30px;top:-10px;font:700 10px Barlow;color:var(--mute)}
+.tl .row1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tl .t{font:700 17px "Barlow Condensed"}
+.tl .next .box{margin-top:10px}
+.htl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
+.htl .m{border-radius:14px;padding:12px;border:1.5px solid var(--line);min-height:96px;display:flex;flex-direction:column;gap:4px}
+.htl .m.done{background:var(--soft);border-color:transparent;color:var(--softfg)}
+.htl .m.trial{border:1.5px dashed var(--g)}
+.htl .m.next{border-color:var(--warn);background:var(--warnsoft);color:var(--warnfg)}
+.htl .m .t{font:800 20px "Barlow Condensed"}
+.htl .m small{font-size:12px;opacity:.85}
+
+/* ===== C · Carnet: el plan como carnet de socio, los pagos como recibos ===== */
+.carnet{position:relative;overflow:hidden;border-radius:22px;padding:18px 20px;background:#0F7A3D;color:#fff;min-height:200px}
+.app.dk .carnet{background:#1A3826;border:1px solid #33614A}
+.carnet::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;border:2px solid rgba(255,255,255,.22);right:-70px;top:-40px}
+.carnet::after{content:"";position:absolute;top:0;bottom:0;right:40px;width:2px;background:rgba(255,255,255,.22)}
+.carnet .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.carnet .club{font:800 30px/1 "Barlow Condensed";margin-top:4px}
+.carnet .until{font:800 38px/1 "Barlow Condensed";margin-top:18px}
+.carnet .stamp{position:absolute;right:22px;bottom:22px;transform:rotate(-10deg);border:3px solid var(--lime);color:var(--lime);border-radius:10px;padding:4px 10px;font:800 22px/1 "Barlow Condensed";letter-spacing:.06em;z-index:1}
+.carnet .stamp.warn{border-color:#FFCB52;color:#FFCB52}
+.carnet .foot{display:flex;gap:18px;margin-top:16px;font-size:13px;opacity:.9}
+.carnet .foot b{display:block;font-size:15px;opacity:1}
+.rcpts{display:flex;flex-direction:column;gap:10px}
+.rcpt{position:relative;display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.rcpt .l{flex:1;padding:12px 14px;min-width:0}
+.rcpt .r{width:104px;flex:none;padding:12px 14px;border-left:2px dashed var(--line);display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
+.rcpt .r b{font:800 20px "Barlow Condensed"}
+.rcpt::before,.rcpt::after{content:"";position:absolute;right:97px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.rcpt::before{top:-8px} .rcpt::after{bottom:-8px}
+.rcpt.trial .r b{color:var(--g)}
+
+/* ===== D · Qué tengo que hacer: el estado y los pasos para quedar al día ===== */
+.d-state{border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.d-state.bad{background:var(--redsoft);color:var(--redink);border:1.5px solid var(--red)}
+.d-state.ok{background:var(--soft);color:var(--softfg)}
+.d-state .big{font:800 40px/1 "Barlow Condensed";margin-top:6px}
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0;padding-top:0}
+.step .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 17px "Barlow Condensed";background:var(--ink);color:var(--bg)}
+.step.dim .n{background:var(--track);color:var(--mute)}
+.step .t{font-weight:700}
+.d-mini{display:flex;justify-content:space-between;align-items:center}
+.d-calm{display:flex;gap:12px;align-items:center}
+
+.note{max-width:1480px;font-size:14px;color:#555;margin:6px 0 0;line-height:1.5}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Todas las propuestas</a>
+
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">01 ·</span> Pasto — Mi plan</h1>
+    <p class="concept">Cuatro formas de mostrarle al dueño hasta cuándo tiene Pelota Ya, cuánto paga y cómo pagar. La pantalla de hoy dice todo en una línea de texto ("Prueba gratis hasta el 17/01/2027 · pagado hasta el 17/02/2027"): hay que leerla dos veces para saber si hay que hacer algo.</p>
+    <dl>
+      <dt>Pregunta que responde</dt><dd>"¿Tengo que pagar algo? ¿Cuándo? ¿Cómo?" en un segundo, sin leer.</dd>
+      <dt>Lo que cambia en todas</dt><dd>La fecha clave grande · los días que faltan · el precio a la vista · un botón para pagar o para pedir los datos (hoy es un link chico) · en la compu, dos columnas en vez de una tira angosta.</dd>
+      <dt>Estados que se ven</dt><dd>Al día (prueba + un mes pagado), por vencer (5 días), vencido (hace 3 días) y sin datos para pagar cargados.</dd>
+      <dt>Datos</dt><dd>Club Los Aromos · $25.000 por mes · hoy 17/12/2026 · prueba hasta 17/01/2027 · pagado hasta 17/02/2027.</dd>
+    </dl>
+  </div>
+  <div>
+    <h3>Las cuatro</h3>
+    <ul class="pros">
+      <li><b>A · Abono:</b> la fecha hasta la que tenés el servicio, enorme, y una barra con la prueba y lo pagado. La más simple de construir.</li>
+      <li><b>B · Temporada:</b> una sola línea de tiempo con lo que pasó (prueba, pagos) y lo que viene (el próximo mes a pagar). Junta "estado" e "historial".</li>
+      <li><b>C · Carnet:</b> el plan como carnet de socio con sello "AL DÍA"; los pagos como recibos troquelados. La que más se recuerda.</li>
+      <li><b>D · Qué hago:</b> primero el estado, después los pasos numerados para pagar. Brilla cuando está vencido; al día casi desaparece.</li>
+    </ul>
+    <h3>Ojo</h3>
+    <ul class="cons">
+      <li>C usa verde lleno: en modo oscuro baja a verde apagado para no encandilar.</li>
+      <li>B y D muestran "el próximo mes a pagar": la API ya da <code>dueOn</code> y <code>price</code>, alcanza.</li>
+      <li>Ninguna necesita cambios en la API.</li>
+    </ul>
+  </div>
+</header>
+
+<!-- ================= A ================= -->
+<section class="canvas-section">
+  <h2>A · Abono <small>Un número grande y una barra. Lo demás, abajo.</small></h2>
+  <div class="frames">
+    <div class="frame"><div class="phone"><div class="screen app">
+      <div class="statusbar">10:24</div>
+      <div class="body">
+        <div class="top"><h1>Mi plan</h1></div>
+        <div class="card a-hero">
+          <span class="pill ok">Al día</span>
+          <p class="when num">17 feb 2027</p>
+          <p class="mute">Tenés Pelota Ya hasta ese día · <b style="color:var(--ink)">faltan 62 días</b></p>
+          <div class="a-bar"><span class="t" style="flex:31"></span><span class="p" style="flex:31"></span><i class="now" style="left:0"></i></div>
+          <div class="a-leg"><span><b>Prueba gratis</b>hasta 17/01</span><span style="text-align:right"><b>Pagado</b>18/01 al 17/02</span></div>
+          <div class="a-price"><span class="mute sm">Plan del club</span><span><span class="amt num">$25.000</span> <span class="mute sm">/ mes</span></span></div>
+        </div>
+        <p class="lbl">Cómo pagar</p>
+        <div class="card a-empty">
+          <span class="ico"><i data-i="info"></i></span>
+          <div style="flex:1">
+            <p class="b">Todavía no cargamos los datos para pagar</p>
+            <p class="sm mute">No tenés que pagar nada hasta el 17/02. Si querés adelantar, pedinos el alias.</p>
+            <a class="btn ghost sm" style="margin-top:10px" href="#"><i data-i="chat"></i> Pedir los datos por WhatsApp</a>
+          </div>
+        </div>
+        <p class="lbl">Pagos</p>
+        <div class="card" style="padding:4px 16px">
+          <div class="pay"><div><p class="b num">18/01 al 17/02/2027</p><p class="xs mute">Transferencia · pagado el 17/12/2026</p></div><p class="b num">$25.000</p></div>
+        </div>
+      </div>
+      <nav class="tabs"><span><i data-i="calendar"></i>Agenda</span><span><i data-i="repeat"></i>Fijos</span><span><i data-i="chart"></i>Resumen</span><span><i data-i="users"></i>Clientes</span><span class="on"><i data-i="menu"></i>Más</span></nav>
+      <div class="homebar"></div>
+    </div></div><p class="frame-label">A1 · Al día, sin datos para pagar <span>(el caso de la captura)</span></p></div>
+
+    <div class="frame"><div class="phone"><div class="screen app">
+      <div class="statusbar">10:24</div>
+      <div class="body">
+        <div class="top"><h1>Mi plan</h1></div>
+        <div class="card a-hero" style="border-color:var(--warn)">
+          <span class="pill warn">Vence en 5 días</span>
+          <p class="when num">17 feb 2027</p>
+          <p class="mute">Pagá antes de ese día para no cortar las reservas.</p>
+          <div class="a-bar"><span class="p" style="flex:31"></span><i class="now" style="left:84%"></i></div>
+          <div class="a-leg"><span><b>Pagado</b>18/01 al 17/02</span><span style="text-align:right"><b>Hoy</b>12/02</span></div>
+          <div class="a-price"><span class="mute sm">Próximo mes</span><span><span class="amt num">$25.000</span></span></div>
+        </div>
+        <p class="lbl">Cómo pagar</p>
+        <div class="card">
+          <a class="btn go" href="#">Pagar $25.000 con Mercado Pago <i data-i="link"></i></a>
+          <p class="sm mute" style="margin:12px 0 2px">O por transferencia:</p>
+          <div class="copy"><div><p class="k">Alias</p><p class="v">pelotaya.club</p></div><a href="#"><i data-i="copy"></i>Copiar</a></div>
+          <div class="copy"><div><p class="k">Titular</p><p class="v">Pelota Ya</p></div></div>
+          <a class="btn ghost sm" style="margin-top:6px" href="#"><i data-i="chat"></i> Mandar el comprobante</a>
+        </div>
+      </div>
+      <nav class="tabs"><span><i data-i="calendar"></i>Agenda</span><span><i data-i="repeat"></i>Fijos</span><span><i data-i="chart"></i>Resumen</span><span><i data-i="users"></i>Clientes</span><span class="on"><i data-i="menu"></i>Más</span></nav>
+      <div class="homebar"></div>
+    </div></div><p class="frame-label">A2 · Por vencer, con datos para pagar</p></div>
+
+    <div class="frame"><div class="desktop"><div class="screen app dk">
+      <aside class="side" data-side></aside>
+      <div class="dmain">
+        <h1>Mi plan</h1>
+        <div class="cols">
+          <div class="card a-hero" style="padding:22px">
+            <span class="pill ok">Al día</span>
+            <p class="when num" style="font-size:56px">17 feb 2027</p>
+            <p class="mute">Tenés Pelota Ya hasta ese día · <b style="color:var(--ink)">faltan 62 días</b></p>
+            <div class="a-bar"><span class="t" style="flex:31"></span><span class="p" style="flex:31"></span><i class="now" style="left:0"></i></div>
+            <div class="a-leg"><span><b>Prueba gratis</b>17/12/2026 al 17/01/2027</span><span style="text-align:right"><b>Pagado</b>18/01 al 17/02/2027</span></div>
+            <div class="a-price"><span class="mute sm">Plan del club</span><span><span class="amt num">$25.000</span> <span class="mute sm">/ mes</span></span></div>
+          </div>
+          <div class="stack">
+            <p class="lbl">Cómo pagar</p>
+            <div class="card a-empty">
+              <span class="ico"><i data-i="info"></i></span>
+              <div style="flex:1"><p class="b">Todavía no cargamos los datos para pagar</p><p class="sm mute">No tenés que pagar nada hasta el 17/02.</p>
+              <a class="btn ghost sm" style="margin-top:10px" href="#"><i data-i="chat"></i> Pedir los datos por WhatsApp</a></div>
+            </div>
+            <p class="lbl">Pagos</p>
+            <div class="card" style="padding:4px 16px">
+              <div class="pay"><div><p class="b num">18/01 al 17/02/2027</p><p class="xs mute">Transferencia · pagado el 17/12/2026</p></div><p class="b num">$25.000</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div><p class="frame-label">A3 · Compu, modo oscuro</p></div>
+  </div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="canvas-section">
+  <h2>B · Temporada <small>Lo pagado y lo que viene, en una misma línea.</small></h2>
+  <div class="frames">
+    <div class="frame"><div class="phone"><div class="screen app">
+      <div class="statusbar">10:24</div>
+      <div class="body">
+        <div class="top"><h1>Mi plan</h1></div>
+        <div class="card b-sum">
+          <div><p class="sm mute">Tenés Pelota Ya hasta el</p><p class="big num">17/02/2027</p></div>
+          <span class="pill ok">Faltan 62 días</span>
+        </div>
+        <div class="card tl">
+          <div class="st trial today"><div class="row1"><span class="t">Prueba gratis</span><span class="sm b" style="color:var(--g)">$0</span></div><p class="sm mute num">17/12/2026 al 17/01/2027 · en curso</p></div>
+          <div class="st done"><div class="row1"><span class="t">Primer mes</span><span class="sm b num">$25.000</span></div><p class="sm mute num">18/01 al 17/02/2027 · pagado el 17/12 por transferencia</p></div>
+          <div class="st next"><div class="row1"><span class="t">Próximo mes</span><span class="sm b num">$25.000</span></div><p class="sm mute num">18/02 al 17/03/2027 · pagalo antes del 17/02</p>
+            <div class="box"><p class="xs mute">Todavía no cargamos los datos para pagar.</p><a class="btn ghost sm" style="margin-top:8px" href="#"><i data-i="chat"></i> Pedir los datos</a></div>
+          </div>
+        </div>
+      </div>
+      <nav class="tabs"><span><i data-i="calendar"></i>Agenda</span><span><i data-i="repeat"></i>Fijos</span><span><i data-i="chart"></i>Resumen</span><span><i data-i="users"></i>Clientes</span><span class="on"><i data-i="menu"></i>Más</span></nav>
+      <div class="homebar"></div>
+    </div></div><p class="frame-label">B1 · Al día</p></div>
+
+    <div class="frame"><div class="phone"><div class="screen app">
+      <div class="statusbar">10:24</div>
+      <div class="body">
+        <div class="top"><h1>Mi plan</h1></div>
+        <div class="card b-sum" style="border-color:var(--warn)">
+          <div><p class="sm mute">Tenés Pelota Ya hasta el</p><p class="big num">17/02/2027</p></div>
+          <span class="pill warn">Faltan 5 días</span>
+        </div>
+        <div class="card tl">
+          <div class="st done"><div class="row1"><span class="t">Primer mes</span><span class="sm b num">$25.000</span></div><p class="sm mute num">18/01 al 17/02 · pagado</p></div>
+          <div class="st next today"><div class="row1"><span class="t">Próximo mes</span><span class="sm b num">$25.000</span></div><p class="sm mute num">18/02 al 17/03/2027 · pagalo antes del 17/02</p>
+            <div class="box">
+              <a class="btn go sm" href="#">Pagar con Mercado Pago <i data-i="link"></i></a>
+              <div class="copy" style="margin-top:6px;border-top:0"><div><p class="k">O transferí al alias</p><p class="v">pelotaya.club</p></div><a href="#"><i data-i="copy"></i>Copiar</a></div>
+              <a class="btn ghost sm" href="#"><i data-i="chat"></i> Mandar el comprobante</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="tabs"><span><i data-i="calendar"></i>Agenda</span><span><i data-i="repeat"></i>Fijos</span><span><i data-i="chart"></i>Resumen</span><span><i data-i="users"></i>Clientes</span><span class="on"><i data-i="menu"></i>Más</span></nav>
+      <div class="homebar"></div>
+    </div></div><p class="frame-label">B2 · Por vencer: el paso que sigue se abre solo</p></div>
+
+    <div class="frame"><div class="desktop"><div class="screen app dk">
+      <aside class="side" data-side></aside>
+      <div class="dmain">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end">
+          <div><h1>Mi plan</h1><p class="mute">Tenés Pelota Ya hasta el <b style="color:var(--ink)">17/02/2027</b> · $25.000 por mes</p></div>
+          <span class="pill ok">Faltan 62 días</span>
+        </div>
+        <div class="htl">
+          <div class="m trial"><small>17/12 al 17/01</small><span class="t">Prueba gratis</span><small>En curso · $0</small></div>
+          <div class="m done"><small>18/01 al 17/02</small><span class="t">Pagado</span><small>$25.000 · transferencia, 17/12</small></div>
+          <div class="m next"><small>18/02 al 17/03</small><span class="t">A pagar</span><small>$25.000 · antes del 17/02</small></div>
+          <div class="m"><small class="mute">18/03 al 17/04</small><span class="t mute">—</span></div>
+        </div>
+        <div class="cols" style="grid-template-columns:1fr 1fr">
+          <div class="stack"><p class="lbl">Cómo pagar</p>
+            <div class="card a-empty"><span class="ico"><i data-i="info"></i></span><div style="flex:1"><p class="b">Todavía no cargamos los datos para pagar</p><p class="sm mute">No tenés que pagar nada hasta el 17/02.</p><a class="btn ghost sm" style="margin-top:10px" href="#"><i data-i="chat"></i> Pedir los datos por WhatsApp</a></div></div>
+          </div>
+          <div class="stack"><p class="lbl">Pagos</p>
+            <div class="card" style="padding:4px 16px"><div class="pay"><div><p class="b num">18/01 al 17/02/2027</p><p class="xs mute">Transferencia · pagado el 17/12/2026</p></div><p class="b num">$25.000</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div></div><p class="frame-label">B3 · Compu, modo oscuro: la temporada de izquierda a derecha</p></div>
+  </div>
+</section>
+
+<!-- ================= C ================= -->
+<section class="canvas-section">
+  <h2>C · Carnet <small>El plan como carnet de socio; cada pago, un recibo.</small></h2>
+  <div class="frames">
+    <div class="frame"><div class="phone"><div class="screen app">
+      <div class="statusbar">10:24</div>
+      <div class="body">
+        <div class="top"><h1>Mi plan</h1></div>
+        <div class="carnet">
+          <p class="k">Pelota Ya · Plan del club</p>
+          <p class="club">Club Los Aromos</p>
+          <p class="k" style="margin-top:18px">Válido hasta</p>
+          <p class="until num" style="margin-top:2px">17/02/2027</p>
+          <div class="foot"><span>Precio<b class="num">$25.000/mes</b></span><span>Faltan<b class="num">62 días</b></span></div>
+          <span class="stamp">AL DÍA</span>
+        </div>
+        <p class="lbl">Recibos</p>
+        <div class="rcpts">
+          <div class="rcpt"><div class="l"><p class="b num">18/01 al 17/02/2027</p><p class="xs mute">Transferencia · 17/12/2026</p></div><div class="r"><b class="num">$25.000</b><span class="xs mute">pagado</span></div></div>
+          <div class="rcpt trial"><div class="l"><p class="b num">17/12 al 17/01/2027</p><p class="xs mute">Prueba gratis</p></div><div class="r"><b>Gratis</b><span class="xs mute">en curso</span></div></div>
+        </div>
+        <a class="btn ghost sm" href="#"><i data-i="chat"></i> Pedir los datos para pagar</a>
+      </div>
+      <nav class="tabs"><span><i data-i="calendar"></i>Agenda</span><span><i data-i="repeat"></i>Fijos</span><span><i data-i="chart"></i>Resumen</span><span><i data-i="users"></i>Clientes</span><span class="on"><i data-i="menu"></i>Más</span></nav>
+      <div class="homebar"></div>
+    </div></div><p class="frame-label">C1 · Al día</p></div>
+
+    <div class="frame"><div class="phone"><div class="screen app">
+      <div class="statusbar">10:24</div>
+      <div class="body">
+        <div class="top"><h1>Mi plan</h1></div>
+        <div class="carnet" style="min-height:0">
+          <p class="k">Pelota Ya · Plan del club</p>
+          <p class="club">Club Los Aromos</p>
+          <p class="k" style="margin-top:14px">Válido hasta</p>
+          <p class="until num" style="margin-top:2px">17/02/2027</p>
+          <span class="stamp warn" style="position:relative;right:auto;bottom:auto;display:inline-block;margin-top:14px;transform:rotate(-4deg)">VENCE EN 5 DÍAS</span>
+        </div>
+        <div class="card">
+          <p class="b">Renová el mes: <span class="num">$25.000</span></p>
+          <a class="btn go" style="margin-top:10px" href="#">Pagar con Mercado Pago <i data-i="link"></i></a>
+          <div class="copy" style="margin-top:6px"><div><p class="k">O transferí al alias</p><p class="v">pelotaya.club</p></div><a href="#"><i data-i="copy"></i>Copiar</a></div>
+          <a class="btn ghost sm" href="#"><i data-i="chat"></i> Mandar el comprobante</a>
+        </div>
+        <div class="rcpts">
+          <div class="rcpt"><div class="l"><p class="b num">18/01 al 17/02/2027</p><p class="xs mute">Transferencia · 17/12/2026</p></div><div class="r"><b class="num">$25.000</b><span class="xs mute">pagado</span></div></div>
+        </div>
+      </div>
+      <nav class="tabs"><span><i data-i="calendar"></i>Agenda</span><span><i data-i="repeat"></i>Fijos</span><span><i data-i="chart"></i>Resumen</span><span><i data-i="users"></i>Clientes</span><span class="on"><i data-i="menu"></i>Más</span></nav>
+      <div class="homebar"></div>
+    </div></div><p class="frame-label">C2 · Por vencer: el sello cambia y aparece cómo pagar</p></div>
+
+    <div class="frame"><div class="desktop"><div class="screen app dk">
+      <aside class="side" data-side></aside>
+      <div class="dmain">
+        <h1>Mi plan</h1>
+        <div class="cols" style="grid-template-columns:440px 1fr">
+          <div class="stack">
+            <div class="carnet">
+              <p class="k">Pelota Ya · Plan del club</p>
+              <p class="club">Club Los Aromos</p>
+              <p class="k" style="margin-top:18px">Válido hasta</p>
+              <p class="until num" style="margin-top:2px">17/02/2027</p>
+              <div class="foot"><span>Precio<b class="num">$25.000/mes</b></span><span>Faltan<b class="num">62 días</b></span></div>
+              <span class="stamp">AL DÍA</span>
+            </div>
+            <div class="card a-empty"><span class="ico"><i data-i="info"></i></span><div style="flex:1"><p class="b">Todavía no cargamos los datos para pagar</p><a class="btn ghost sm" style="margin-top:10px" href="#"><i data-i="chat"></i> Pedir los datos por WhatsApp</a></div></div>
+          </div>
+          <div class="stack">
+            <p class="lbl">Recibos</p>
+            <div class="rcpts">
+              <div class="rcpt"><div class="l"><p class="b num">18/01 al 17/02/2027</p><p class="xs mute">Transferencia · pagado el 17/12/2026</p></div><div class="r"><b class="num">$25.000</b><span class="xs mute">pagado</span></div></div>
+              <div class="rcpt trial"><div class="l"><p class="b num">17/12/2026 al 17/01/2027</p><p class="xs mute">Prueba gratis</p></div><div class="r"><b>Gratis</b><span class="xs mute">en curso</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div><p class="frame-label">C3 · Compu, modo oscuro: el carnet baja a verde apagado</p></div>
+  </div>
+</section>
+
+<!-- ================= D ================= -->
+<section class="canvas-section">
+  <h2>D · Qué hago <small>Primero el estado; si hay que pagar, los pasos numerados.</small></h2>
+  <div class="frames">
+    <div class="frame"><div class="phone"><div class="screen app">
+      <div class="statusbar">10:24</div>
+      <div class="body">
+        <div class="top"><h1>Mi plan</h1></div>
+        <div class="d-state bad">
+          <span class="b"><i data-i="alert"></i> Tu plan está vencido</span>
+          <p class="big num">Hace 3 días</p>
+          <p class="sm">Venció el 17/02/2027. Pagá el mes para que los jugadores puedan seguir reservando.</p>
+        </div>
+        <div class="card steps">
+          <div class="step"><span class="n">1</span><div><p class="t">Pagá $25.000</p><a class="btn red sm" style="margin-top:8px" href="#">Pagar con Mercado Pago <i data-i="link"></i></a>
+            <div class="copy" style="border-top:0"><div><p class="k">O transferí al alias</p><p class="v">pelotaya.club</p></div><a href="#"><i data-i="copy"></i>Copiar</a></div></div></div>
+          <div class="step"><span class="n">2</span><div><p class="t">Mandanos el comprobante</p><a class="btn ghost sm" style="margin-top:8px" href="#"><i data-i="chat"></i> Abrir WhatsApp</a></div></div>
+          <div class="step dim"><span class="n">3</span><div><p class="t">Listo</p><p class="sm mute">Lo marcamos en el día y este aviso desaparece.</p></div></div>
+        </div>
+      </div>
+      <nav class="tabs"><span><i data-i="calendar"></i>Agenda</span><span><i data-i="repeat"></i>Fijos</span><span><i data-i="chart"></i>Resumen</span><span><i data-i="users"></i>Clientes</span><span class="on"><i data-i="menu"></i>Más</span></nav>
+      <div class="homebar"></div>
+    </div></div><p class="frame-label">D1 · Vencido</p></div>
+
+    <div class="frame"><div class="phone"><div class="screen app">
+      <div class="statusbar">10:24</div>
+      <div class="body">
+        <div class="top"><h1>Mi plan</h1></div>
+        <div class="d-state ok">
+          <span class="b"><i data-i="checkc"></i> No tenés nada que pagar</span>
+          <p class="big num">Hasta el 17/02</p>
+          <p class="sm">Estás en la prueba gratis hasta el 17/01 y ya pagaste el mes siguiente.</p>
+        </div>
+        <div class="card d-mini"><span class="mute">Plan del club</span><span class="b num" style="font:800 24px 'Barlow Condensed'">$25.000 <span class="sm mute" style="font:500 13px Barlow">/ mes</span></span></div>
+        <div class="card d-calm"><span class="ico"><i data-i="bell"></i></span><p class="sm">Te avisamos acá y arriba del panel <b>7 días antes</b> de que venza.</p></div>
+        <p class="lbl">Pagos</p>
+        <div class="card" style="padding:4px 16px"><div class="pay"><div><p class="b num">18/01 al 17/02/2027</p><p class="xs mute">Transferencia · pagado el 17/12/2026</p></div><p class="b num">$25.000</p></div></div>
+        <p class="sm mute">¿Querés adelantar un pago? <a href="#" style="color:var(--g);font-weight:700">Pedinos los datos</a></p>
+      </div>
+      <nav class="tabs"><span><i data-i="calendar"></i>Agenda</span><span><i data-i="repeat"></i>Fijos</span><span><i data-i="chart"></i>Resumen</span><span><i data-i="users"></i>Clientes</span><span class="on"><i data-i="menu"></i>Más</span></nav>
+      <div class="homebar"></div>
+    </div></div><p class="frame-label">D2 · Al día: los pasos no aparecen</p></div>
+
+    <div class="frame"><div class="desktop"><div class="screen app dk">
+      <aside class="side" data-side></aside>
+      <div class="dmain">
+        <h1>Mi plan</h1>
+        <div class="cols">
+          <div class="stack">
+            <div class="d-state bad">
+              <span class="b"><i data-i="alert"></i> Tu plan está vencido</span>
+              <p class="big num">Hace 3 días</p>
+              <p class="sm">Venció el 17/02/2027. Pagá el mes para que los jugadores puedan seguir reservando.</p>
+            </div>
+            <div class="card steps">
+              <div class="step"><span class="n">1</span><div><p class="t">Pagá $25.000</p><div style="display:flex;gap:10px;margin-top:8px"><a class="btn red sm" href="#">Pagar con Mercado Pago <i data-i="link"></i></a></div>
+                <div class="copy" style="border-top:0"><div><p class="k">O transferí al alias</p><p class="v">pelotaya.club</p></div><a href="#"><i data-i="copy"></i>Copiar</a></div></div></div>
+              <div class="step"><span class="n">2</span><div><p class="t">Mandanos el comprobante</p><a class="btn ghost sm" style="margin-top:8px;width:auto;padding:0 16px;display:inline-flex" href="#"><i data-i="chat"></i> Abrir WhatsApp</a></div></div>
+              <div class="step dim"><span class="n">3</span><div><p class="t">Listo</p><p class="sm mute">Lo marcamos en el día y este aviso desaparece.</p></div></div>
+            </div>
+          </div>
+          <div class="stack">
+            <p class="lbl">Pagos</p>
+            <div class="card" style="padding:4px 16px">
+              <div class="pay"><div><p class="b num">18/01 al 17/02/2027</p><p class="xs mute">Transferencia · pagado el 17/12/2026</p></div><p class="b num">$25.000</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div><p class="frame-label">D3 · Compu, modo oscuro, vencido</p></div>
+  </div>
+</section>
+
+<script>
+// Menú lateral del panel, igual en las 4 compus.
+const items = [['calendar','Agenda'],['clock','Cronómetros'],['repeat','Turnos fijos'],['chart','Resumen'],['users','Clientes'],['settings','Club'],['money','Mi plan']];
+document.querySelectorAll('[data-side]').forEach((el) => {
+  el.innerHTML = '<p class="club">Club Los Aromos</p>' +
+    items.map(([i, t]) => `<a class="${t === 'Mi plan' ? 'on' : ''}"><i data-i="${i}"></i>${t}</a>`).join('') +
+    '<a class="out"><i data-i="logout"></i>Cerrar sesión</a>';
+});
+</script>
+</body>
+</html>
