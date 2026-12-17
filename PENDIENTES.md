@@ -123,7 +123,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🟡 **Cuenta del jugador sin registro.** La cuenta se crea sola con el nombre y el celular de la primera reserva, con un PIN de 6 dígitos al azar que se muestra en la confirmación y se puede cambiar desde la cuenta. Una cuenta por celular para todos los clubes. En "Mis turnos" el jugador ve sus turnos por jugar, su historial y sus turnos fijos, y cancela con la política del club. Si se olvida el PIN, el encargado genera uno nuevo desde el panel y se lo manda por WhatsApp. Toca API, web del jugador y panel. Plan en `docs/planes/2026-12-11-cuenta-jugador.md`. Cubre el pendiente "Mis turnos" de arriba. **Está lista cuando** un jugador reserva por primera vez, ve su PIN, entra desde otro celular con su número y su PIN, ve sus turnos de dos clubes y cancela uno.
 - [x] 🟡 **Captcha al reservar (Turnstile invisible) y estado "esperando confirmación del club".** Hecho el 2026-12-01 (PY-frontend#2).
 - [ ] 🟢 **CSP completa.** Hoy solo están `frame-ancestors`, `nosniff` y `Referrer-Policy`.
-- [ ] 🟢 **Métricas del embudo** (vio el club → eligió horario → reservó), sin datos personales.
+- [x] 🟢 **Métricas del embudo** (vio el club → eligió horario → reservó), sin datos personales. Programado el 2026-12-17: pantalla "Embudo" en el admin, con el porcentaje de cada paso por club. Se publica primero la API, después la web y por último el admin.
 - [ ] 🟢 **Fase 3:** buscador entre clubes con mapa.
 
 ## pelota-ya-dashboard (club)
@@ -144,7 +144,8 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
   - Dos vistas que cada dispositivo elige en Club: **Agenda con barra en vivo** y **Canchas** (una tarjeta por cancha, la más urgente primero). Desde el 2026-12-16 la vista Canchas es una sección propia del menú, **Cronómetros** (`/cronometros`), y el selector "Agenda | Canchas" ya no está. Desde el 2026-12-16 la barra en vivo y "Deslizá: empezaron" tampoco están en la Agenda: todo el contador vive en Cronómetros.
   - Decidido: si se pisa con el siguiente turno se juega completo y el panel solo avisa; "Empezó" cuenta como "vino"; un turno pasado se sigue viendo hasta que empieza el siguiente o 30 min después.
 - [x] 🟢 **Avisos verdes del panel con poco contraste.** Hecho el 2026-12-13 (rama `fix/toast-contrast`), junto con "Contraste de los toasts del panel".
-- [ ] 🟢 **Aviso de arriba estirado un instante.** Si sale un aviso arriba mientras está el de "Empezó" abajo, durante la animación de entrada (~0,4 s) el de arriba se ve como una caja vacía alta. Opción: un segundo `Toaster` con `id` para los avisos de abajo.
+- [x] 🟢 **Aviso de arriba estirado un instante.** Hecho el 2026-12-17 (rama `fix/stretched-top-toast`): pasaba con dos avisos arriba y uno abajo, porque sonner comparte las alturas dentro de un mismo `Toaster`. Los avisos de abajo van en un segundo `Toaster` (`toasterId: 'bottom'`).
+- [ ] 🟢 **Botón "Deshacer" de los avisos muy bajo.** Mide 66x24 px en el celular y la regla es 44 px de alto. Es el botón de acción de sonner: agrandarlo desde `app/globals.css`.
 - [x] 🟡 **Crear un botón desplegable para ver las notificaciones en el dashboard.** Hecho el 2026-12-16 (PY-backend#59 y PY-dashboard#79). Plan en `docs/planes/2026-12-16-campana-notificaciones.md`. La API se publica antes que el panel.
 - [ ] 🟢 **Aviso con sonido cuando termina un turno.** Cuando el contador llega a cero, sonar por el parlante de la computadora y mostrar una notificación del sistema ("Cancha 2: terminó el turno"). Necesita permiso del navegador para notificar y el panel abierto. Va después del contador.
 - [x] 🔴 **Pulir el panel antes del piloto.** Hecho el 2026-12-05 (PY-dashboard#8):
