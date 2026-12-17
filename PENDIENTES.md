@@ -123,7 +123,7 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 - [ ] 🟡 **Cuenta del jugador sin registro.** La cuenta se crea sola con el nombre y el celular de la primera reserva, con un PIN de 6 dígitos al azar que se muestra en la confirmación y se puede cambiar desde la cuenta. Una cuenta por celular para todos los clubes. En "Mis turnos" el jugador ve sus turnos por jugar, su historial y sus turnos fijos, y cancela con la política del club. Si se olvida el PIN, el encargado genera uno nuevo desde el panel y se lo manda por WhatsApp. Toca API, web del jugador y panel. Plan en `docs/planes/2026-12-11-cuenta-jugador.md`. Cubre el pendiente "Mis turnos" de arriba. **Está lista cuando** un jugador reserva por primera vez, ve su PIN, entra desde otro celular con su número y su PIN, ve sus turnos de dos clubes y cancela uno.
 - [x] 🟡 **Captcha al reservar (Turnstile invisible) y estado "esperando confirmación del club".** Hecho el 2026-12-01 (PY-frontend#2).
 - [ ] 🟢 **CSP completa.** Hoy solo están `frame-ancestors`, `nosniff` y `Referrer-Policy`.
-- [ ] 🟢 **Métricas del embudo** (vio el club → eligió horario → reservó), sin datos personales.
+- [x] 🟢 **Métricas del embudo** (vio el club → eligió horario → reservó), sin datos personales. Programado el 2026-12-17: pantalla "Embudo" en el admin, con el porcentaje de cada paso por club. Se publica primero la API, después la web y por último el admin.
 - [ ] 🟢 **Fase 3:** buscador entre clubes con mapa.
 
 ## pelota-ya-dashboard (club)
