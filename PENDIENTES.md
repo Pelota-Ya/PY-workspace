@@ -128,6 +128,27 @@ Lista viva de lo que falta, por repo. Al terminar algo, marcalo `[x]` y anotá l
 
 ## pelota-ya-dashboard (club)
 
+- [ ] 🟡 **Cobro de cada turno: pagado, a medias o pendiente.** Toca API y panel (la API va primero). Agregado el 2026-12-17.
+  **El problema.** Cuando termina un turno, el club tiene que cobrar la cancha y hoy no tiene dónde anotar si se cobró. Pasan dos cosas distintas:
+  - **Pagan todo al toque:** la cancha sale $40.000, alguien pone los $40.000 (en efectivo o por transferencia) y listo, el turno queda pagado.
+  - **No pagan de una:** se quedan a tomar una cerveza o a mirar el partido siguiente, y van pagando de a uno o de a varios, o se van sin pagar todos. De un turno de fútbol 5 (10 jugadores) puede pasar que paguen 6 y falten 4.
+  Hoy el encargado lo lleva de memoria o en un papel, y se le escapa plata: no sabe qué turnos de la noche quedaron sin cobrar ni cuánto le falta de cada uno. Es plata del club, así que es de lo que más le importa.
+  **Qué tiene que poder hacer el encargado (desde el celular, en segundos):**
+  - Ver de cada turno si está **Pagado**, **Pagó una parte** o **Sin pagar**, cuánto se cobró y cuánto falta.
+  - Saber **cuántos jugadores pagaron y cuántos no** ("6 de 10 pagaron, faltan $16.000").
+  - Anotar un pago en dos toques: "Pagaron todo" o "Pagaron N jugadores", con el medio (efectivo o transferencia).
+  - Ver todos los **cobros pendientes** juntos (los de hoy y los que quedaron de días anteriores) y la plata que falta en total.
+  - Anular un pago anotado por error.
+  **Sugerencia de cómo resolverlo:**
+  - **Base de datos:** usar ya la tabla `payments` del modelo (la que estaba pensada para la seña de Mercado Pago de la fase 2), así la seña después entra en la misma tabla sin otra migración grande. Cada fila: reserva, monto (pesos enteros), medio (`cash`, `transfer`; después `mercadopago`), cuántos jugadores cubre, quién lo anotó, fecha y si está anulado. En `bookings`, una columna `players` (cuántos juegan) con un valor por defecto según el deporte de la cancha (fútbol 5 = 10, fútbol 7 = 14, pádel y tenis dobles = 4) que el encargado puede cambiar.
+  - **Estado del cobro calculado, no guardado:** suma de pagos no anulados contra `bookings.price`. 0 = sin pagar, menos que el precio = pagó una parte, igual o más = pagado. Así nunca queda desfasado.
+  - **Parte de cada jugador:** precio dividido jugadores, redondeado hacia arriba a $100 ($40.000 / 10 = $4.000). "Pagaron 3" anota 3 partes; el último pago completa lo que falte para que no queden pesos sueltos por el redondeo. También se puede anotar un monto libre (alguien pagó por otro, o pagaron $5.000 de más).
+  - **API:** `POST /clubs/:clubId/bookings/:id/payments` (anotar), `DELETE …/payments/:paymentId` (anular, no borrar), y en la vista del panel cada reserva trae `paidAmount`, `paidPlayers` y `paymentStatus`. Un `GET` de pendientes del club con filtro por fecha. Solo `owner` y `staff` del club; no lo ve el jugador.
+  - **Panel:** cuando un turno termina (en Cronómetros y en el detalle del turno de la Agenda) aparece "¿Cobraste?" con tres botones: **Pagaron todo**, **Pagaron algunos** (contador de jugadores con − y +, y el monto que da) y **Después**. En la tarjeta de la agenda, una marca chica del estado (pagado, parte, sin pagar). Una sección o aviso en la campana con **Cobros pendientes** y el total que falta.
+  - **Qué no se cobra:** bloqueos, turnos cancelados y "no vino" (eso último lo decide el club; por defecto no aparece como deuda).
+  - **Turnos fijos:** cada turno que se genera se cobra por separado, como cualquier otro.
+  **Tests que tiene que tener:** cálculo del estado con pagos parciales y anulados, redondeo de la parte de cada jugador y que el último pago cierre exacto, que no se pueda anotar un pago en un bloqueo ni en otro club.
+  **Fuera de esta tarea:** cobro online o seña con Mercado Pago (fase 2), deuda acumulada por jugador ("te quedaron debiendo de la semana pasada"), extras del turno (pelotas, paletas, bebidas) y caja del día o reporte de cobros (puede ir en métricas después).
 - [x] 🟡 **Borrar una cancha.** En revisión el 2026-12-08 (PY-backend#20 y PY-dashboard#19). Lo decidió el dueño: se borra de verdad y no hay Deshacer. Con la cancha se van sus horarios, todos sus turnos (jugados y por jugar), los bloqueos y los turnos fijos. Antes de confirmar, el panel muestra todo lo que se pierde. Después de borrar, ofrece avisarle por WhatsApp a cada jugador que tenía turno. Los jugadores no pierden su nivel de confianza, porque sus "vino" y "no vino" se guardan en `customer_outcomes`. En el mismo PR del panel entraron cuatro cambios más:
   - En el celular, las hojas ocupan toda la pantalla.
   - El botón "Atrás" cierra la hoja abierta.

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Pasto — Inicio de los cronómetros — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<script src="../base/icons.js" defer></script>
+<style>
+/* Tokens de design-system/tokens.css (modo claro) */
+.app{--bg:#F5F6F0;--card:#fff;--ink:#14231A;--mute:#5E6B62;--muted:#EEEFEA;--line:#E1E5DB;--g:#0F7A3D;--gd:#0A5C2D;--soft:#E9F5EC;--softb:#CFE6D6;--lime:#C8F25A;
+  --warn:#E8A317;--warnbg:#FFF6E3;--warnfg:#7A5200;--red:#C4372C;--redbg:#FDECEA;--redink:#A52A21;--redb:#F5C9C4;
+  --rec:#5B3BB5;--recbg:#EEE6FF;--web:#1F5FBF;--man:#8A5A00;
+  font-family:Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.35}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.app h1,.app h2,.app .disp{font-family:"Barlow Condensed",sans-serif}
+.app h1{font-size:28px;line-height:1.1} .app h2{font-size:25px;line-height:1.1}
+.app .mute{color:var(--mute)} .app .sm{font-size:13px} .app .num,.app b{font-variant-numeric:tabular-nums}
+.app .top{padding:4px 20px 8px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.app .bell{position:relative;width:44px;height:44px;display:grid;place-items:center;font-size:18px}
+.app .bell em{position:absolute;top:2px;right:2px;min-width:20px;height:20px;border-radius:99px;background:var(--red);color:#fff;font:700 12px/20px Barlow;text-align:center}
+.app .body{flex:1;min-height:0;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;gap:8px}
+.app .lbl{font-weight:700;font-size:13px;color:var(--mute);margin-top:4px;display:flex;justify-content:space-between}
+.app .tabs{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding:8px 4px 26px}
+.app .tabs span{flex:1;text-align:center;font-size:11px;font-weight:600;color:var(--mute)}
+.app .tabs span .ic{display:block;margin:0 auto 2px;width:56px;height:30px;padding:5px 0;border-radius:99px}
+.app .tabs .on{color:var(--g)} .app .tabs .on .ic{background:var(--soft)}
+/* botones */
+.app .btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 15px Barlow;padding:0 12px;width:100%}
+.app .btn.go{background:var(--g);border-color:var(--g);color:#fff} .app .btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.app .btn.big{min-height:60px;font-size:17px;justify-content:space-between;padding:0 16px}
+.app .btn.flat{border-color:transparent;background:transparent;color:var(--mute)}
+.app .btn.mini{min-height:44px;width:auto;font-size:14px}
+.app .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.app .link{display:flex;align-items:center;min-height:44px;color:var(--g);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.app .mk{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+/* hoja */
+.app .scrim{position:absolute;inset:0;background:rgba(20,35,26,.5);z-index:5}
+.app .sheet{position:absolute;left:0;right:0;bottom:0;z-index:45;background:#fff;border-radius:22px 22px 0 0;padding:16px 20px 34px;display:flex;flex-direction:column;gap:12px}
+.app .sheet .sh{display:flex;justify-content:space-between;align-items:flex-start}
+.app .sheet .sh>.ic{width:24px;height:24px;margin:4px}
+.app .toast{position:absolute;left:12px;right:12px;bottom:92px;z-index:44;background:var(--ink);color:#fff;border-radius:16px;padding:8px 8px 8px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.app .toast b{color:var(--lime);min-height:44px;display:flex;align-items:center;padding:0 10px}
+.app .seg{display:flex;background:#E6E9E1;border-radius:14px;padding:4px;flex:none}
+.app .seg span{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;font-weight:700;color:#4d5951}
+.app .seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.app .note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
+/* desktop */
+.side{width:224px;background:var(--ink);color:#dde6df;padding:16px;display:flex;flex-direction:column;gap:4px;font-weight:600;flex:none}
+.side b{font:700 20px "Barlow Condensed";color:#fff;padding:0 8px 12px} .side span{padding:10px 12px;border-radius:12px;display:flex;gap:10px;align-items:center} .side .on{background:var(--g);color:#fff}
+.side .out{margin-top:auto}
+.desk{flex:1;min-width:0;padding:20px 20px 24px;display:flex;flex-direction:column;gap:10px}
+.desk .hd{display:flex;align-items:center;gap:6px} .desk .hd h1{font-size:26px} .desk .hd .bell{background:#fff;border:1px solid var(--line);border-radius:50%}
+.desk .cp{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:99px;background:#fff;padding:0 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.desk .cp.on{background:var(--ink);color:#fff} .desk .cp.go{background:var(--g);color:#fff;font-weight:700} .desk .cp.due{background:var(--redbg);border-color:var(--redb);color:var(--redink);font-weight:700}
+.vs{width:100%;max-width:1480px;background:#fff;border-radius:16px;border-collapse:collapse;font-size:14px;line-height:1.45} .vs td,.vs th{padding:11px 14px;text-align:left;border-bottom:1px solid #eee;vertical-align:top}
+.lead{max-width:860px;margin:-8px 0 20px;color:#444;line-height:1.5}
+@media(max-width:900px){body.canvas{padding:20px 12px 60px}.canvas-head{grid-template-columns:1fr;padding:20px}.vsbox{overflow-x:auto}.vs{min-width:820px}}
+/* tarjeta de cancha (igual a court-tile.tsx) */
+.app .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.app .tile{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.app .tile>b{font-size:15px;line-height:1.2} .app .tile.w{border-color:var(--warn)}
+.app .ch{align-self:flex-start;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:700;background:var(--soft);color:var(--g)} .app .ch.w{background:var(--warn);color:#2b1d00} .app .ch.q{background:var(--muted);color:var(--mute)}
+.app .ring{--c:var(--g);width:80px;height:80px;border-radius:50%;margin:2px auto;display:grid;place-items:center;font:800 26px "Barlow Condensed";background:radial-gradient(closest-side,#fff 80%,transparent 82%),conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}
+.app .ring.w{--c:var(--warn);color:var(--warnfg)} .app .ring.q{font-size:20px}
+.app .tile .h{font-size:12px;font-weight:600;color:var(--mute);text-align:center} .app .tile .n{font-size:13px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .tile .ov{background:var(--warnbg);color:var(--warnfg);border-radius:6px;font-size:12px;text-align:center;padding:3px}
+.app .tile .ft{margin-top:auto;border-top:1px dashed var(--line);padding-top:6px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:4px} .app .ft span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .app .ft b{color:var(--ink)}
+.app .tile .btn{min-height:44px}
+.app .fl{display:flex;gap:6px;flex:none} .app .fl span{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;display:flex;align-items:center} .app .fl .on{background:var(--ink);color:#fff}
+/* configuración */
+.app .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;flex:none}
+.app .sec{font-weight:700;font-size:15px;margin-top:10px!important;flex:none}
+.app .op{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:24px 1fr;gap:4px 12px;flex:none} .app .op.on{border-color:var(--g);background:var(--soft);box-shadow:0 0 0 1px var(--g)}
+.app .op>:not(.rd){grid-column:2} .app .op>b{font-size:17px;grid-row:1}
+.app .rd{width:24px;height:24px;border-radius:50%;border:2px solid #7d8a82;background:#fff;grid-row:1} .app .on>.rd{border:7px solid var(--g)}
+.app .tl{display:grid;grid-template-columns:var(--w) 1fr;margin-top:8px;font-size:12px;font-weight:700} .app .tl i{font-style:normal;height:30px;display:flex;align-items:center;padding:0 8px;background:var(--g);color:#fff;border-radius:0 8px 8px 0;gap:5px;white-space:nowrap} .app .tl i.wt{background:repeating-linear-gradient(135deg,#fff 0 6px,#e9ece4 6px 12px);color:#43504a;border:1px solid #c5ccc0;border-right:0;border-radius:8px 0 0 8px} .app .tl i.full{border-radius:8px;grid-column:1/-1} .app .tl small{font-size:12px;font-weight:600;color:var(--mute);margin-top:3px}
+.app .scale{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} .app .scale span{min-height:60px;border:1.5px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;text-align:center;line-height:1.1} .app .scale small{font-size:12px;font-weight:500;color:var(--mute)} .app .scale .on{border-color:var(--g);background:var(--soft);box-shadow:0 0 0 1px var(--g)} .app .scale .all{grid-column:1/-1;min-height:48px}
+.app .cr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)} .app .cr:first-child{border-top:0}
+.app .cr .seg{width:176px} .app .cr .seg span{font-size:14px;white-space:nowrap}
+.app .mode{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--softb);border-radius:14px;padding:4px 6px 4px 12px;min-height:54px;flex:none} .app .mode.q{background:#fff;border-color:var(--line)} .app .mode>div{flex:1} .app .mode .ic{color:var(--g);flex:none}
+.app .row2{display:flex;justify-content:space-between;align-items:center;min-height:48px;gap:10px}
+.desk .wrap{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px} .desk .ops{display:grid;grid-template-columns:1fr 1fr;gap:10px} .desk .tiles{grid-template-columns:repeat(5,1fr)}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Todas las propuestas</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">01 ·</span> Pasto — cómo empiezan los cronómetros</h1>
+    <p class="concept">Cuatro formas de que el club elija si el contador arranca solo a la hora del turno o si lo marca alguien con "Empezó". Cambia <b>dónde</b> se elige y <b>cuánto</b> se puede ajustar.</p>
+    <dl>
+      <dt>A · Dos opciones</dt><dd>Solos o a mano, en Club. Cada una dibuja lo que va a pasar.</dd>
+      <dt>B · Con espera</dt><dd>Elegís cuántos minutos esperar antes de que arranque solo.</dd>
+      <dt>C · Por cancha</dt><dd>Cada cancha con su forma: pádel solo, fútbol a mano.</dd>
+      <dt>D · Desde Cronómetros</dt><dd>Se ve y se cambia en la misma pantalla donde se usa.</dd>
+    </dl>
+  </div>
+  <div>
+    <h3>El ejemplo, igual en las cuatro</h3>
+    <ul class="pros"><li>Club Los Aromos, martes 2/12, 21:34. A las 21:30 empezaban Rodrigo Paz (Cancha 2) y Diego Sosa (Cancha 4), y nadie tocó nada.</li></ul>
+    <h3>Igual en todas</h3>
+    <ul class="pros"><li>Cuando arranca solo, cuenta desde la hora reservada. El turno termina a horario.</li><li>Que arranque solo no quiere decir que vinieron: se puede marcar "No vino" y mover el turno.</li><li>Si empezaron tarde, se corrige en dos toques.</li><li>Lo cambia el dueño. El encargado ve cómo está.</li><li>Los clubes que ya usan el panel siguen a mano hasta que lo cambien.</li></ul>
+  </div>
+</header>
+
+<main id="out"></main>
+
+<script>
+// Maqueta estática: este script solo repite los marcos y las tarjetas, no tiene lógica de la app.
+const ic = (n) => `<i data-i="${n}"></i>`;
+const TABS = [['calendar','Agenda'],['clock','Crono'],['repeat','Fijos'],['chart','Resumen'],['users','Clientes'],['settings','Club']];
+const tabs = (on) => `<div class="tabs">${TABS.map(([i,t])=>`<span class="${t===on?'on':''}">${ic(i)}${t}</span>`).join('')}</div>`;
+const top_ = (t) => `<div class="top"><h1>${t}</h1><span class="bell">${ic('bell')}</span></div>`;
+const phone = (label, note, html) => `<div class="frame"><div class="phone"><div class="screen app"><div class="statusbar">21:34</div>${html}<div class="homebar"></div></div></div><p class="frame-label">${label} <span>— ${note}</span></p></div>`;
+const section = (title, small, lead, frames) => `<section class="canvas-section"><h2>${title}<small>${small}</small></h2><p class="lead">${lead}</p><div class="frames">${frames.join('')}</div></section>`;
+const sheet = (title, sub, html) => `<div class="scrim"></div><div class="sheet"><div class="sh"><div><h2>${title}</h2><p class="mute">${sub}</p></div>${ic('x')}</div>${html}</div>`;
+const toast = (t, b='Deshacer') => `<div class="toast"><span>${t}</span><b>${b}</b></div>`;
+
+// Tarjeta: [cancha, chip, clase, anillo, %, hora, cliente, extra, sigue]
+const tile = ([c,chip,k,r,p,h,n,x,f]) => `<div class="tile ${k==='w'?'w':''}"><b>${c}</b><span class="ch ${k}">${chip}</span>${r?`<div class="ring ${k}" style="--p:${p}">${r}</div><p class="h">${h}</p><p class="n">${n}</p>`:'<p class="sm mute tc" style="margin:auto">Sin turno ahora</p>'}${x}<p class="ft"><span>Sigue</span><span>${f}</span></p></div>`;
+const EMP = `<span class="btn go">${ic('play')}Empezó</span>`;
+const C1 = ['Cancha 1','En juego','',"26'",57,'hasta 22:00','Martín Gómez','','<b>22:00</b> Carla Medina'];
+const C3 = ['Cancha 3','En juego','',"26'",71,'hasta 22:00','Lucía Fernández','','nada más hoy'];
+const C5 = ['Cancha 5','Libre','q','',0,'','','','<b>22:00</b> Sofía Ruiz'];
+const solo = (c,l,p,h,n) => [c,'En juego','',`${l}'`,p,`hasta ${h}`,n,'','nada más hoy'];
+const late = (c,n) => [c,'Atrasado','w',"+4'",0,'era 21:30',n,EMP,'nada más hoy'];
+const wait = (c,n) => [c,'Por empezar','q',"6'",0,'arranca solo 21:40',n,EMP,'nada más hoy'];
+const AUTO = [C1, solo('Cancha 2',56,7,'22:30','Rodrigo Paz'), C3, solo('Cancha 4',86,4,'23:00','Diego Sosa'), C5];
+const MANO = [C1, late('Cancha 2','Rodrigo Paz'), C3, late('Cancha 4','Diego Sosa'), C5];
+const ESPERA = [C1, wait('Cancha 2','Rodrigo Paz'), C3, wait('Cancha 4','Diego Sosa'), C5];
+const MIXTO = [C1, late('Cancha 2','Rodrigo Paz'), C3, AUTO[3], C5];
+const filters = (a,b) => `<div class="fl"><span class="on">Todas 5</span><span>En juego ${a}</span><span>Por empezar ${b}</span></div>`;
+const crono = (rows, head='', over='') => `${top_('Cronómetros')}<div class="body">${head}${rows===AUTO?filters(4,0):rows===MIXTO?filters(3,1):filters(2,2)}<div class="tiles">${rows.map(tile).join('')}</div></div>${tabs('Crono')}${over}`;
+
+const LINK = `<div class="card"><p class="sm mute">Link para WhatsApp</p><b>pelotaya.com.ar/los-aromos</b></div>`;
+const WEB = `<p class="sec">Reservas por la web</p><div class="card"><b>Que los jugadores elijan la cancha</b><p class="sm mute">Si no, reservan deporte y horario, y el sistema los pone en la primera cancha libre.</p></div>`;
+const club = (inner, over='') => `${top_('Tu club')}<div class="body">${LINK}<p class="sec">Cronómetros</p>${inner}${WEB}</div>${tabs('Club')}${over}`;
+const OP1 = (on) => `<div class="op ${on?'on':''}"><span class="rd"></span><b>Empiezan solos</b><p class="sm mute">A la hora del turno, sin tocar nada.</p><div class="tl" style="--w:30%"><i class="full">${ic('play')}Contando</i><small>21:30</small><small class="tr">22:30</small></div></div>`;
+const OP2 = (on) => `<div class="op ${on?'on':''}"><span class="rd"></span><b>Los marco a mano</b><p class="sm mute">Esperan a que alguien toque "Empezó".</p><div class="tl" style="--w:34%"><i class="wt">Espera</i><i>${ic('play')}Contando</i><small>21:30</small><small style="display:flex;justify-content:space-between"><span>21:38</span><span>22:38</span></small></div></div>`;
+
+const A = section('A · Dos opciones','lo que pide la tarea, tal cual','Dos tarjetas en Club. El dibujo muestra la diferencia que importa: a mano, el contador se corre con la demora; solo, termina a la hora reservada. Se guarda al tocar.',[
+  phone('A1 · Club','así está hoy: a mano', club(OP1(false)+OP2(true))),
+  phone('A2 · Elegiste "Empiezan solos"','se guarda al tocar y se puede deshacer', club(OP1(true)+OP2(false), toast('Los cronómetros empiezan solos'))),
+  phone('A3 · Cronómetros, solos','nadie tocó nada y las canchas 2 y 4 ya cuentan', crono(AUTO)),
+  phone('A4 · Cronómetros, a mano','igual que hoy: esperan "Empezó"', crono(MANO)),
+]);
+
+const scale = (on) => `<div class="card" style="display:flex;flex-direction:column;gap:10px"><div><b style="font-size:17px">¿Cuándo arrancan solos?</b><p class="sm mute">Si alguien toca "Empezó" antes, arrancan ahí.</p></div><div class="scale">${[['A la','hora'],['5','minutos'],['10','minutos'],['15','minutos']].map(([a,b],i)=>`<span class="${i===on?'on':''}">${a}<small>${b}</small></span>`).join('')}<span class="all ${on===4?'on':''}">Nunca, los marco a mano</span></div><div class="note">${on===2?'Turno de las 21:30: si nadie lo marcó, arranca solo a las <b>21:40</b>. Termina igual a las <b>22:30</b>.':'Turno de las 21:30: espera hasta que alguien toque <b>"Empezó"</b>.'}</div></div>`;
+const B = section('B · Con espera','un margen para marcarlo vos','Una sola escala, de "a la hora" a "nunca". Durante la espera podés marcar "Empezó" o "No vino"; si nadie hace nada, arranca solo. Los sistemas de reserva de salas usan un margen parecido para confirmar que llegaste.',[
+  phone('B1 · Club','espera 10 minutos', club(scale(2))),
+  phone('B2 · Club','el mismo control, a mano', club(scale(4))),
+  phone('B3 · Durante la espera','dice a qué hora arranca solo', crono(ESPERA)),
+  phone('B4 · Tocaste la tarjeta','está a tiempo de decir qué pasó', crono(ESPERA,'',sheet('Rodrigo Paz','Cancha 2 · 21:30–22:30',`<div class="note">Arranca solo a las <b>21:40</b>, en 6 minutos.</div><span class="btn go">${ic('play')}Empezó</span><span class="btn">${ic('userx')}No vino</span>`))),
+]);
+
+const seg2 = (a) => `<div class="seg"><span class="${a?'on':''}">Solo</span><span class="${a?'':'on'}">A mano</span></div>`;
+const courts = (v) => `<div class="card" style="padding:6px 14px">${[['Cancha 1','Fútbol 5'],['Cancha 2','Fútbol 5'],['Cancha 3','Pádel'],['Cancha 4','Pádel'],['Cancha 5','Tenis']].map(([c,d],i)=>`<div class="cr"><div><b>${c}</b><p class="sm mute">${d}</p></div>${seg2(v[i])}</div>`).join('')}</div>`;
+const C = section('C · Por cancha','cada deporte a su ritmo','Para clubes donde el pádel arranca en punto y el fútbol espera a que lleguen los diez. Es la que más se adapta y la que más hay que configurar.',[
+  phone('C1 · Club','pádel y tenis solos, fútbol a mano', `${top_('Tu club')}<div class="body"><p class="sec">Cronómetros</p><p class="mute">¿Cómo empieza el contador en cada cancha?</p>${courts([0,0,1,1,1])}<div class="two"><span class="btn">Todas solas</span><span class="btn">Todas a mano</span></div>${WEB}</div>${tabs('Club')}`),
+  phone('C2 · Cronómetros','la 4 ya cuenta, la 2 espera', crono(MIXTO)),
+]);
+
+const mode = (auto, edit=true) => `<div class="mode ${auto?'':'q'}">${ic(auto?'clock':'play')}<div><b>${auto?'Empiezan solos':'Los marcás a mano'}</b>${edit?'':'<p class="sm mute">Lo cambia el dueño del club</p>'}</div>${edit?'<span class="btn mini flat" style="color:var(--g)">Cambiar</span>':''}</div>`;
+const D = section('D · Desde Cronómetros','se cambia donde se usa','Una línea arriba de las canchas dice cómo está. En Club queda un renglón que abre la misma hoja, para quien lo busque ahí.',[
+  phone('D1 · Cronómetros','la línea dice cómo está', crono(MANO, mode(false))),
+  phone('D2 · Tocaste "Cambiar"','las mismas dos opciones de A', crono(MANO, mode(false), sheet('¿Cómo empiezan?','Vale para todas las canchas',OP1(false)+OP2(true)))),
+  phone('D3 · Cambiado','se ve el efecto en el momento', crono(AUTO, mode(true), toast('Los cronómetros empiezan solos'))),
+  phone('D4 · Club','un renglón que abre la misma hoja', club(`<div class="card row2"><div><b>Cómo empiezan</b><p class="sm mute">Solos, a la hora del turno</p></div>${ic('right')}</div>`)),
+]);
+
+const side = (on) => `<div class="side"><b>Club Los Aromos</b>${[...TABS,['ticket','Mi plan']].map(([i,t])=>`<span class="${t===on?'on':''}">${ic(i)}${{Crono:'Cronómetros',Fijos:'Turnos fijos'}[t]||t}</span>`).join('')}<span class="out">${ic('logout')}Cerrar sesión</span></div>`;
+const desk = (label, note, on, html) => `<div class="frame"><div class="desktop"><div class="screen app">${side(on)}<div class="desk">${html}</div></div></div><p class="frame-label">${label} <span>— ${note}</span></p></div>`;
+const X = section('Lo que comparten','sirve para cualquiera de las cuatro','Los casos que aparecen cuando el contador arranca sin que nadie mire la cancha.',[
+  phone('Tocaste un turno que arrancó solo','corregir la hora, o avisar que no vino', crono(AUTO,'',sheet('Rodrigo Paz','Cancha 2 · 21:30–22:30',`<div class="note"><b>Arrancó solo a las 21:30</b> · termina 22:30</div><span class="btn go">${ic('check')}Terminó: la cancha quedó libre</span><span class="btn">${ic('clock')}Empezaron más tarde</span><span class="btn">${ic('userx')}No vino</span>`))),
+  phone('Empezaron más tarde','avisa antes si se pisa con el que sigue', crono(AUTO,'',sheet('¿A qué hora empezaron?','Rodrigo Paz · era 21:30',`<div class="scale" style="grid-template-columns:1fr 1fr"><span class="on">Recién<small>21:34 · termina 22:34</small></span><span>Otra hora<small>entre 21:30 y 21:34</small></span></div><div class="note">Después no hay nadie en la Cancha 2: no se pisa con otro turno.</div><span class="btn go">Guardar la hora</span>`))),
+  phone('Volver a mano con gente jugando','solo pregunta si hay turnos que arrancaron solos', club(OP1(true)+OP2(false), sheet('¿Marcarlos a mano?','Hay 2 turnos que arrancaron solos',`<div class="note">Las canchas <b>2</b> y <b>4</b> vuelven a esperar a que toques "Empezó". Las que marcaste a mano siguen igual.</div><span class="btn go">Sí, marcarlos a mano</span><span class="btn">No, dejarlos solos</span>`))),
+  phone('Lo ve el encargado','sin botones que no puede usar', club(`<div class="card"><b>Empiezan solos</b><p class="sm mute">A la hora del turno, sin tocar nada.</p><p class="sm mute" style="margin-top:8px">Lo cambia el dueño del club.</p></div>`)),
+  desk('En la compu · Club','las dos opciones, una al lado de la otra','Club',`<div class="wrap"><h1>Tu club</h1>${LINK}<p class="sec">Cronómetros</p><div class="ops">${OP1(true)}${OP2(false)}</div>${WEB}</div>`),
+  desk('En la compu · Cronómetros','con la línea de D arriba','Crono',`<div class="hd"><h1 style="margin-right:auto">Cronómetros</h1><span class="bell">${ic('bell')}</span></div>${mode(true)}${filters(4,0)}<div class="tiles">${AUTO.map(tile).join('')}</div>`),
+]);
+
+const V = `<section class="canvas-section"><h2>Cuál elegir</h2><div class="vsbox"><table class="vs"><tr><th></th><th>A · Dos opciones</th><th>B · Con espera</th><th>C · Por cancha</th><th>D · Desde Cronómetros</th></tr>
+<tr><th>Dónde se cambia</th><td>Club</td><td>Club</td><td>Club</td><td>Cronómetros, y también desde Club</td></tr>
+<tr><th>Toques para cambiarlo</th><td>1, ya en Club</td><td>1, ya en Club</td><td>1 por cancha, o 1 para todas</td><td>2: "Cambiar" y la opción</td></tr>
+<tr><th>Lo mejor</th><td>Se entiende sin explicar. Una sola decisión.</td><td>Da tiempo a marcar "No vino" antes de que cuente.</td><td>Sirve si los deportes arrancan distinto.</td><td>Siempre se sabe por qué un contador arrancó solo.</td></tr>
+<tr><th>Lo peor</th><td>En Cronómetros no se ve cómo está configurado.</td><td>Más para pensar: cuánto esperar y desde cuándo cuenta.</td><td>Cinco decisiones en vez de una. Dos canchas al lado se portan distinto.</td><td>Una línea más arriba de las canchas, para algo que se cambia muy poco.</td></tr>
+<tr><th>Trabajo para hacerla</th><td>El menor</td><td>Medio</td><td>El mayor</td><td>Poco más que A</td></tr></table></div>
+<p class="lead" style="margin-top:18px"><b>Recomendación: A.</b> Resuelve el pedido con una sola decisión y va donde el dueño ya busca los ajustes. Si en los clubes piloto preguntan por qué un contador arrancó solo, se suma la línea de D. La espera de B y el ajuste por cancha de C conviene dejarlos hasta que un club los pida.</p>
+<h2 style="font-size:20px">A decidir</h2><ul style="max-width:860px;line-height:1.55;color:#444">
+<li><b>Cuando se cumple la hora.</b> Hoy la cancha queda en rojo como "Pasado" hasta que alguien toca "Terminó". Si nadie marca el inicio, es probable que tampoco marque el final. Propuesta: el turno que arrancó solo también termina solo, y la cancha pasa a "Libre" o al turno que sigue.</li>
+<li><b>"Vino" o "no vino".</b> Hoy tocar "Empezó" cuenta como que el cliente vino. Propuesta: arrancar solo no lo cuenta, porque nadie lo vio llegar.</li></ul></section>`;
+document.getElementById('out').innerHTML = A + B + C + D + X + V;
+</script>
+</body>
+</html>
