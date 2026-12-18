@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Pasto — Cobro de cada turno — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<script src="../base/icons.js" defer></script>
+<style>
+/* Tokens de design-system/tokens.css (modo claro) */
+.app{--bg:#F5F6F0;--card:#fff;--ink:#14231A;--mute:#5E6B62;--muted:#EEEFEA;--line:#E1E5DB;--g:#0F7A3D;--gd:#0A5C2D;--soft:#E9F5EC;--softb:#CFE6D6;--lime:#C8F25A;
+  --warn:#E8A317;--warnbg:#FFF6E3;--warnfg:#7A5200;--red:#C4372C;--redbg:#FDECEA;--redink:#A52A21;--redb:#F5C9C4;
+  --rec:#5B3BB5;--recbg:#EEE6FF;--web:#1F5FBF;--man:#8A5A00;
+  font-family:Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.35}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.app h1,.app h2,.app .disp{font-family:"Barlow Condensed",sans-serif}
+.app h1{font-size:28px;line-height:1.1} .app h2{font-size:25px;line-height:1.1}
+.app .mute{color:var(--mute)} .app .sm{font-size:13px} .app .num,.app b{font-variant-numeric:tabular-nums}
+.app .top{padding:4px 20px 8px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.app .bell{position:relative;width:44px;height:44px;display:grid;place-items:center;font-size:18px}
+.app .bell em{position:absolute;top:2px;right:2px;min-width:20px;height:20px;border-radius:99px;background:var(--red);color:#fff;font:700 12px/20px Barlow;text-align:center}
+.app .body{flex:1;min-height:0;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;gap:8px}
+.app .lbl{font-weight:700;font-size:13px;color:var(--mute);margin-top:4px;display:flex;justify-content:space-between}
+.app .tabs{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding:8px 4px 26px}
+.app .tabs span{flex:1;text-align:center;font-size:11px;font-weight:600;color:var(--mute)}
+.app .tabs span .ic{display:block;margin:0 auto 2px;width:56px;height:30px;padding:5px 0;border-radius:99px}
+.app .tabs .on{color:var(--g)} .app .tabs .on .ic{background:var(--soft)}
+/* botones */
+.app .btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 15px Barlow;padding:0 12px;width:100%}
+.app .btn.go{background:var(--g);border-color:var(--g);color:#fff} .app .btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.app .btn.big{min-height:60px;font-size:17px;justify-content:space-between;padding:0 16px}
+.app .btn.flat{border-color:transparent;background:transparent;color:var(--mute)}
+.app .btn.mini{min-height:44px;width:auto;font-size:14px}
+.app .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.app .step{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;text-align:center}
+.app .step .btn{width:60px;min-height:60px;font-size:20px;padding:0}
+.app .step .n{font:800 60px/1 "Barlow Condensed"}
+.app .link{display:flex;align-items:center;min-height:44px;color:var(--g);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+/* tarjeta de la agenda (igual a entry-card.tsx) */
+.app .it{background:#fff;border:1px solid var(--line);border-left:5px solid var(--web);border-radius:14px;padding:9px 12px;flex:none}
+.app .it.rec{border-left-color:var(--rec)} .app .it.man{border-left-color:var(--man)} .app .it.off{background:var(--muted)}
+.app .it .ct{font:700 20px/1.2 "Barlow Condensed"} .app .it .ct span{font:500 15px Barlow;color:#43504a;margin-left:6px}
+.app .mk{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.mk.ok{background:var(--soft);color:var(--gd)} .mk.part{background:var(--warnbg);color:var(--warnfg);box-shadow:inset 0 0 0 1px #f0d490} .mk.no{background:var(--redbg);color:var(--redink);box-shadow:inset 0 0 0 1px var(--redb)} .mk.gray{background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)} .mk.rc{background:var(--recbg);color:var(--rec)} .mk.play{background:var(--muted);color:var(--mute)}
+/* hoja */
+.app .scrim{position:absolute;inset:0;background:rgba(20,35,26,.5);z-index:5}
+.app .sheet{position:absolute;left:0;right:0;bottom:0;z-index:45;background:#fff;border-radius:22px 22px 0 0;padding:16px 20px 34px;display:flex;flex-direction:column;gap:12px}
+.app .sheet .sh{display:flex;justify-content:space-between;align-items:flex-start}
+.app .sheet .sh>.ic{width:24px;height:24px;margin:4px}
+.app .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden} .app .bar i{display:block;height:100%;background:var(--g);border-radius:99px}
+.app .toast{position:absolute;left:12px;right:12px;bottom:92px;z-index:44;background:var(--ink);color:#fff;border-radius:16px;padding:8px 8px 8px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.app .toast b{color:var(--lime);min-height:44px;display:flex;align-items:center;padding:0 10px}
+/* total por cobrar */
+.app .tot{border-radius:18px;background:var(--ink);color:#fff;padding:12px 16px;flex:none}
+.app .tot .m{font:800 42px/1 "Barlow Condensed"} .app .tot small{color:#c3d4c8;font-size:13px}
+.app .debt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;flex:none}
+.app .debt .m{font:800 24px/1 "Barlow Condensed";text-align:right}
+/* cronómetros de fondo */
+.app .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.app .tile{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px;min-height:190px;display:flex;flex-direction:column;gap:6px}
+.app .tile .rg{width:72px;height:72px;border-radius:50%;border:7px solid var(--g);display:grid;place-items:center;margin:4px auto;font:800 24px "Barlow Condensed"}
+/* A: elección */
+/* B: fichas */
+.app .team{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 8px;justify-items:center}
+.app .pj{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:2px dashed #9aa79f;color:var(--mute);font:700 20px "Barlow Condensed";background:#fff}
+.app .pj.on{background:var(--g);border:2px solid var(--g);color:#fff}
+.app .field{border-radius:18px;padding:16px 10px;background:var(--soft);border:1.5px solid var(--softb)}
+.app .dots{display:inline-flex;gap:3px;vertical-align:middle} .app .dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid #7d8a82;background:#fff} .app .dots i.on{background:var(--g);border-color:var(--g)}
+.app .dotline{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:13px;font-weight:700}
+/* C: cuenta */
+.app .tk{background:#fff;border:1px solid var(--line);border-radius:14px 14px 0 0;padding:14px 16px 18px;position:relative;font-size:15px}
+.app .tk .ln{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
+.app .tk .ln.pay{min-height:44px} .app .tk .ln.pay span{color:var(--gd)}
+.app .tk hr{border:0;border-top:1.5px dashed #b9c2bb;margin:6px 0}
+.app .tk .due{font:800 46px/1 "Barlow Condensed"}
+.app .zig{height:10px;margin-top:-1px;background:linear-gradient(135deg,#fff 50%,transparent 50%) 0 0/14px 10px,linear-gradient(225deg,#fff 50%,transparent 50%) 0 0/14px 10px}
+.app .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.app .chips span{border:1.5px solid var(--line);border-radius:12px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;font-weight:700;font-size:14px;line-height:1.15}
+.app .chips span small{font-weight:500;color:var(--mute);font-size:12px} .app .chips .on{border-color:var(--g);background:var(--soft);box-shadow:0 0 0 1px var(--g)}
+.app .it .led{display:flex;justify-content:space-between;align-items:flex-end;gap:8px} .app .it .led .r{text-align:right;font-size:12px;font-weight:700;line-height:1.1} .app .it .led .r b{display:block;font:800 22px/1 "Barlow Condensed"}
+/* D: por cobrar */
+.app .seg{display:flex;background:#E6E9E1;border-radius:14px;padding:4px;flex:none}
+.app .seg span{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;font-weight:700;color:#4d5951}
+.app .seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.app .open{background:#fff;border:2px solid var(--g);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;flex:none}
+/* campana */
+.app .pop{position:absolute;z-index:45;left:12px;right:12px;top:108px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);overflow:hidden}
+.app .pop>*{padding:12px 16px;border-bottom:1px solid var(--line)}
+.app .input{border:1.5px solid var(--g);border-radius:14px;min-height:56px;padding:0 14px;display:flex;align-items:center;font:800 32px "Barlow Condensed"}
+.app .note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
+/* desktop */
+.side{width:224px;background:var(--ink);color:#dde6df;padding:16px;display:flex;flex-direction:column;gap:4px;font-weight:600;flex:none}
+.side b{font:700 20px "Barlow Condensed";color:#fff;padding:0 8px 12px} .side span{padding:10px 12px;border-radius:12px;display:flex;gap:10px;align-items:center} .side .on{background:var(--g);color:#fff}
+.dt{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden} .dt td,.dt th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)} .dt th{font-size:13px;color:var(--mute)} .dt .r{text-align:right} .dt .sel{background:var(--soft)}
+.vs{width:100%;max-width:1480px;background:#fff;border-radius:16px;border-collapse:collapse;font-size:14px;line-height:1.45} .vs td,.vs th{padding:11px 14px;text-align:left;border-bottom:1px solid #eee;vertical-align:top}
+.lead{max-width:860px;margin:-8px 0 20px;color:#444;line-height:1.5}
+@media(max-width:900px){body.canvas{padding:20px 12px 60px}.canvas-head{grid-template-columns:1fr;padding:20px}.vsbox{overflow-x:auto}.vs{min-width:820px}}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Todas las propuestas</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">01 ·</span> Pasto — cobro de cada turno</h1>
+    <p class="concept">Cuatro formas de anotar si un turno se cobró, cuántos faltan y cuánta plata queda sin cobrar. Cambia <b>dónde</b> se cobra y <b>cómo</b> se dice cuántos pagaron. La marca Pasto es la misma en todas.</p>
+    <dl>
+      <dt>A · Tres botones</dt><dd>Al terminar pregunta "¿Cobraste?". Contador con − y +.</dd>
+      <dt>B · Fichas</dt><dd>Los jugadores dibujados: tocás hasta dónde pagaron.</dd>
+      <dt>C · La cuenta</dt><dd>Como la cuenta del bar: total, lo que fueron poniendo y lo que falta.</dd>
+      <dt>D · Por cobrar</dt><dd>Una lista al lado de la agenda. Se cobra ahí mismo, sin abrir el turno.</dd>
+    </dl>
+  </div>
+  <div>
+    <h3>El ejemplo, igual en las cuatro</h3>
+    <ul class="pros"><li>Club Los Aromos, martes 2/12, 22:34. Recién terminó Rodrigo Paz en la Cancha 2: $38.000, 10 jugadores, $3.800 cada uno.</li><li>Pagan 7 y faltan 3: entran $26.600 y quedan $11.400.</li><li>Por cobrar en total: $96.800 antes de anotar y $70.200 después.</li></ul>
+    <h3>Igual en todas</h3>
+    <ul class="pros"><li>El medio de pago es el botón que confirma: no hay un paso más para elegirlo.</li><li>El estado va siempre con texto, nunca solo con color.</li><li>Mientras se juega no aparece como deuda. Bloqueos, cancelados y "no vino" tampoco.</li></ul>
+  </div>
+</header>
+
+<main id="out"></main>
+
+<script>
+// Maqueta estática: este script solo repite los marcos y las tarjetas, no tiene lógica de la app.
+const ic = (n) => `<i data-i="${n}"></i>`;
+const TABS = [['calendar','Agenda'],['clock','Crono'],['repeat','Fijos'],['chart','Resumen'],['users','Clientes'],['settings','Club']];
+const tabs = (on) => `<div class="tabs">${TABS.map(([i,t])=>`<span class="${t===on?'on':''}">${ic(i)}${t}</span>`).join('')}</div>`;
+const top_ = (t, bell=2) => `<div class="top"><h1>${t}</h1><span class="bell">${ic('bell')}${bell?`<em>${bell}</em>`:''}</span></div>`;
+const phone = (label, note, html) => `<div class="frame"><div class="phone"><div class="screen app"><div class="statusbar">22:34</div>${html}<div class="homebar"></div></div></div><p class="frame-label">${label} <span>— ${note}</span></p></div>`;
+const section = (title, small, lead, frames) => `<section class="canvas-section"><h2>${title}<small>${small}</small></h2><p class="lead">${lead}</p><div class="frames">${frames.join('')}</div></section>`;
+const sheet = (title, sub, html) => `<div class="scrim"></div><div class="sheet"><div class="sh"><div><h2>${title}</h2><p class="mute">${sub}</p></div>${ic('x')}</div>${html}</div>`;
+const MEDIOS = () => `<div class="two"><span class="btn go">${ic('money')}Efectivo</span><span class="btn go">${ic('send')}Transferencia</span></div>`;
+const TEAM = `<div class="team">${Array.from({length:10},(_,i)=>`<span class="pj ${i<7?'on':''}">${i<7?ic('check'):i+1}</span>`).join('')}</div>`;
+const RP = 'Rodrigo Paz', RPS = 'Cancha 2 · 21:30–22:30 · $38.000';
+
+// Turnos del martes: [nombre, cancha, horario, origen, estado, pagaron, jugadores, falta]
+const DAY = [
+  ['Martín Gómez','Cancha 1','20:00–21:00','','part',6,10,'$15.200'],
+  ['Los del laburo','Cancha 2','20:00–21:00','rec','ok',10,10,''],
+  ['Lucía Fernández','Cancha 3','20:30–22:00','','no',0,4,'$24.000'],
+  ['Rodrigo Paz','Cancha 2','21:30–22:30','man','no',0,10,'$38.000'],
+  ['Carla Medina','Cancha 1','22:00–23:00','','play',0,10,''],
+];
+const pill = ([,,,,s,p,n,f]) => s==='ok' ? `<span class="mk ok">${ic('check')}Pagado</span>` : s==='part' ? `<span class="mk part">${ic('hourglass')}Pagaron ${p} de ${n} · faltan ${f}</span>` : s==='no' ? `<span class="mk no">${ic('money')}Sin pagar · ${f}</span>` : `<span class="mk play">En juego</span>`;
+const dots = (p,n) => `<span class="dots">${Array.from({length:n},(_,i)=>`<i class="${i<p?'on':''}"></i>`).join('')}</span>`;
+const head = ([name,,,o]) => `<div class="row between"><b>${name}</b>${o==='rec'?`<span class="mk rc">${ic('repeat')}Turno fijo</span>`:''}</div>`;
+const ct = ([,c,h]) => `<div class="ct">${c}<span>${h}</span></div>`;
+const card = (t, foot) => `<div class="it ${t[3]}">${head(t)}${ct(t)}${foot(t)}</div>`;
+const agenda = (foot, extra='', after='') => `${top_('Agenda')}<div class="body">${extra}<p class="lbl"><span>Martes 2 de diciembre</span><span>5 turnos</span></p>${DAY.map(t=>card(t,foot)).join('')}</div>${after}${tabs('Agenda')}`;
+const crono = (over) => `${top_('Cronómetros')}<div class="body"><div class="tiles">
+  <div class="tile"><b>Cancha 1</b><div class="rg">26'</div><p class="sm mute tc">Carla Medina · hasta 23:00</p></div>
+  <div class="tile"><b>Cancha 2</b><p class="sm mute tc" style="margin:auto">Sin turno ahora</p></div>
+  <div class="tile"><b>Cancha 3</b><p class="sm mute tc" style="margin:auto">Sin turno ahora</p></div>
+  <div class="tile"><b>Cancha 4</b><p class="sm mute tc" style="margin:auto">Sin turno ahora</p></div></div></div>${tabs('Crono')}${over}`;
+
+// Deudas después de anotar los 7 de Rodrigo
+const OWED = [
+  ['Hoy','$50.600',[['Rodrigo Paz','Cancha 2 · 21:30',7,10,'$11.400'],['Lucía Fernández','Cancha 3 · 20:30',0,4,'$24.000'],['Martín Gómez','Cancha 1 · 20:00',6,10,'$15.200']]],
+  ['Días anteriores','$19.600',[['Pablo Díaz','1/12 · Cancha 4',2,4,'$12.000'],['Diego Sosa','30/11 · Cancha 1',8,10,'$7.600']]],
+];
+const said = (p,n) => p ? `Pagaron ${p} de ${n}` : 'Sin pagar';
+const owed = (row) => OWED.map(([g,sum,rows])=>`<p class="lbl"><span>${g}</span><span>${sum}</span></p>${rows.map(row).join('')}`).join('');
+const total = (extra='') => `<div class="tot"><small>Falta cobrar</small><div class="row between"><span class="m">$70.200</span><small>5 turnos</small></div>${extra}</div>`;
+const back = (t) => `<div class="top"><div class="row g8"><span class="bell" style="margin-left:-12px">${ic('back')}</span><h1>${t}</h1></div></div>`;
+
+const A = section('A · Tres botones','lo que pide la tarjeta, tal cual','Al tocar "Terminó" aparece la pregunta. Es la más fácil de explicar: todos, algunos o después.',[
+  phone('A1 · Agenda','una marca en cada turno que ya terminó', agenda(t=>`<div class="mt4">${pill(t)}</div>`)),
+  phone('A2 · ¿Cobraste?','sale sola al tocar "Terminó"', crono(sheet('¿Cobraste?', `${RP} · ${RPS}`, `
+    <span class="btn go big"><span>Pagaron todo</span><span class="num">$38.000</span></span>
+    <span class="btn big"><span>Pagaron algunos</span>${ic('right')}</span>
+    <span class="btn flat">Después</span>`))),
+  phone('A3 · Pagaron algunos','la plata se calcula sola', crono(sheet('¿Cuántos pagaron?', `${RP} · $3.800 cada uno`, `
+    <div class="step"><span class="btn" aria-label="Uno menos">${ic('minus')}</span><div><div class="n">7</div><p class="mute">de 10 jugadores</p></div><span class="btn" aria-label="Uno más">${ic('plus')}</span></div>
+    <div class="note row between"><span>Cobrás <b>$26.600</b></span><span>Quedan <b>$11.400</b></span></div>
+    ${MEDIOS()}<span class="link" style="justify-content:center">Anotar otro monto</span>`))),
+  phone('A4 · Cobros pendientes','se abre desde la campana', `${back('Cobros pendientes')}<div class="body">${total()}${owed(([n,w,p,c,f])=>`<div class="debt"><b>${n}</b><span class="m">${f}</span><span class="sm mute">${w}</span><span class="sm mute tr">${said(p,c)}</span></div>`)}</div>${tabs('Agenda')}`),
+]);
+
+const B = section('B · Fichas','los jugadores, dibujados','Cada jugador es una ficha. Tocás la séptima y quedan siete pagas. Se ve cuántos faltan sin leer, y pagar de a uno es un toque.',[
+  phone('B1 · Agenda','las fichas chicas dicen cuántos pagaron', agenda(t=>t[4]==='play'?`<div class="mt4">${pill(t)}</div>`:`<div class="dotline">${dots(t[5],t[6])}${t[4]==='ok'?'<span style="color:var(--gd)">Pagado</span>':t[4]==='part'?`<span style="color:var(--warnfg)">Faltan ${t[7]}</span>`:`<span style="color:var(--redink)">Sin pagar · ${t[7]}</span>`}</div>`)),
+  phone('B2 · Terminó el turno','nadie pagó todavía', crono(sheet(RP, RPS, `
+    <div class="field"><div class="team">${Array.from({length:10},(_,i)=>`<span class="pj">${i+1}</span>`).join('')}</div></div>
+    <p class="mute tc">Tocá hasta el último que pagó.</p>
+    <span class="btn go big"><span>Pagaron todos</span><span class="num">$38.000</span></span><span class="btn flat">Después</span>`))),
+  phone('B3 · Pagaron 7','tocó la ficha 7', crono(sheet(RP, RPS, `
+    <div class="field">${TEAM}</div>
+    <div class="row between"><div><b style="font-size:18px">Pagaron 7 de 10</b><p class="mute">Quedan 3: $11.400</p></div><span class="disp" style="font-size:38px;font-weight:800">$26.600</span></div>
+    ${MEDIOS()}<span class="link" style="justify-content:center">Anotar otro monto</span>`))),
+  phone('B4 · Cobros pendientes','las mismas fichas, turno por turno', `${back('Cobros pendientes')}<div class="body">${total()}${owed(([n,w,p,c,f])=>`<div class="debt"><b>${n}</b><span class="m">${f}</span><span class="sm mute">${w} · ${p?`${p} de ${c}`:'sin pagar'}</span><span class="tr">${dots(p,c)}</span></div>`)}</div>${tabs('Agenda')}`),
+]);
+
+const payLine = (h,q,m) => `<div class="ln pay"><span>${h} · ${q}</span><b>− ${m}</b></div>`;
+const C = section('C · La cuenta','como la cuenta del bar','El turno es una cuenta abierta: arriba el total, en el medio cada pago con su hora y abajo lo que falta. Piensa en plata antes que en personas.',[
+  phone('C1 · Agenda','la plata que falta, a la derecha', agenda(t=>'').replace(/<div class="it (\w*)">([\s\S]*?)<div class="ct">(.*?)<span>(.*?)<\/span><\/div><\/div>/g,(_,o,h,c,hh)=>{const t=DAY.find(x=>x[1]===c&&x[2]===hh);const r=t[4]==='ok'?`<div class="r" style="color:var(--gd)">${ic('check')} Pagado</div>`:t[4]==='play'?'<div class="r mute">En juego</div>':`<div class="r" style="color:var(--${t[4]==='no'?'redink':'warnfg'})">${t[4]==='no'?'Sin pagar':'Pagó una parte, falta'}<b>${t[7]}</b></div>`;return `<div class="it ${o}">${h}<div class="led"><div class="ct">${c}<span>${hh}</span></div>${r}</div></div>`})),
+  phone('C2 · La cuenta, recién abierta','con 1, 2, 3 o todos a mano', `${back('La cuenta')}<div class="body" style="gap:12px"><div><div class="tk"><b style="font-size:18px">${RP}</b><p class="mute sm">Cancha 2 · martes 2/12 · 21:30–22:30</p><hr><div class="ln"><span>Cancha</span><b>$38.000</b></div><div class="ln mute"><span>10 jugadores</span><span>$3.800 cada uno</span></div><hr><div class="ln"><b>Falta cobrar</b><span class="due">$38.000</span></div></div><div class="zig"></div></div>
+    <b>¿Cuánto te dieron?</b><div class="chips"><span>1 jug.<small>$3.800</small></span><span>2 jug.<small>$7.600</small></span><span>3 jug.<small>$11.400</small></span><span class="on">Todo<small>$38.000</small></span></div><span class="link">Otra cantidad u otro monto</span>${MEDIOS()}</div>${tabs('Agenda')}`),
+  phone('C3 · Van pagando','3 en efectivo y 4 por transferencia', `${back('La cuenta')}<div class="body" style="gap:12px"><div><div class="tk"><b style="font-size:18px">${RP}</b><p class="mute sm">Cancha 2 · martes 2/12 · 21:30–22:30</p><hr><div class="ln"><span>Cancha</span><b>$38.000</b></div>${payLine('22:31','3 jugadores, efectivo','$11.400')}${payLine('22:34','4 jugadores, transf.','$15.200')}<hr><div class="ln"><b>Falta cobrar<br><span class="mute sm" style="font-weight:500">3 de 10 jugadores</span></b><span class="due">$11.400</span></div></div><div class="zig"></div></div>
+    <b>¿Cuánto te dieron?</b><div class="chips" style="grid-template-columns:repeat(3,1fr)"><span>1 jug.<small>$3.800</small></span><span>2 jug.<small>$7.600</small></span><span class="on">Todo<small>$11.400</small></span></div><span class="link">Otra cantidad u otro monto</span>${MEDIOS()}</div>${tabs('Agenda')}`),
+  phone('C4 · Cuentas abiertas','cuánto entró de cada una', `${back('Cuentas abiertas')}<div class="body">${total()}${owed(([n,w,p,c,f])=>`<div class="debt"><b>${n}</b><span class="m">${f}</span><span class="sm mute">${w}</span><span class="sm mute tr">${said(p,c)}</span><div class="bar" style="grid-column:1/-1;height:6px"><i style="width:${p/c*100}%"></i></div></div>`)}</div>${tabs('Agenda')}`),
+]);
+
+const seg = (on, m) => `<div class="seg"><span class="${on?'':'on'}">Turnos</span><span class="${on?'on':''}">Por cobrar <span class="mk no" style="flex:none;min-height:0">${m}</span></span></div>`;
+const mini = ([n,w,p,c,f]) => `<div class="debt" style="padding:8px 8px 8px 12px"><div><b>${n}</b><p class="sm mute">${w} · ${p} de ${c}</p></div><div class="row g10"><span class="m">${f}</span><span class="btn mini">Cobrar</span></div></div>`;
+const STEP = `<div class="step"><span class="btn" aria-label="Uno menos">${ic('minus')}</span><div><b style="font-size:18px">Pagaron 7 de 10</b><p class="mute">$26.600</p></div><span class="btn" aria-label="Uno más">${ic('plus')}</span></div>`;
+const openRow = (how) => `<div class="open"><div class="row between"><div><b style="font-size:17px">${RP}</b><p class="sm mute">Cancha 2 · 21:30 · 10 jugadores</p></div><span class="disp" style="font-size:30px;font-weight:800">$38.000</span></div>
+  ${how}${MEDIOS()}</div>`;
+const D = section('D · Por cobrar','la lista del cierre','La agenda suma una segunda vista con todo lo que falta. No interrumpe al terminar: se cobra cuando vienen al mostrador, sin abrir el turno.',[
+  phone('D1 · Agenda','el total por cobrar, siempre a la vista', agenda(t=>`<div class="mt4">${pill(t)}</div>`, seg(false,'$96.800')).replace(/<p class="lbl"><span>Martes.*?<\/p>/,'')),
+  phone('D2 · Por cobrar','arranca en "todos"; con − bajó a 7', `${top_('Agenda')}<div class="body">${seg(true,'$96.800')}<p class="lbl"><span>Hoy</span><span>$77.200</span></p>${openRow(STEP)}${OWED[0][2].slice(1).map(mini).join('')}<p class="lbl"><span>Días anteriores</span><span>$19.600</span></p>${OWED[1][2].map(mini).join('')}</div>${tabs('Agenda')}`),
+  phone('D3 · Anotado','el total baja y se puede deshacer', `${top_('Agenda')}<div class="body">${seg(true,'$70.200')}${OWED.map(([g,s,r])=>`<p class="lbl"><span>${g}</span><span>${s}</span></p>${r.map(mini).join('')}`).join('')}</div><div class="toast"><span>Anotado: 7 jugadores, $26.600</span><b>Deshacer</b></div>${tabs('Agenda')}`),
+  phone('D4 · Al terminar','aviso corto en Cronómetros, sin frenar', crono(`<div class="toast"><span>Cancha 2 libre. Falta cobrar $38.000</span><b>Cobrar</b></div>`)),
+]);
+
+const X = section('Lo que comparten','sirve para cualquiera de las cuatro','Los casos menos comunes y cómo se ve en la compu.',[
+  phone('Detalle del turno','los pagos, quién los anotó y anular', `${agenda(t=>`<div class="mt4">${pill(t)}</div>`)}${sheet(RP, RPS, `
+    <div class="row between"><b>Pagaron 7 de 10</b><span class="mk part">Faltan $11.400</span></div><div class="bar"><i style="width:70%"></i></div>
+    <div class="debt"><b>$11.400 · Efectivo</b><span class="btn mini">Anular</span><span class="sm mute">3 jugadores · 22:31 · lo anotó Caro</span></div>
+    <div class="debt" style="border-color:var(--red)"><div style="grid-column:1/-1"><b>¿Anular $15.200 por transferencia?</b><p class="sm mute">El turno pasa a deber $26.600. El pago queda tachado en el historial.</p></div><div class="two" style="grid-column:1/-1;margin-top:8px"><span class="btn red">Sí, anular</span><span class="btn">No, volver</span></div></div>
+    <span class="btn go">Cobrar lo que falta</span>`)}`),
+  phone('Otro monto y cuántos juegan','alguien pagó por otro, o vinieron 12', crono(sheet('Anotar otro monto', `${RP} · faltan $38.000`, `
+    <div><b>¿Cuánto te dieron?</b><div class="input mt4">$ 20.000</div></div>
+    <div class="row between"><div><b>¿Por cuántos jugadores?</b><p class="sm mute">Para saber cuántos faltan</p></div><div class="row g8"><span class="btn mini" aria-label="Uno menos">${ic('minus')}</span><b style="font-size:20px">5</b><span class="btn mini" aria-label="Uno más">${ic('plus')}</span></div></div>
+    <div class="row between"><div><b>Juegan 10</b><p class="sm mute">Lo normal en fútbol 5</p></div><span class="btn mini">Cambiar</span></div>
+    <div class="note">Quedan <b>$18.000</b> y 5 jugadores: $3.600 cada uno.</div>${MEDIOS()}`))),
+  phone('La campana','un solo aviso con el total, no uno por turno', `${agenda(t=>`<div class="mt4">${pill(t)}</div>`)}<div class="scrim" style="background:transparent"></div><div class="pop"><div class="row between"><b style="font-size:18px">Notificaciones</b><span class="sm" style="color:var(--g);font-weight:700">Eliminar todas</span></div><div style="background:var(--warnbg)"><p class="sm" style="font-weight:700">Para resolver</p><div class="row between mt4"><div><b>Cobros pendientes: $96.800</b><p class="sm">5 turnos, 2 de días anteriores</p></div>${ic('right')}</div></div><div><b>Nueva reserva de Sofía Ruiz</b><p class="sm">Jueves 4/12 · 20:30 · Cancha 4</p><p class="sm mute">hace 12 min</p></div></div>`),
+  phone('Nada pendiente','el final de una buena noche', `${back('Cobros pendientes')}<div class="body" style="justify-content:center;text-align:center;align-items:center;gap:10px"><span style="width:84px;height:84px;border-radius:50%;background:var(--soft);color:var(--g);display:grid;place-items:center;font-size:34px">${ic('check')}</span><h2>Está todo cobrado</h2><p class="mute" style="max-width:250px">Cuando un turno termine sin pagar, lo vas a ver acá.</p></div>${tabs('Agenda')}`),
+  `<div class="frame"><div class="desktop"><div class="screen app"><div class="side"><b>Club Los Aromos</b>${TABS.map(([i,t])=>`<span class="${t==='Agenda'?'on':''}">${ic(i)}${{Crono:'Cronómetros',Fijos:'Turnos fijos'}[t]||t}</span>`).join('')}</div>
+    <div class="grow" style="padding:20px 24px;display:flex;flex-direction:column;gap:14px"><div class="row between"><h1>Agenda</h1><div style="width:360px">${seg(true,'$96.800')}</div></div>
+    <div style="display:grid;grid-template-columns:1fr 350px;gap:20px;align-items:start"><table class="dt"><tr><th>Turno</th><th>Cancha</th><th>Pagaron</th><th class="r">Falta</th></tr>
+    ${[['Rodrigo Paz','Hoy 21:30','Cancha 2','0 de 10','$38.000',1],['Lucía Fernández','Hoy 20:30','Cancha 3','0 de 4','$24.000'],['Martín Gómez','Hoy 20:00','Cancha 1','6 de 10','$15.200'],['Pablo Díaz','Lun 1/12 21:00','Cancha 4','2 de 4','$12.000'],['Diego Sosa','Dom 30/11 20:00','Cancha 1','8 de 10','$7.600']].map(r=>`<tr class="${r[5]?'sel':''}"><td><b>${r[0]}</b><br><span class="sm mute">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td class="r"><b>${r[4]}</b></td></tr>`).join('')}
+    <tr><td colspan="3"><b>Total por cobrar</b></td><td class="r"><b style="font-size:20px">$96.800</b></td></tr></table>${openRow(STEP)}</div></div></div></div><p class="frame-label">En la compu <span>— la lista a la izquierda y el cobro a la derecha (con la versión D)</span></p></div>`,
+]);
+
+const V = `<section class="canvas-section"><h2>Cuál elegir</h2><div class="vsbox"><table class="vs"><tr><th></th><th>A · Tres botones</th><th>B · Fichas</th><th>C · La cuenta</th><th>D · Por cobrar</th></tr>
+<tr><th>Cobrar todo</th><td>2 toques: "Pagaron todo" y el medio</td><td>2 toques: "Pagaron todos" y el medio</td><td>1 toque con la cuenta abierta: "Todo" ya viene marcado</td><td>2 toques: "Cobrar" y el medio, porque arranca en "todos"</td></tr>
+<tr><th>Cobrar a 7 de 10</th><td>Elegir "algunos", contador y medio</td><td>2 toques: la ficha 7 y el medio</td><td>"Otra cantidad", contador y medio</td><td>5 toques: "Cobrar", tres veces − y el medio</td></tr>
+<tr><th>Lo mejor</th><td>Se entiende sola. Nadie se olvida de cobrar.</td><td>La más rápida para pagos de a uno. Se ve cuántos faltan sin leer.</td><td>Muestra cada pago. La mejor si discuten cuánto pusieron.</td><td>Se ve toda la plata que falta. No hay que entrar turno por turno.</td></tr>
+<tr><th>Lo peor</th><td>Frena en cada "Terminó", aunque estén por pagar más tarde.</td><td>En fútbol 11 son 22 fichas: ahí conviene el contador.</td><td>Ocupa una pantalla entera. Es la que más hay que leer.</td><td>Si no miran la lista, se les puede pasar.</td></tr></table></div>
+<p class="lead" style="margin-top:18px"><b>Recomendación: la lista de D con las fichas de B.</b> D resuelve lo que más le duele al encargado, no saber qué quedó sin cobrar. Las fichas hacen que cobrar de a varios sea tocar una vez. El detalle del turno usa las mismas fichas y muestra los pagos anotados.</p>
+<div class="frames" style="margin-bottom:28px">${phone('Recomendada · D + B','la lista por cobrar, con fichas en vez de contador', `${top_('Agenda')}<div class="body">${seg(true,'$96.800')}<p class="lbl"><span>Hoy</span><span>$77.200</span></p>${openRow(`${TEAM}<div class="row between"><b>Pagaron 7 de 10</b><b>$26.600</b></div>`)}${OWED[0][2].slice(1).map(mini).join('')}<p class="lbl"><span>Días anteriores</span><span>$19.600</span></p>${mini(OWED[1][2][0])}</div>${tabs('Agenda')}`)}</div>
+<h2 style="font-size:20px">A decidir con el club</h2><ul style="max-width:860px;line-height:1.55;color:#444">
+<li><b>La deuda que no se va a cobrar.</b> Si alguien se fue sin pagar y no vuelve, hoy quedaría en la lista para siempre. Hace falta un "No lo voy a cobrar" o que salga sola después de unos días.</li>
+<li><b>Los turnos viejos.</b> Al activarlo, todo lo jugado antes aparecería como "Sin pagar". Conviene contar desde el día en que se publica.</li>
+<li><b>Quién ve el total.</b> El Resumen con la plata del club puede estar oculto para los empleados. ¿Ellos ven el total por cobrar, o solo lo de cada turno?</li></ul></section>`;
+document.getElementById('out').innerHTML = A + B + C + D + X + V;
+</script>
+</body>
+</html>
