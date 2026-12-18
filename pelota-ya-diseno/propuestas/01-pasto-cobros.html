@@ -93,7 +93,24 @@
 /* desktop */
 .side{width:224px;background:var(--ink);color:#dde6df;padding:16px;display:flex;flex-direction:column;gap:4px;font-weight:600;flex:none}
 .side b{font:700 20px "Barlow Condensed";color:#fff;padding:0 8px 12px} .side span{padding:10px 12px;border-radius:12px;display:flex;gap:10px;align-items:center} .side .on{background:var(--g);color:#fff}
-.dt{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden} .dt td,.dt th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)} .dt th{font-size:13px;color:var(--mute)} .dt .r{text-align:right} .dt .sel{background:var(--soft)}
+.side .out{margin-top:auto}
+/* agenda del Día en la compu (igual a day-grid.tsx): una columna por cancha, 44 px por hora, de 10 a 24 */
+.desk{flex:1;min-width:0;padding:20px 20px 24px;display:flex;flex-direction:column;gap:10px}
+.desk .hd{display:flex;align-items:center;gap:6px} .desk .hd h1{font-size:26px} .desk .hd .bell{background:#fff;border:1px solid var(--line);border-radius:50%}
+.desk .cp{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:99px;background:#fff;padding:0 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.desk .cp.on{background:var(--ink);color:#fff} .desk .cp.go{background:var(--g);color:#fff;font-weight:700} .desk .cp.due{background:var(--redbg);border-color:var(--redb);color:var(--redink);font-weight:700}
+.gr{--h:44px;flex:1;min-height:0;display:grid;grid-template-columns:48px repeat(5,1fr);grid-template-rows:36px 1fr;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;position:relative}
+.gr .th{border-bottom:1px solid var(--line);border-left:1px solid var(--line);text-align:center;font:700 15px/36px "Barlow Condensed"} .gr .th small{font:500 12px Barlow;color:var(--mute);margin-left:5px}
+.gr .co{position:relative;border-left:1px solid var(--line);background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% var(--h),linear-gradient(#F3F4EF,#F3F4EF) 0 0/100% calc(12.567*var(--h)) no-repeat,#fff}
+.gr .co::before{content:"";position:absolute;left:0;right:0;top:calc(12.567*var(--h) - 1px);height:2px;background:var(--red)}
+.gr .hs{position:relative} .gr .hs span{position:absolute;right:6px;transform:translateY(-50%);font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums} .gr .hs .now{right:2px;background:var(--red);color:#fff;font-weight:700;border-radius:4px;padding:0 4px}
+.gr .bk,.gr .fr{position:absolute;left:4px;right:4px;top:calc(var(--a)*var(--h) + 1px);height:calc(var(--d)*var(--h) - 2px)}
+.gr .bk{border:1px solid var(--line);border-left:4px solid var(--web);background:#E3F0FF;border-radius:8px;padding:3px 6px;box-shadow:0 1px 2px rgba(0,0,0,.08);font-size:12px;line-height:17px;white-space:nowrap;overflow:hidden}
+.gr .bk b{display:block;font-size:14px} .gr .bk b .ic{width:14px;height:14px;margin-right:4px} .gr .bk .mk{padding:0 7px;line-height:17px;margin-left:4px}
+.gr .bk.old{border-left-color:#5E6B62;background:#EEEFEA}
+.gr .fr{display:flex;justify-content:space-between;padding:9px 8px;font-size:14px;font-weight:600;color:var(--g)} .gr .fr small{font-size:12px;font-weight:500;color:var(--mute)}
+.app .modal{position:absolute;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;background:#fff;border-radius:26px;padding:20px 24px 24px;display:flex;flex-direction:column;gap:12px}
+.modal .cols{display:grid;grid-template-columns:1fr 390px;gap:20px;align-items:start} .modal .ls{display:flex;flex-direction:column;gap:8px} .modal .sel{border:2px solid var(--g);background:var(--soft)}
 .vs{width:100%;max-width:1480px;background:#fff;border-radius:16px;border-collapse:collapse;font-size:14px;line-height:1.45} .vs td,.vs th{padding:11px 14px;text-align:left;border-bottom:1px solid #eee;vertical-align:top}
 .lead{max-width:860px;margin:-8px 0 20px;color:#444;line-height:1.5}
 @media(max-width:900px){body.canvas{padding:20px 12px 60px}.canvas-head{grid-template-columns:1fr;padding:20px}.vsbox{overflow-x:auto}.vs{min-width:820px}}
@@ -213,6 +230,18 @@ const D = section('D · Por cobrar','la lista del cierre','La agenda suma una se
   phone('D4 · Al terminar','aviso corto en Cronómetros, sin frenar', crono(`<div class="toast"><span>Cancha 2 libre. Falta cobrar $38.000</span><b>Cobrar</b></div>`)),
 ]);
 
+// Agenda del Día en la compu. Canchas: [nombre, deporte, precio del hueco de las 23:00 si está libre]
+const COURTS = [['Cancha 1','Fútbol 5','$38.000'],['Cancha 2','Fútbol 5','$38.000'],['Cancha 3','Pádel'],['Cancha 4','Pádel'],['Cancha 5','Tenis','$18.000']];
+const hr = (h) => { const [a,b] = h.split(':'); return +a + b/60 - 10; };
+const block = ([n,,h,o,s,,,f]) => { const [a,b] = h.split('–'); const i = {rec:'repeat',man:'phone'}[o]||'globe';
+  const paid = s==='ok' ? '<span class="mk ok">Pagado</span>' : s==='part' ? `<span class="mk part">Faltan ${f}</span>` : `<span class="mk no">Sin pagar ${f}</span>`;
+  return `<div class="bk ${s==='play'?'':'old'}" style="--a:${hr(a)};--d:${hr(b)-hr(a)}"><b>${ic(i)}${n}</b>${s==='play'?h:a+paid}</div>`; };
+const desk = (label, note, over='') => `<div class="frame"><div class="desktop"><div class="screen app"><div class="side"><b>Club Los Aromos</b>${[...TABS,['ticket','Mi plan']].map(([i,t])=>`<span class="${t==='Agenda'?'on':''}">${ic(i)}${{Crono:'Cronómetros',Fijos:'Turnos fijos'}[t]||t}</span>`).join('')}<span class="out">${ic('logout')}Cerrar sesión</span></div>
+  <div class="desk"><div class="hd"><div style="margin-right:auto"><h1>Hoy · mar 2/12</h1><p class="sm mute"><b>5</b> turnos · <b>3</b> libres · <b>$176.000</b> estimado</p></div><span class="cp due">${ic('money')}Por cobrar $96.800</span><span class="cp">${ic('left')}</span><span class="cp">${ic('right')}</span><span class="cp on">Día</span><span class="cp">Semana</span><span class="cp">Mes</span><span class="cp">${ic('ban')}Bloquear</span><span class="cp go">${ic('plus')}Nuevo</span><span class="bell">${ic('bell')}</span></div>
+  <div class="gr"><div class="th" style="border-left:0"></div>${COURTS.map(([c,d])=>`<div class="th">${c}<small>${d}</small></div>`).join('')}
+  <div class="hs">${Array.from({length:13},(_,i)=>`<span style="top:calc(${i+1}*var(--h))">${i+11}:00</span>`).join('')}<span class="now" style="top:calc(12.567*var(--h))">22:34</span></div>
+  ${COURTS.map(([c,,p])=>`<div class="co">${DAY.filter(t=>t[1]===c).map(block).join('')}${p?`<div class="fr" style="--a:13;--d:1"><span>${ic('plus')} 23:00</span><small>${p}</small></div>`:''}</div>`).join('')}</div></div>${over}</div></div><p class="frame-label">${label} <span>— ${note}</span></p></div>`;
+
 const X = section('Lo que comparten','sirve para cualquiera de las cuatro','Los casos menos comunes y cómo se ve en la compu.',[
   phone('Detalle del turno','los pagos, quién los anotó y anular', `${agenda(t=>`<div class="mt4">${pill(t)}</div>`)}${sheet(RP, RPS, `
     <div class="row between"><b>Pagaron 7 de 10</b><span class="mk part">Faltan $11.400</span></div><div class="bar"><i style="width:70%"></i></div>
@@ -226,11 +255,10 @@ const X = section('Lo que comparten','sirve para cualquiera de las cuatro','Los 
     <div class="note">Quedan <b>$18.000</b> y 5 jugadores: $3.600 cada uno.</div>${MEDIOS()}`))),
   phone('La campana','un solo aviso con el total, no uno por turno', `${agenda(t=>`<div class="mt4">${pill(t)}</div>`)}<div class="scrim" style="background:transparent"></div><div class="pop"><div class="row between"><b style="font-size:18px">Notificaciones</b><span class="sm" style="color:var(--g);font-weight:700">Eliminar todas</span></div><div style="background:var(--warnbg)"><p class="sm" style="font-weight:700">Para resolver</p><div class="row between mt4"><div><b>Cobros pendientes: $96.800</b><p class="sm">5 turnos, 2 de días anteriores</p></div>${ic('right')}</div></div><div><b>Nueva reserva de Sofía Ruiz</b><p class="sm">Jueves 4/12 · 20:30 · Cancha 4</p><p class="sm mute">hace 12 min</p></div></div>`),
   phone('Nada pendiente','el final de una buena noche', `${back('Cobros pendientes')}<div class="body" style="justify-content:center;text-align:center;align-items:center;gap:10px"><span style="width:84px;height:84px;border-radius:50%;background:var(--soft);color:var(--g);display:grid;place-items:center;font-size:34px">${ic('check')}</span><h2>Está todo cobrado</h2><p class="mute" style="max-width:250px">Cuando un turno termine sin pagar, lo vas a ver acá.</p></div>${tabs('Agenda')}`),
-  `<div class="frame"><div class="desktop"><div class="screen app"><div class="side"><b>Club Los Aromos</b>${TABS.map(([i,t])=>`<span class="${t==='Agenda'?'on':''}">${ic(i)}${{Crono:'Cronómetros',Fijos:'Turnos fijos'}[t]||t}</span>`).join('')}</div>
-    <div class="grow" style="padding:20px 24px;display:flex;flex-direction:column;gap:14px"><div class="row between"><h1>Agenda</h1><div style="width:360px">${seg(true,'$96.800')}</div></div>
-    <div style="display:grid;grid-template-columns:1fr 350px;gap:20px;align-items:start"><table class="dt"><tr><th>Turno</th><th>Cancha</th><th>Pagaron</th><th class="r">Falta</th></tr>
-    ${[['Rodrigo Paz','Hoy 21:30','Cancha 2','0 de 10','$38.000',1],['Lucía Fernández','Hoy 20:30','Cancha 3','0 de 4','$24.000'],['Martín Gómez','Hoy 20:00','Cancha 1','6 de 10','$15.200'],['Pablo Díaz','Lun 1/12 21:00','Cancha 4','2 de 4','$12.000'],['Diego Sosa','Dom 30/11 20:00','Cancha 1','8 de 10','$7.600']].map(r=>`<tr class="${r[5]?'sel':''}"><td><b>${r[0]}</b><br><span class="sm mute">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td class="r"><b>${r[4]}</b></td></tr>`).join('')}
-    <tr><td colspan="3"><b>Total por cobrar</b></td><td class="r"><b style="font-size:20px">$96.800</b></td></tr></table>${openRow(STEP)}</div></div></div></div><p class="frame-label">En la compu <span>— la lista a la izquierda y el cobro a la derecha (con la versión D)</span></p></div>`,
+  desk('En la compu · Agenda', 'la grilla de siempre: cada turno terminado dice si se cobró y arriba está el total'),
+  desk('En la compu · Por cobrar', 'al tocar el total: la lista a la izquierda y el cobro a la derecha (versión D con las fichas de B)', `<div class="scrim"></div><div class="modal"><div class="row between"><div><h2>Por cobrar: $96.800</h2><p class="mute">5 turnos, 2 de días anteriores</p></div><span class="btn mini" aria-label="Cerrar">${ic('x')}</span></div>
+    <div class="cols"><div class="ls"><p class="lbl"><span>Hoy</span><span>$77.200</span></p><div class="debt sel"><div><b>${RP}</b><p class="sm mute">Cancha 2 · 21:30 · 0 de 10</p></div><span class="m">$38.000</span></div>${OWED[0][2].slice(1).map(mini).join('')}<p class="lbl"><span>Días anteriores</span><span>$19.600</span></p>${OWED[1][2].map(mini).join('')}</div>
+    ${openRow(`${TEAM}<div class="row between"><b>Pagaron 7 de 10</b><b>$26.600</b></div>`)}</div></div>`),
 ]);
 
 const V = `<section class="canvas-section"><h2>Cuál elegir</h2><div class="vsbox"><table class="vs"><tr><th></th><th>A · Tres botones</th><th>B · Fichas</th><th>C · La cuenta</th><th>D · Por cobrar</th></tr>
