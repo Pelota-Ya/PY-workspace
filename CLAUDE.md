@@ -38,7 +38,7 @@ Guía para humanos sobre skills, subagentes y flujo de trabajo: `GUIA-IA.md`. Sk
 - Panel del club: vista del día, carga manual de turnos (teléfono / mostrador), bloqueos, **turnos fijos** ("los del martes a las 21").
 - Aviso al club cuando entra una reserva. Cancelación con política (hasta X horas antes).
 
-**NO entra (no construir sin que se pida explícitamente):** buscador/mapa entre clubes (marketplace), reseñas, login social, pagos online. **Fase 2:** seña con Mercado Pago. Igual, el modelo de datos ya guarda deporte por cancha y ubicación del club para que el buscador futuro no requiera migraciones grandes.
+**NO entra (no construir sin que se pida explícitamente):** buscador/mapa entre clubes (marketplace), reseñas, pagos online. **Fase 2:** seña con Mercado Pago. Igual, el modelo de datos ya guarda deporte por cancha y ubicación del club para que el buscador futuro no requiera migraciones grandes.
 
 ---
 
@@ -46,13 +46,14 @@ Guía para humanos sobre skills, subagentes y flujo de trabajo: `GUIA-IA.md`. Sk
 
 | Diagrama ER (español) | Tabla / entidad en código | Nota |
 |---|---|---|
-| usuario | `users` | Encargados/dueños. Jugadores NO tienen cuenta en el MVP. |
+| usuario | `users` | Encargados/dueños. Los jugadores van en `players`. |
 | club_miembro | `club_members` | usuario ↔ club con rol (`owner`, `staff`). |
 | club | `clubs` | `slug` único, dirección, lat/lng, zona horaria, política de cancelación. |
 | deporte | `sports` | Lista fija (seed). Se asigna **por cancha**, no por club. |
 | cancha | `courts` | `slot_minutes` (60, 90…), deporte, activa/inactiva. |
 | franja_horaria | `price_rules` | Día de semana + hora desde/hasta + precio. Define apertura Y precio. |
 | cliente | `customers` | Jugador sin cuenta: nombre + teléfono (único por club). |
+| jugador | `players` | Cuenta **opcional** del jugador (Google o email). Solo autocompleta nombre y celular; no está ligada a `customers`. |
 | turno_fijo | `recurring_bookings` | "Martes 21:00 en Cancha 1". Un job materializa reservas reales. |
 | reserva | `bookings` | Tabla central: web, manual, turno fijo y **bloqueos**. |
 | pago | `payments` | Fase 2 (seña Mercado Pago). |
