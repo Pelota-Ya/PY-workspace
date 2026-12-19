@@ -31,27 +31,28 @@ Para pasar cambios de este archivo a Trello: `node scripts/trello-sync.mjs mvp` 
 13. [dashboard] **Avisarle al jugador cuando el club cancela su turno**
 14. [dashboard] **Bloquear todo el día o varias canchas juntas (lluvia)**
 15. [dashboard] **Contador del turno en juego**
-16. [dashboard] **Botón "Cerrar sesión"**
-17. [dashboard] **Pulir el panel antes del piloto**
+16. [dashboard] **Cobro de cada turno: pagado, a medias o pendiente**
+17. [dashboard] **Botón "Cerrar sesión"**
+18. [dashboard] **Pulir el panel antes del piloto**
 
 ## Fase 3: el jugador
 
-18. [frontend] **"Mis turnos"**
-19. [frontend] **Preview del link en WhatsApp**
-20. [frontend] **Pulir la web del jugador antes del piloto**
-21. [frontend] **Política de privacidad y términos**
+19. [frontend] **"Mis turnos"**
+20. [frontend] **Preview del link en WhatsApp**
+21. [frontend] **Pulir la web del jugador antes del piloto**
+22. [frontend] **Política de privacidad y términos**
 
 ## Fase 4: publicar y salir
 
-22. [api] **ESLint**
-23. [api] **Dockerfile**
-24. [api] **TRUST_PROXY_HOPS**
-25. [admin] **2FA obligatorio para entrar al admin (TOTP), antes del deploy**
-26. [trello] **Deployar en servicios gratuitos mientras estemos en desarrollo (Vercel + Supabase)**
-27. [infra] **Prueba completa con celulares reales**
-28. [infra] **Backups de la base y aviso si algo se cae**
-29. [infra] **Deploy**
-30. [infra] **Cargar los clubes piloto y acompañar la primera semana**
+23. [api] **ESLint**
+24. [api] **Dockerfile**
+25. [api] **TRUST_PROXY_HOPS**
+26. [admin] **2FA obligatorio para entrar al admin (TOTP), antes del deploy**
+27. [trello] **Deployar en servicios gratuitos mientras estemos en desarrollo (Vercel + Supabase)**
+28. [infra] **Prueba completa con celulares reales**
+29. [infra] **Backups de la base y aviso si algo se cae**
+30. [infra] **Deploy**
+31. [infra] **Cargar los clubes piloto y acompañar la primera semana**
 
 ## Qué dejamos afuera a propósito
 
