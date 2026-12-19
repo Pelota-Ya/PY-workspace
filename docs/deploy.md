@@ -54,10 +54,12 @@ Antes de empezar, `main` tiene que tener lo último: hacé el PR `develop` → `
   | `JWT_SECRET` | generarla: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
   | `TOTP_ENCRYPTION_KEY` | generarla: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Si se pierde, todo el equipo vuelve a configurar el 2FA. |
   | `CORS_ORIGINS` | `https://pelotaya.com.ar,https://panel.pelotaya.com.ar,https://admin.pelotaya.com.ar` |
-  | `COOKIE_DOMAIN` | `.pelotaya.com.ar` (con el punto adelante). Solo la usa la cookie de aviso; el token nunca sale de `api.` |
+  | `COOKIE_DOMAIN` | `.pelotaya.com.ar` (con el punto adelante). Solo la usa la cookie de aviso; el token del panel y del admin nunca sale de `api.` |
   | `TRUST_PROXY_HOPS` | `1` |
   | `TURNSTILE_SECRET_KEY` | la secret key real de Turnstile |
+  | `WEB_PROXY_SECRET` | un secreto nuevo de 32 caracteres o más: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. El mismo valor va en Vercel, en el frontend. Sin esto la API no arranca |
   | `TURNSTILE_ALLOWED_HOSTNAMES` | `pelotaya.com.ar` |
+  | `GOOGLE_CLIENT_ID` | opcional: el ID de cliente de OAuth (termina en `.apps.googleusercontent.com`), de Google Cloud Console → Credenciales → aplicación web, con `https://pelotaya.com.ar` como origen de JavaScript autorizado. Sin esto no hay "Continuar con Google" |
 
   No hace falta `PORT`: Render lo pone solo y la API lo lee.
 
@@ -84,12 +86,13 @@ Para cada repo: *Add New* → *Project* → importás el repo y dejás todo en a
 
 | Proyecto | Repo | Variables |
 |---|---|---|
-| frontend | `PY-frontend` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = la site key real · `NEXT_PUBLIC_SUPPORT_WHATSAPP` (ej. `+5491123456789`) |
+| frontend | `PY-frontend` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = la site key real · `NEXT_PUBLIC_GOOGLE_CLIENT_ID` = el mismo valor que `GOOGLE_CLIENT_ID` de la API · `WEB_PROXY_SECRET` = el mismo valor que en la API (sin `NEXT_PUBLIC_`: es secreto; cargarlo solo para el entorno Production, no para Preview) · `NEXT_PUBLIC_SUPPORT_WHATSAPP` (ej. `+5491123456789`) |
 | panel | `PY-dashboard` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_SUPPORT_WHATSAPP` |
 | admin | `PY-admin` | `NEXT_PUBLIC_API_URL=https://api.pelotaya.com.ar` · `NEXT_PUBLIC_SITE_URL=https://pelotaya.com.ar` · `NEXT_PUBLIC_PANEL_URL=https://panel.pelotaya.com.ar` (arma el link para que el dueño elija su contraseña) |
 
 - Cargá las variables **antes** del primer deploy. Si te olvidaste alguna: la agregás y hacés *Redeploy*.
-- El build de producción del frontend falla si falta la site key de Turnstile o si es la de prueba. Es a propósito.
+- El build de producción del frontend falla si falta la site key de Turnstile, si es la de prueba o si falta `WEB_PROXY_SECRET`. Es a propósito.
+- Al cambiar algo de la cuenta del jugador, publicar primero la API y después la web.
 - *Settings* → *Domains*: a cada proyecto su dominio de la tabla de arriba. En Cloudflare, los registros que pida Vercel, **con la nube gris**.
 
 ## 5. UptimeRobot
@@ -111,6 +114,7 @@ Te pide la contraseña sin mostrarla. El 2FA se configura al entrar por primera 
 
 - `https://api.pelotaya.com.ar/health` → `{"status":"ok"}`.
 - Entrás al panel, iniciás sesión y te deja adentro. Si te devuelve al login, revisá `COOKIE_DOMAIN`.
+- En la web, creás una cuenta en `/login`, recargás y seguís adentro. Si da "No pudimos procesar el pedido", `WEB_PROXY_SECRET` no es igual en Render y en Vercel.
 - Mirá las cookies en el navegador: `py_session` tiene que figurar solo para `api.pelotaya.com.ar`, nunca para `.pelotaya.com.ar`.
 - En la web de un club, reservás un turno y aparece en el panel.
 - Si el navegador dice *CORS* en la consola, revisá `CORS_ORIGINS`: van las URLs exactas, con `https://` y sin barra final.
