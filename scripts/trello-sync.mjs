@@ -15,6 +15,7 @@
  *   node scripts/trello-sync.mjs sync --list "Pendientes"      → muestra qué crearía (no toca nada)
  *   node scripts/trello-sync.mjs sync --list "Pendientes" --apply  → crea las tarjetas
  *   node scripts/trello-sync.mjs sync --list "Tareas" --only "Título" [--apply]  → solo esa tarjeta
+ *   node scripts/trello-sync.mjs sync … --member "Santiago"     → asigna las tarjetas nuevas a ese miembro
  *   node scripts/trello-sync.mjs checklist --title "…" --repo dashboard --name "Pantallas" --items "a|b|c" [--apply]
  *                                                              → agrega una checklist a una tarjeta que ya existe
  *   node scripts/trello-sync.mjs comment --title "…" --repo frontend --note "…"  → comenta sin moverla de lista
@@ -353,15 +354,23 @@ async function checklist(creds, { title, repo, name, items }, apply) {
   for (const i of list) await trello(creds, 'POST', `/checklists/${created.id}/checkItems`, { name: i });
 }
 
-async function sync(creds, listName, apply, only) {
+async function sync(creds, listName, apply, only, memberName) {
   if (!listName) fail('Indicá la lista destino: --list "Nombre de la lista"');
-  const [lists, labels, cards] = await Promise.all([
+  const [lists, labels, cards, members] = await Promise.all([
     trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' }),
     trello(creds, 'GET', `/boards/${BOARD}/labels`, { limit: '100' }),
     trello(creds, 'GET', `/boards/${BOARD}/cards`, { filter: 'open', fields: 'name,idLabels' }),
+    memberName ? trello(creds, 'GET', `/boards/${BOARD}/members`) : [],
   ]);
   const list = lists.find((l) => l.name.toLowerCase() === listName.toLowerCase());
   if (!list) fail(`No existe la lista "${listName}". Listas: ${lists.map((l) => l.name).join(', ')}`);
+  // --member "Nombre": asigna las tarjetas nuevas a quien tenga ese nombre (o parte) en el tablero.
+  const matches = memberName
+    ? members.filter((m) => m.fullName.toLowerCase().includes(memberName.toLowerCase()))
+    : [];
+  if (memberName && matches.length !== 1)
+    fail(`"${memberName}" coincide con ${matches.length} miembros. Miembros: ${members.map((m) => m.fullName).join(', ')}`);
+  const member = matches[0];
   // Mismo título en repos distintos ("Equipo del club" en API y dashboard) son tarjetas distintas: clave = título + etiqueta.
   const existing = new Set(
     cards.flatMap((c) => (c.idLabels.length ? c.idLabels : ['']).map((l) => `${bare(c.name)}|${l}`)),
@@ -377,13 +386,14 @@ async function sync(creds, listName, apply, only) {
       console.log(`= ya existe: ${it.title}`);
       continue;
     }
-    console.log(`${apply ? '+ creando' : '· crearía'}: [${label.name}] ${it.title}`);
+    console.log(`${apply ? '+ creando' : '· crearía'}: [${label.name}] ${it.title}${member ? ` → ${member.fullName}` : ''}`);
     if (apply) {
       await trello(creds, 'POST', '/cards', {
         idList: list.id,
         name: it.title,
         desc: it.desc,
         idLabels: label.id,
+        ...(member ? { idMembers: member.id } : {}),
         pos: 'bottom',
       });
       created++;
@@ -415,7 +425,7 @@ if (cmd === 'parse') {
   else if (cmd === 'describe') await describe(creds, args[0], args.includes('--apply'));
   else if (cmd === 'rename') await rename(creds, ...args);
   else if (cmd === 'mvp') await mvp(creds, args.includes('--apply'));
-  else if (cmd === 'sync') await sync(creds, flag('--list'), args.includes('--apply'), flag('--only'));
+  else if (cmd === 'sync') await sync(creds, flag('--list'), args.includes('--apply'), flag('--only'), flag('--member'));
   else if (cmd === 'checklist')
     await checklist(
       creds,
