@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Crea en Trello una tarjeta por cada ítem pendiente ([ ]) de PENDIENTES.md, con la etiqueta de su repo.
+ * Crea en Trello una tarjeta por cada ítem pendiente ([ ]) de pendientes/<repo>.md, con la etiqueta de su repo.
  * Idempotente: si ya existe una tarjeta abierta con el mismo título, no la duplica.
  *
  * Todo lo que se manda a Trello (--title, --note, descripciones) va SIEMPRE en español, aunque el PR esté en inglés.
@@ -20,14 +20,14 @@
  *                                                              → agrega una checklist a una tarjeta que ya existe
  *   node scripts/trello-sync.mjs comment --title "…" --repo frontend --note "…"  → comenta sin moverla de lista
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BOARD = 'xpC7zW81'; // https://trello.com/b/xpC7zW81/codigo
 
-/** Sección de PENDIENTES.md → palabras que buscamos en el nombre de la etiqueta de Trello. */
+/** Sección de pendientes/<repo>.md (su `## `) → palabras que buscamos en el nombre de la etiqueta de Trello. */
 const SECTION_LABEL_HINTS = {
   'Workspace / infraestructura': ['infra', 'workspace', 'general', 'devops'],
   'pelota-ya-api': ['api', 'back'],
@@ -69,9 +69,13 @@ async function trello(creds, method, path, params = {}) {
   return res.json();
 }
 
-/** Parsea PENDIENTES.md: { section, title, desc, priority }[] solo de ítems sin tachar. */
+/** Parsea pendientes/<repo>.md (sin hechos.md): { section, title, desc, priority }[] solo de ítems sin tachar. */
 function parsePending() {
-  const md = readFileSync(join(ROOT, 'PENDIENTES.md'), 'utf8').split(/\r?\n/);
+  const dir = join(ROOT, 'pendientes');
+  const md = readdirSync(dir)
+    .filter((f) => f.endsWith('.md') && f !== 'hechos.md')
+    .sort()
+    .flatMap((f) => readFileSync(join(dir, f), 'utf8').split(/\r?\n/));
   const items = [];
   let section = null;
   let current = null;
@@ -107,7 +111,7 @@ function parsePending() {
   }
   return items.map((i) => ({
     ...i,
-    // La tarjeta se tiene que entender sola: nada de mandar a leer PENDIENTES.md.
+    // La tarjeta se tiene que entender sola: nada de mandar a leer pendientes/.
     desc: [...i.lines, ...(i.decision ? ['', '**A decidir entre los dos** antes de programarlo.'] : [])]
       .join('\n')
       .trim(),
@@ -192,7 +196,7 @@ async function rename(creds, from, to) {
   );
   if (found.length !== 1 || !to) fail(`Uso: rename "título actual" "título nuevo". Encontré ${found.length} tarjetas.`);
   const item = parsePending().find((p) => p.title === to);
-  if (!item) fail('El título nuevo tiene que estar en PENDIENTES.md.');
+  if (!item) fail('El título nuevo tiene que estar en pendientes/<repo>.md.');
   await trello(creds, 'PUT', `/cards/${found[0].id}`, { name: to, desc: item.desc });
   console.log(`✔ ${from} → ${to}`);
 }
@@ -286,7 +290,7 @@ async function mvp(creds, apply) {
     const item = own ? null : pending.find((p) => p.section === section && bare(p.title) === s.title);
     const found = cards.filter((c) => bare(c.name) === s.title && (own || c.idLabels.includes(label?.id)));
     if (found.length > 1) fail(`Tarea ${s.n}: hay ${found.length} tarjetas "${s.title}". Archivá la que sobra.`);
-    if (!found.length && !item) fail(`Tarea ${s.n}: "${s.title}" no está en Trello ni en PENDIENTES.md.`);
+    if (!found.length && !item) fail(`Tarea ${s.n}: "${s.title}" no está en Trello ni en pendientes/.`);
     return { ...s, label, item, card: found[0] };
   });
 
@@ -377,7 +381,7 @@ async function sync(creds, listName, apply, only, memberName) {
   );
   // --only "título": crea solo esa tarjeta (sin el emoji de prioridad), en vez de todo lo que falte.
   const items = parsePending().filter((it) => !only || bare(it.title) === bare(only));
-  if (only && !items.length) fail(`"${only}" no está entre los pendientes de PENDIENTES.md.`);
+  if (only && !items.length) fail(`"${only}" no está entre los ítems abiertos de pendientes/.`);
   let created = 0;
   for (const it of items) {
     const label = matchLabel(labels, it.section);
@@ -412,7 +416,7 @@ const flag = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 if (cmd === 'parse') {
-  // Sin credenciales: muestra qué ítems leería de PENDIENTES.md.
+  // Sin credenciales: muestra qué ítems leería de pendientes/.
   for (const it of parsePending()) console.log(`[${it.section}] ${it.title}`);
 } else {
   const creds = loadCreds();
