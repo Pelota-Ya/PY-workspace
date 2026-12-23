@@ -5,6 +5,7 @@
  *   npm run qa                                  → frontend, dashboard y admin, en los 4 tamaños
  *   npm run qa -- admin                         → solo el admin
  *   npm run qa -- dashboard --viewports=phone   → solo un tamaño (phone-sm, phone, tablet, desktop)
+ *   npm run qa -- dashboard --screens=hoy,club  → solo esas pantallas (nombres de ROUTES)
  *
  * Necesita la API y las apps corriendo (npm run dev) y los datos de QA (npm run qa:setup, lo corre solo si faltan).
  * Deja capturas en .qa/shots/ y el reporte en .qa/report.md. Los flujos (completar formularios, reservar…) no
@@ -19,6 +20,8 @@ const apps = args.filter((a) => APPS[a]);
 const vpArg = args.find((a) => a.startsWith('--viewports='));
 const viewports = vpArg ? vpArg.split('=')[1].split(',') : Object.keys(VIEWPORTS);
 const targets = apps.length ? apps : Object.keys(APPS);
+const scrArg = args.find((a) => a.startsWith('--screens='));
+const screens = scrArg ? scrArg.split('=')[1].split(',') : null;
 
 const up = (url) =>
   fetch(url)
@@ -74,11 +77,17 @@ const ROUTES = {
   ],
 };
 
+if (screens) {
+  const known = targets.flatMap((a) => ROUTES[a].map(([n]) => n));
+  const unknown = screens.filter((n) => !known.includes(n));
+  if (unknown.length) throw new Error(`Pantallas desconocidas: ${unknown.join(', ')}. Válidas: ${known.join(', ')}`);
+}
+
 const findings = [];
 for (const app of targets) {
   for (const vp of viewports) {
     for (const auth of [false, true]) {
-      const routes = ROUTES[app].filter(([, , needs]) => needs === auth);
+      const routes = ROUTES[app].filter(([n, , needs]) => needs === auth && (!screens || screens.includes(n)));
       if (!routes.length) continue;
       const ctx = await openApp(app, vp, { auth });
       for (const [name, path, , opts] of routes) {
