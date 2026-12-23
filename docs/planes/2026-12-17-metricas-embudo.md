@@ -37,6 +37,8 @@ Saber, por club, en qué paso se van los jugadores que no terminan de reservar, 
 
 ### Los 6 pasos
 
+> **Actualizado 2026-12-22:** el link del club pasó a mostrar los horarios en la misma pantalla, y `times_view` dejó de ser un paso (quedan 5). La API lo sigue aceptando por pestañas viejas. En la demanda, "vio los horarios" es `times_view` antes de esa fecha y `club_view` desde entonces (`SINGLE_SCREEN_SINCE`).
+
 | # | Paso | Cuándo cuenta | Nombre en código |
 |---|---|---|---|
 | 1 | Abrió el link | Se muestra el perfil del club | `club_view` |
