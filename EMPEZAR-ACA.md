@@ -27,7 +27,7 @@ Pelota Ya/                 ← github.com/Pelota-Ya/PY-workspace (este repo)
 ├── EMPEZAR-ACA.md         Esta guía
 ├── CLAUDE.md              Contexto del proyecto (lo lee Claude solo en cada sesión)
 ├── GUIA-IA.md             Cómo usar las skills, los subagentes y el flujo de trabajo con Claude
-├── PENDIENTES.md          Lo que falta, por repo y con prioridad (también está en Trello)
+├── PENDIENTES.md          Índice de lo que falta: un archivo por repo en pendientes/ (también está en Trello)
 ├── SKILLS-EXTERNAS.md
 ├── .mcp.json              MCP: context7 (docs al día) y playwright (navegador)
 ├── .claude/               Skills compartidas, subagentes revisores, hooks y permisos

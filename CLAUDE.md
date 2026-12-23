@@ -21,7 +21,7 @@ Pelota Ya/
 
 **Dos paneles, dos públicos:** `pelota-ya-dashboard` es del **club** (ve solo sus datos, rol `owner`/`staff`). `pelota-ya-admin` es del **equipo de Pelota Ya** (ve todos los clubes, rol de plataforma `superadmin`/`support`/`sales`, rutas `/admin/**` de la API con guard propio y auditoría).
 
-**Todo lo pendiente, por repo y con prioridad: `PENDIENTES.md`.** Al terminar algo, marcarlo ahí. Al descubrir algo nuevo pendiente, agregarlo ahí (y a Trello con `scripts/trello-sync.mjs`). **Todo lo que se escribe en Trello va en español**, nunca en inglés.
+**Todo lo pendiente, por repo y con prioridad: `pendientes/<repo>.md`** (índice y reglas en `PENDIENTES.md`). **Leé solo el del repo que tocás**, nunca todos ni `pendientes/hechos.md`. Al terminar algo, marcarlo `[x]` y moverlo a `pendientes/hechos.md`. Al descubrir algo nuevo pendiente, agregarlo al archivo de su repo (y a Trello con `scripts/trello-sync.mjs`). **Todo lo que se escribe en Trello va en español**, nunca en inglés.
 
 Guía para humanos sobre skills, subagentes y flujo de trabajo: `GUIA-IA.md`. Skills de terceros recomendadas: `SKILLS-EXTERNAS.md`.
 
