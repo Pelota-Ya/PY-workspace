@@ -40,6 +40,11 @@ Antes de empezar, `main` tiene que tener lo último: hacé el PR `develop` → `
 2. Andá a *Connect* → pestaña **Direct** (no "Framework": la API no usa `supabase-js`) → método **Session pooler** y copiá esa URL. Render no tiene IPv6, así que la "Direct connection" no le anda.
 3. Agregale `?sslmode=no-verify` al final de la URL. Así la conexión va cifrada. Sin ese agregado, la librería `pg` rechaza el certificado de Supabase, que no viene de una autoridad pública.
 4. No corras nada a mano: las migraciones las corre la API cada vez que arranca.
+5. **Fotos de los clubes (Storage).** *Storage* → *New bucket* → nombre `club-images`, **Public bucket** activado. En su configuración, *Allowed MIME types*: `image/webp` y *File size limit*: `2 MB` (la API ya las guarda en WebP achicado: si llega otra cosa, algo anda mal).
+6. *Storage* → *Settings* → **S3 Connection**: activalo, copiá el *Endpoint* y la *Region*, y en *S3 Access Keys* creá una clave nueva ("api-render"). El *Secret access key* se ve una sola vez: guardalo en Bitwarden. Van en las variables `STORAGE_*` de Render (abajo).
+   - **Es una clave con acceso total al Storage del proyecto** (se saltea las políticas de Supabase): con ella se puede borrar o reemplazar cualquier foto de cualquier club. Que viva solo en Render y en Bitwarden, y si sospechás que se filtró, borrala en esa pantalla y creá otra. No guardes otros archivos (privados) en este proyecto de Supabase.
+   - **Preview usa otro bucket** (`club-images-preview`, con la misma configuración) y su propia clave: como con la base, nunca se mezclan fotos de prueba con las de los clubes.
+   - Al pasar a AWS: un usuario IAM que solo pueda `s3:PutObject` y `s3:DeleteObject` en `arn:aws:s3:::<bucket>/img/*`, no claves de administrador.
 
 ## 3. Render (API)
 
@@ -62,6 +67,17 @@ Antes de empezar, `main` tiene que tener lo último: hacé el PR `develop` → `
   | `GOOGLE_CLIENT_ID` | opcional: el ID de cliente de OAuth (termina en `.apps.googleusercontent.com`), de Google Cloud Console → Credenciales → aplicación web, con `https://pelotaya.com.ar` como origen de JavaScript autorizado. Sin esto no hay "Continuar con Google" |
 
   No hace falta `PORT`: Render lo pone solo y la API lo lee.
+
+  **Fotos de los clubes (logo, banner, complejo).** Obligatorias: sin ellas la API no arranca. **Cargalas en Render antes de mergear a `main`** el cambio que las sumó, o el deploy falla (y Render deja andando la versión anterior). La API habla S3, así que pasar de Supabase a AWS S3 es cambiar solo estas variables (en AWS, `STORAGE_ENDPOINT` va vacía).
+
+  | Variable | Valor |
+  |---|---|
+  | `STORAGE_ENDPOINT` | el *Endpoint* de *S3 Connection* de Supabase (`https://<proyecto>.storage.supabase.co/storage/v1/s3`) |
+  | `STORAGE_REGION` | la *Region* que muestra esa misma pantalla (ej. `us-east-1`) |
+  | `STORAGE_BUCKET` | `club-images` |
+  | `STORAGE_ACCESS_KEY_ID` | el *Access key ID* de la clave "api-render" |
+  | `STORAGE_SECRET_ACCESS_KEY` | su *Secret access key* (Bitwarden) |
+  | `STORAGE_PUBLIC_URL` | `https://<proyecto>.supabase.co/storage/v1/object/public/club-images`, sin barra al final |
 
   **Cobro a los clubes ("Mi plan" del panel).** Son opcionales: si faltan, la API arranca igual y el club ve "Todavía no cargamos los datos para pagar". Las que estén cargadas se validan al arrancar.
 
@@ -117,4 +133,5 @@ Te pide la contraseña sin mostrarla. El 2FA se configura al entrar por primera 
 - En la web, creás una cuenta en `/login`, recargás y seguís adentro. Si da "No pudimos procesar el pedido", `WEB_PROXY_SECRET` no es igual en Render y en Vercel.
 - Mirá las cookies en el navegador: `py_session` tiene que figurar solo para `api.pelotaya.com.ar`, nunca para `.pelotaya.com.ar`.
 - En la web de un club, reservás un turno y aparece en el panel.
+- En "Tu club" del panel subís un logo y lo ves. Si dice "No pudimos guardar la foto", revisá las `STORAGE_*` y que la *S3 Connection* de Supabase esté activa; si se sube pero no se ve, revisá `STORAGE_PUBLIC_URL` y que el bucket sea público.
 - Si el navegador dice *CORS* en la consola, revisá `CORS_ORIGINS`: van las URLs exactas, con `https://` y sin barra final.

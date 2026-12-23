@@ -17,3 +17,7 @@ Solo lo abierto. Lo terminado se mueve a `hechos.md`. Prioridades y cómo escrib
 - [ ] 🟢 **Cambiar la contraseña y cerrar sesión en todos los dispositivos (jugador).** La sesión no vence mientras la persona entre al menos una vez cada 400 días, y hoy solo se cierra en el dispositivo donde se toca "Cerrar sesión". **Está lista cuando** el jugador puede hacer las dos cosas desde su cuenta.
 - [ ] 🟢 **CSP completa.** Hoy solo están `frame-ancestors`, `nosniff` y `Referrer-Policy`.
 - [ ] 🟢 **Fase 3:** buscador entre clubes con mapa.
+
+### Optimización (análisis del 2026-12-23)
+
+- [ ] 🟢 **El club se pide dos veces al abrir el link.** El servidor ya trae el club (con caché de 60 s) y `use-public-data.ts` lo vuelve a pedir enseguida (`initialDataUpdatedAt: 0`) para que un cambio del club se vea al toque. Es un pedido de más por cada jugador que entra. Bajar el caché del servidor a unos 15 s y sacar el segundo pedido, o hacerlo solo al volver a la pestaña. **Está lista cuando** abrir el link de un club hace un solo pedido del club.
