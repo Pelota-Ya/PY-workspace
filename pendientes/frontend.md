@@ -17,6 +17,7 @@ Solo lo abierto. Lo terminado se mueve a `hechos.md`. Prioridades y cómo escrib
 - [ ] 🟢 **Cambiar la contraseña y cerrar sesión en todos los dispositivos (jugador).** La sesión no vence mientras la persona entre al menos una vez cada 400 días, y hoy solo se cierra en el dispositivo donde se toca "Cerrar sesión". **Está lista cuando** el jugador puede hacer las dos cosas desde su cuenta.
 - [ ] 🟢 **CSP completa.** Hoy solo están `frame-ancestors`, `nosniff` y `Referrer-Policy`.
 - [ ] 🟢 **Fase 3:** buscador entre clubes con mapa.
+- [ ] 🟡 **Centrar "Confirmá tu turno" en desktop.** En la compu, el resumen, los campos y el botón ocupaban todo el ancho de la pantalla. Van en la misma columna angosta y centrada que la pantalla del turno, incluidos la carga y los avisos de error. **Está lista cuando** en tablet y compu se ve centrada, y en el celular no cambió nada.
 
 ### Optimización (análisis del 2026-12-23)
 
