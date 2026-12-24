@@ -67,6 +67,7 @@ const ROUTES = {
     ['clubes', '/clubes', true],
     ['club-nuevo', '/clubes/nuevo', true],
     ['ficha-club-qa', `/clubes/${s.club.id}`, true],
+    ['jugadores', '/jugadores', true],
     ['soporte', '/soporte', true],
     ['auditoria', '/auditoria', true],
     ['sistema', '/sistema', true],
