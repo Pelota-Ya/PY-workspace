@@ -68,6 +68,7 @@ Archivo de lo terminado, por repo. No hace falta leerlo para trabajar.
 
 ## pelota-ya-dashboard (club)
 
+- [x] 🟡 **Turnos fijos: "Volver a agendar" falla en fechas canceladas por un bloqueo.** Hecho el 2026-12-24 (rama `fix/recurring-unskip-blocked` en PY-backend y PY-dashboard). La API manda `courtBlocked` en cada fecha de `upcoming`: con un bloqueo encima, la fecha salteada dice "Salteado: la cancha está bloqueada" y no ofrece el botón, que vuelve al quitar el bloqueo. Además, bloquear o desbloquear desde la agenda actualiza los turnos fijos, y una fecha movida a la madrugada ya se puede saltear y volver a agendar.
 - [x] 🟡 **Borrar una cancha.** En revisión el 2026-12-08 (PY-backend#20 y PY-dashboard#19). Lo decidió el dueño: se borra de verdad y no hay Deshacer. Con la cancha se van sus horarios, todos sus turnos (jugados y por jugar), los bloqueos y los turnos fijos. Antes de confirmar, el panel muestra todo lo que se pierde. Después de borrar, ofrece avisarle por WhatsApp a cada jugador que tenía turno. Los jugadores no pierden su nivel de confianza, porque sus "vino" y "no vino" se guardan en `customer_outcomes`. En el mismo PR del panel entraron cuatro cambios más:
   - En el celular, las hojas ocupan toda la pantalla.
   - El botón "Atrás" cierra la hoja abierta.
