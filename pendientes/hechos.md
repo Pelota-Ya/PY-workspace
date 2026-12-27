@@ -55,6 +55,7 @@ Archivo de lo terminado, por repo. No hace falta leerlo para trabajar.
 
 ## pelota-ya-frontend (jugador)
 
+- [x] 🟡 **Filtro de ubicación para los clubes.** Hecho el 2026-12-26: la landing filtra por provincia, abre con la de la conexión del jugador (encabezado de Vercel, sin pedir permiso) y recuerda la que elige. El admin pide la provincia al crear o editar un club. Falta más adelante: filtrar por ciudad o cercanía.
 - [x] 🔴 **Pulir la web del jugador antes del piloto.** Hecho el 2026-12-05 (PY-frontend#6 y PY-backend#10):
   - Un horario libre que empieza en menos de la anticipación del club ya no dice "Ocupado": dice "Llamá al club" y llama con un toque. La API manda en cada horario `unavailable` (`taken`, `past` o `too_soon`).
   - "Escribinos para sumarlo" de la portada es un link a WhatsApp (falta cargar el número al deployar, ítem de Workspace).
