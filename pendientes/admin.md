@@ -4,6 +4,7 @@ Solo lo abierto. Lo terminado se mueve a `hechos.md`. Prioridades y cómo escrib
 
 ## pelota-ya-admin (backoffice del equipo)
 
+- [ ] 🟡 **Cargar la provincia de los clubes que ya existen.** Los clubes de antes del filtro por provincia la tienen vacía: aparecen en "Todas las provincias", pero no al elegir una. Mientras falte en alguno, la web no preselecciona la provincia del jugador. **Está lista cuando** todos los clubes en piloto o activos la tienen (Editar datos en la ficha).
 - [ ] 🟡 **Pantalla Jugadores: quién reservó y cuántos turnos, sumando todos los clubes.** **En revisión (2026-12-24):** rama `feat/admin-players` en API y admin (tarjeta 260). Se publica primero la API. Marcar hecho al mergear.
 - [ ] 🟡 🧭 **Registrar quién abre la ficha de un jugador.** La ficha muestra el celular completo y el email, y hoy no queda anotado quién la vio. **A decidir:** guardar cada apertura en `admin_audit_log` (acción nueva, con el id del cliente y nunca el celular) y bajar el tope de fichas por minuto. Conviene antes de cargar clubes reales.
 - [ ] 🟡 **Conectar con la API real.** Login, Inicio y Clubes ya usan datos reales, mergeados en `develop` el 2026-12-02 (PY-admin#2). Faltan los demás módulos (soporte, auditoría, sistema).
