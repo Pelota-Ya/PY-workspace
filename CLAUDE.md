@@ -53,7 +53,7 @@ Guía para humanos sobre skills, subagentes y flujo de trabajo: `GUIA-IA.md`. Sk
 | cancha | `courts` | `slot_minutes` (60, 90…), deporte, activa/inactiva. |
 | franja_horaria | `price_rules` | Día de semana + hora desde/hasta + precio. Define apertura Y precio. |
 | cliente | `customers` | Jugador sin cuenta: nombre + teléfono (único por club). |
-| jugador | `players` | Cuenta **opcional** del jugador (Google o email). Solo autocompleta nombre y celular; no está ligada a `customers`. |
+| jugador | `players` | Cuenta **opcional** del jugador (Google o email). Autocompleta nombre y celular y junta sus turnos web (`bookings.player_id`, "Mis turnos"); no está ligada a `customers`. |
 | turno_fijo | `recurring_bookings` | "Martes 21:00 en Cancha 1". Un job materializa reservas reales. |
 | reserva | `bookings` | Tabla central: web, manual, turno fijo y **bloqueos**. |
 | pago | `payments` | Fase 2 (seña Mercado Pago). |
