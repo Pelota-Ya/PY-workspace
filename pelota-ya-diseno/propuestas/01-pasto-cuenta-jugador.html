@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Pasto — Cuenta del jugador y Mis turnos — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<script src="../base/icons.js" defer></script>
+<style>
+/* Tokens de design-system/tokens.css (modo claro) */
+.app{--bg:#F5F6F0;--card:#fff;--ink:#14231A;--mute:#5E6B62;--muted:#EEEFEA;--line:#E1E5DB;--g:#0F7A3D;--gd:#0A5C2D;--soft:#E9F5EC;--softb:#CFE6D6;--lime:#C8F25A;
+  --warnbg:#FFF6E3;--warnfg:#7A5200;--red:#C4372C;--redbg:#FDECEA;--redink:#A52A21;--redb:#F5C9C4;
+  font-family:Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.35}
+.app h1,.app h2,.app h3,.app p{margin:0}
+.app h1,.app h2,.app .disp{font-family:"Barlow Condensed",sans-serif;line-height:1.05}
+.app h1{font-size:28px} .app h2{font-size:25px} .app h3{font-size:17px;line-height:1.25}
+.app .mute{color:var(--mute)} .app .sm{font-size:13px} .app b{font-variant-numeric:tabular-nums}
+.app .body{flex:1;min-height:0;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;gap:12px}
+.app .lbl{font-weight:700;font-size:14px;color:var(--mute);margin-top:6px;display:flex;justify-content:space-between}
+.app .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 16px Barlow;padding:0 14px;width:100%;white-space:nowrap;flex:none}
+.app .btn.go{background:var(--g);border-color:var(--g);color:#fff} .app .btn.lime{background:var(--lime);border-color:var(--lime)}
+.app .btn.on-g{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+.app .btn.md{min-height:44px;font-size:14px;padding:0 10px} .app .btn.auto{width:auto}
+.app .two{display:grid;grid-template-columns:1fr 1fr;gap:8px} .app .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.app .three span{min-height:62px;border:1.5px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:13px} .app .three .ic{color:var(--g);font-size:16px}
+.app .link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--g);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.app .link.red{color:var(--redink)}
+.app .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;flex:none}
+.app .note{background:var(--soft);border-radius:12px;padding:12px;font-size:14px;font-weight:600} .app .note.err{background:var(--redbg);color:var(--redink)}
+.app .mk{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;background:var(--soft);color:var(--gd);white-space:nowrap} .app .mk.w{background:var(--warnbg);color:var(--warnfg)} .app .mk.q{background:var(--muted);color:var(--mute)}
+/* cuenta: el mismo par en todas las pantallas */
+.acc{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:44px;border-radius:99px;padding:0 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px "Barlow Condensed";flex:none}
+.dark .pill{background:rgba(0,0,0,.38);color:#fff;border:1px solid rgba(255,255,255,.3)} .dark .av{background:#fff;color:var(--gd)}
+.light .pill{background:#fff;color:var(--ink);border:1px solid var(--line)} .light .av{background:var(--g);color:#fff}
+.av.lg{width:60px;height:60px;font-size:25px;background:var(--g);color:#fff}
+/* portada */
+.hero{background:var(--ink);color:#fff;padding:0 20px 18px;flex:none} .hero .bar{display:flex;justify-content:space-between;align-items:center;height:56px} .hero img{height:27px;display:block}
+.hero h1{font-size:42px;line-height:.95;font-weight:800;margin-top:14px} .hero h1 em{font-style:normal;color:var(--lime)}
+.statusbar.ink{background:var(--ink);color:#fff}
+.next{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex:none}
+.next .d{width:50px;height:56px;border-radius:12px;background:var(--g);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 13px/1 Barlow;flex:none} .next .d b{font:800 25px/1 "Barlow Condensed"}
+.next .t{flex:1;min-width:0;line-height:1.3} .next .t b{display:block;font-size:16px}
+.search{height:54px;border-radius:14px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mute);flex:none}
+.club{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;flex:none} .club>div:first-child{height:112px;background-size:cover;background-position:center} .club>div:last-child{padding:12px 14px}
+/* club */
+.ch{position:relative;color:#fff;background-size:cover;background-position:center 60%;flex:none;height:258px;display:flex;flex-direction:column;justify-content:space-between}
+.ch::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.2) 60%,rgba(0,0,0,.4))} .ch>*{position:relative}
+.ch .tp{display:flex;justify-content:flex-end;padding:0 20px} .ch .inf{display:flex;gap:12px;align-items:center;padding:0 20px 18px;margin-top:auto} .ch .lg{width:56px;height:56px;border-radius:16px;background:#fff;color:var(--g);display:grid;place-items:center;font:800 24px "Barlow Condensed";flex:none} .ch h1{font-size:32px}
+.chips{display:flex;gap:8px;flex:none} .chips span{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;display:flex;align-items:center;white-space:nowrap} .chips .on{background:var(--ink);color:#fff}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .slots span{min-height:58px;border:1.5px solid var(--line);background:#fff;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:17px} .slots small{font-weight:500;font-size:13px;color:var(--mute)}
+.foot{margin-top:auto;background:#fff;border-top:1px solid var(--line);padding:12px 20px 30px;flex:none}
+/* menú */
+.scrim{position:absolute;inset:0;background:rgba(20,35,26,.5);z-index:42}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:45;background:#fff;border-radius:22px 22px 0 0;padding:18px 20px 34px}
+.who{display:flex;align-items:center;gap:12px;padding-bottom:14px} .who>div:nth-child(2){flex:1;min-width:0} .who b{font-size:18px;display:block} .who .x{width:44px;height:44px;display:grid;place-items:center;font-size:18px}
+.mi{display:flex;align-items:center;gap:14px;min-height:58px;border-top:1px solid var(--line);font-weight:600;font-size:17px} .mi>.ic{color:var(--g);font-size:18px} .mi span{margin-left:auto} .mi.out,.mi.out>.ic{color:var(--redink)}
+.drop{position:absolute;z-index:45;width:310px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -12px rgba(0,0,0,.35);padding:16px 18px 6px} .drop .mi{min-height:50px;font-size:16px}
+.toast{position:absolute;left:16px;right:16px;bottom:34px;z-index:44;background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;font-weight:600;display:flex;gap:10px;align-items:center} .toast .ic{color:var(--lime)}
+/* cabecera interna */
+.top{padding:2px 20px 10px;display:flex;align-items:center;gap:12px;flex:none} .top h1{flex:1} .sq{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;flex:none}
+.tk{border:1.5px solid var(--g)!important} .tk .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px} .tk .big{font:800 34px/1 "Barlow Condensed"} .tk .meta{margin:6px 0 14px}
+.tk .cx{border-top:1px dashed var(--line);margin-top:14px;padding-top:6px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rw{display:flex;align-items:center;gap:12px} .rw>div{flex:1;min-width:0}
+.sk{background:#E3E7DF;border-radius:16px;flex:none}
+.fld label{display:block;font-weight:600;font-size:14px;margin-bottom:6px} .fld div{min-height:52px;border:1.5px solid var(--line);background:#fff;border-radius:14px;display:flex;align-items:center;padding:0 14px;font-size:16px} .fld .f{border-color:var(--g);box-shadow:0 0 0 3px var(--softb)} .fld .ro{background:var(--muted);color:var(--mute)} .fld p{margin-top:5px!important}
+.dl{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)} .dl:last-child{border:0}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px} .or::before,.or::after{content:"";height:1px;background:var(--line);flex:1}
+.gg{font:700 19px Barlow;color:#4285F4}
+/* compu */
+.desktop::before{content:attr(data-url)!important}
+.dk{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.nav{height:72px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 48px} .nav img{height:32px;display:block} .nav .acc{gap:12px} .nav .av{outline-offset:3px} .nav .open{outline:2px solid var(--lime)}
+.wrapc{width:920px;margin:0 auto;padding:28px 0;display:flex;flex-direction:column;gap:16px} .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start} .stack{display:flex;flex-direction:column;gap:12px}
+/* texto de la lámina */
+.lead{max-width:860px;margin:-8px 0 20px;color:#444;line-height:1.5}
+.vsbox{max-width:1480px} .vs{width:100%;background:#fff;border-radius:16px;border-collapse:collapse;font-size:14px;line-height:1.45} .vs td,.vs th{padding:11px 14px;text-align:left;border-bottom:1px solid #eee;vertical-align:top}
+@media(max-width:900px){body.canvas{padding:20px 12px 60px}.canvas-head{grid-template-columns:1fr;padding:20px}.vsbox,.frames{overflow-x:auto}.vs{min-width:760px}}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Todas las propuestas</a>
+<header class="canvas-head">
+  <div>
+    <h1><span class="num">01 · Pasto</span> Cuenta del jugador</h1>
+    <p class="concept">Hoy, después de entrar, la web casi no cambia: Mis turnos es un texto gris, la cuenta está escondida y desde la página del club no se llega a ninguna de las dos. Acá están las pantallas con esos accesos a la vista.</p>
+  </div>
+  <div>
+    <h3>Lo que cambia</h3>
+    <ul class="pros">
+      <li><b>Mis turnos</b> y un <b>círculo con tus iniciales</b>, siempre arriba a la derecha, también en la página del club.</li>
+      <li>El círculo abre el menú: Mis turnos, Tu cuenta y Cerrar sesión.</li>
+      <li>Tu próximo turno aparece apenas entrás, sin buscarlo.</li>
+      <li>Reservar sin cuenta sigue igual que hoy.</li>
+    </ul>
+  </div>
+</header>
+<div id="out"></div>
+<script>
+const ic = (n) => `<i data-i="${n}"></i>`;
+const LOGO = '<img src="../design-system/logo/logo-oscuro.svg" alt="Pelota Ya">';
+const foto = (n) => `background-image:url(../base/fotos/${n}.jpg)`;
+const phone = (label, note, html, bar = '<div class="statusbar">18:10</div>') => `<div class="frame"><div class="phone"><div class="screen app">${bar}${html}<div class="homebar"></div></div></div><p class="frame-label">${label} <span>— ${note}</span></p></div>`;
+const desk = (label, note, url, html) => `<div class="frame"><div class="desktop" data-url="${url}"><div class="screen app"><div class="dk">${html}</div></div></div><p class="frame-label">${label} <span>— ${note}</span></p></div>`;
+const section = (title, small, lead, frames) => `<section class="canvas-section"><h2>${title}<small>${small}</small></h2><p class="lead">${lead}</p><div class="frames">${frames.join('')}</div></section>`;
+const INK = '<div class="statusbar ink">18:10</div>';
+
+// El mismo par en todas las pantallas
+const acc = (tone, open) => `<div class="acc ${tone}"><span class="pill">${ic('ticket')} Mis turnos</span><span class="av ${open ? 'open' : ''}">MG</span></div>`;
+const enter = (tone) => `<div class="acc ${tone}"><span class="pill">${ic('user')} Entrar</span></div>`;
+const next = (over, club) => `<div class="next"><div class="d">MAR<b>1</b></div><div class="t"><span class="sm mute">${over}</span><b>Mañana a las 21:00</b><span class="sm">${club}</span></div>${ic('right')}</div>`;
+const menu = (x) => `<div class="who"><span class="av lg">MG</span><div><b>Martín Gómez</b><span class="mute">martin@ejemplo.com</span></div>${x ? `<span class="x">${ic('x')}</span>` : ''}</div>
+  <div class="mi">${ic('ticket')} Mis turnos <span class="mk">2 por jugar</span></div><div class="mi">${ic('user')} Tu cuenta <span class="mute">${ic('right')}</span></div><div class="mi out">${ic('logout')} Cerrar sesión</div>`;
+const clubCard = (f, n, d) => `<div class="club"><div style="${foto(f)}"></div><div><h3>${n}</h3><p class="mute sm">${d}</p></div></div>`;
+
+const home = (right, mid) => `<div class="hero"><div class="bar">${LOGO}${right}</div><h1>Encontrá tu club y <em>reservá</em></h1></div>
+  <div class="body" style="padding-top:16px">${mid}<div class="search">${ic('search')} Buscá por club o ciudad</div>${clubCard('futbol5-piso', 'Club Los Aromos', 'Av. San Martín 1450 · Fútbol 5, Pádel, Tenis')}${clubCard('padel-piso', 'Pádel Norte', 'Belgrano 220 · Pádel')}</div>`;
+const club = (right, mid) => `<div class="ch" style="${foto('futbol5-piso')}"><div class="statusbar">18:10</div><div class="tp">${right}</div><div class="inf"><span class="lg">LA</span><div><h1>Club Los Aromos</h1><p class="sm">Av. San Martín 1450</p></div></div></div>
+  <div class="body" style="padding-top:14px">${mid}<div class="chips"><span class="on">Fútbol 5</span><span>Pádel</span><span>Tenis</span></div><p class="lbl">Libres hoy, lun 30/11</p><div class="slots"><span>19:00<small>$38.000</small></span><span>20:00<small>$38.000</small></span><span>22:00<small>$38.000</small></span></div></div>
+  <div class="foot"><span class="btn go">Reservar cancha</span></div>`;
+
+const A = section('1 · Siempre a mano', 'portada y página del club', 'La página del club es por donde llega casi todo el mundo, desde el link de WhatsApp. Por eso lleva los mismos dos accesos que la portada, en el mismo lugar.', [
+  phone('1.1 Portada, con tu cuenta', 'tu próximo turno arriba de todo', home(acc('dark'), next('Tu próximo turno', 'Club Los Aromos · Fútbol 5')), INK),
+  phone('1.2 Club, con tu cuenta', 'avisa si ya tenés turno en ese club', club(acc('dark'), next('Ya tenés turno acá', 'Fútbol 5 · hasta las 22:00')), ''),
+  phone('1.3 Menú', 'se abre al tocar el círculo; "atrás" lo cierra', club(acc('dark'), '') + `<div class="scrim"></div><div class="sheet">${menu(true)}</div>`, ''),
+  phone('1.4 Club, sin cuenta', 'un solo botón chico; reservar sigue igual', club(enter('dark'), ''), ''),
+  phone('1.5 Recién cerraste sesión', 'te quedás donde estabas, con un aviso', home(enter('dark'), '') + `<div class="toast">${ic('checkc')} Cerraste sesión.</div>`, INK),
+]);
+
+const bar = (t, right = '') => `<div class="top"><span class="sq">${ic('back')}</span><h1>${t}</h1>${right}</div>`;
+const AV = '<div class="light"><span class="av">MG</span></div>';
+const acts = `<div class="three"><span>${ic('chat')} Compartir</span><span>${ic('calendar')} Agendar</span><span>${ic('nav')} Cómo llegar</span></div>`;
+const ticket = (foot) => `<div class="card tk"><div class="hd"><span class="mk">Mañana</span><span class="sm mute">Código LA-Z94G</span></div><p class="big">Mar 1/12 · 21:00</p><p class="meta"><b>Club Los Aromos</b><br><span class="mute">Fútbol 5 · hasta las 22:00 · $38.000 en el club</span></p>${acts}${foot}</div>`;
+const cx = `<div class="cx"><span class="sm mute">Gratis hasta el mar 1/12 a las 18:00</span><span class="link red">Cancelar</span></div>`;
+const row = (t, d, right) => `<div class="card rw" style="padding:12px 14px"><div><b>${t}</b><p class="sm mute">${d}</p></div>${right}</div>`;
+const pend = row('Sáb 5/12 · 18:00', 'Pádel Norte · Pádel', `<span class="mk w">Sin confirmar</span>`);
+const again = '<span class="btn md auto">Repetir</span>';
+const past = row('Mar 24/11 · 21:00', 'Club Los Aromos · Fútbol 5', again) + row('Mar 17/11 · 21:00', 'Club Los Aromos · Lo cancelaste', again);
+
+const B = section('2 · Mis turnos', 'el próximo, grande; el resto, en una línea', 'Todo lo que hoy solo aparece al terminar de reservar (compartir con el equipo, agendar, cómo llegar) queda también acá. "Repetir" abre los horarios de ese club con el mismo deporte.', [
+  phone('2.1 Con turnos', 'los demás se abren al tocarlos', bar('Mis turnos', AV) + `<div class="body">${ticket(cx)}${pend}<p class="lbl">Anteriores</p>${past}</div>`),
+  phone('2.2 Cancelar', 'pregunta en la misma tarjeta', bar('Mis turnos', AV) + `<div class="body">${ticket(`<div class="cx" style="display:block;padding-top:14px"><h2>¿Cancelar tu turno?</h2><p class="mute" style="margin:4px 0 12px">El horario queda libre para otro equipo.</p><div class="stack" style="gap:8px"><span class="btn" style="background:var(--red);border-color:var(--red);color:#fff">Sí, cancelar turno</span><span class="btn">No, volver</span></div></div>`)}${pend}</div>`),
+  phone('2.3 Sin turnos por jugar', 'propone el club donde ya jugaste', bar('Mis turnos', AV) + `<div class="body"><div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:30px;color:var(--g)">${ic('ticket')}</div><h2 style="margin:8px 0 4px">No tenés turnos por jugar</h2><p class="mute" style="margin-bottom:16px">Cuando reserves con tu cuenta, el turno aparece acá.</p><div class="stack" style="gap:8px"><span class="btn go">Reservar en Los Aromos</span><span class="btn">Buscar otro club</span></div></div><p class="lbl">Anteriores</p>${past}<p class="sm mute">Los turnos que te anotó el club y los turnos fijos no aparecen acá.</p></div>`),
+  phone('2.4 Cargando', 'con la forma real de la pantalla', bar('Mis turnos', AV) + `<div class="body"><div class="sk" style="height:268px"></div><div class="sk" style="height:66px"></div><div class="sk" style="height:18px;width:110px;margin-top:8px"></div><div class="sk" style="height:66px"></div><div class="sk" style="height:66px"></div></div>`),
+  phone('2.5 Sin conexión', 'dice qué hacer', bar('Mis turnos', AV) + `<div class="body"><p class="note err">No pudimos cargar tus turnos. Revisá tu conexión y probá de nuevo.</p><span class="btn go">Reintentar</span></div>`),
+]);
+
+const fld = (l, v, c = '', help = '') => `<div class="fld"><label>${l}</label><div class="${c}">${v}</div>${help ? `<p class="sm mute">${help}</p>` : ''}</div>`;
+const who = `<div class="who" style="padding:4px 0"><span class="av lg">MG</span><div><b>Martín Gómez</b><span class="mute">martin@ejemplo.com</span></div></div>`;
+const data = `<div class="card" style="padding:4px 16px"><div class="dl"><span class="mute">Nombre</span><b>Martín Gómez</b></div><div class="dl"><span class="mute">Celular</span><b>11 2345-6789</b></div><div class="dl"><span class="mute">Email</span><b>martin@ejemplo.com</b></div></div>`;
+const outRow = `<div class="card" style="padding:0 16px"><div class="mi out" style="border:0">${ic('logout')} Cerrar sesión</div></div>`;
+const C = section('3 · Tu cuenta y entrar', 'pantalla propia', 'Tu cuenta deja de compartir pantalla con "Entrar". El nombre y el celular se pueden corregir sin tener que empezar una reserva. El email no se cambia: es con lo que entrás.', [
+  phone('3.1 Tu cuenta', 'tus datos y cerrar sesión', bar('Tu cuenta') + `<div class="body">${who}${data}<span class="btn">${ic('edit')} Cambiar nombre o celular</span><p class="sm mute">Con estos datos reservás sin escribirlos cada vez.</p><p class="lbl">Tus turnos</p><div class="card" style="padding:0 16px"><div class="mi" style="border:0">${ic('ticket')} Mis turnos <span class="mk">2 por jugar</span></div></div><div style="margin-top:8px">${outRow}</div></div>`),
+  phone('3.2 Cambiar tus datos', 'solo afecta a las próximas reservas', bar('Tus datos') + `<div class="body" style="gap:16px">${fld('Nombre y apellido', 'Martín Gómez')}${fld('Celular', '11 2345-6789', 'f', 'El club te escribe acá si pasa algo con tu turno.')}${fld('Email', 'martin@ejemplo.com', 'ro', 'No se puede cambiar: es con lo que entrás.')}<p class="note">Los turnos que ya reservaste quedan con los datos de antes.</p></div><div class="foot"><span class="btn go">Guardar</span></div>`),
+  phone('3.3 Entrar', 'abre en "Entrá", no en "Creá tu cuenta"', bar('Entrá a tu cuenta') + `<div class="body" style="gap:14px"><span class="btn"><span class="gg">G</span> Continuar con Google</span><p class="or">o con tu email</p>${fld('Email', 'martin@ejemplo.com')}${fld('Contraseña', '••••••••••')}<span class="btn go">Entrar</span><p style="text-align:center">¿Primera vez? <span class="link">Creá tu cuenta</span></p><p class="note">La cuenta es opcional. También podés reservar solo con tu nombre y tu celular.</p></div>`),
+]);
+
+const D = section('4 · Mientras reservás', 'la cuenta acompaña y no distrae', 'En el paso de confirmar hoy se ve "Cerrar sesión" al lado de tu nombre, justo donde no conviene tocarlo. Pasa a ser "Cambiar", que corrige los datos de esa reserva.', [
+  phone('4.1 Confirmar', 'ves con qué datos reservás', bar('Confirmá tu turno', AV) + `<div class="body"><div class="card" style="padding:4px 16px"><div class="dl"><span class="mute">Club</span><b>Los Aromos</b></div><div class="dl"><span class="mute">Cuándo</span><b>Mar 1/12 · 21:00 a 22:00</b></div><div class="dl"><span class="mute">Deporte</span><b>Fútbol 5</b></div><div class="dl"><span class="mute">A pagar en el club</span><b>$38.000</b></div></div><p class="lbl">Reservás como</p><div class="card rw" style="padding:12px 14px"><span class="av light" style="background:var(--g);color:#fff">MG</span><div><b>Martín Gómez</b><p class="sm mute">11 2345-6789</p></div><span class="link">Cambiar</span></div><p class="sm mute">Cancelás gratis hasta 3 horas antes.</p></div><div class="foot"><span class="btn go">Confirmar turno</span></div>`),
+  phone('4.2 Turno listo', '"Ver mis turnos" es un botón', `<div style="background:var(--g);color:#fff;flex:1;display:flex;flex-direction:column;padding:12px 20px;gap:12px"><div style="text-align:center"><div style="width:84px;height:84px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;font-size:32px;margin:14px auto 14px">${ic('check')}</div><h1 style="font-size:40px">¡Listo, Martín!</h1><p style="margin-top:6px;font-size:17px">Te esperamos el martes 1/12 a las 21:00.</p></div><div class="card" style="color:var(--ink);padding:4px 16px"><div class="dl"><span class="mute">Deporte</span><b>Fútbol 5</b></div><div class="dl"><span class="mute">A pagar en el club</span><b>$38.000</b></div><div class="dl"><span class="mute">Código</span><b>LA-Z94G</b></div></div><span class="btn lime">${ic('chat')} Avisarle al equipo</span><div class="two"><span class="btn on-g">${ic('calendar')} Agendar</span><span class="btn on-g">${ic('nav')} Cómo llegar</span></div><span class="btn on-g">${ic('ticket')} Ver mis turnos</span><p class="sm" style="text-align:center">Quedó guardado en tu cuenta.</p></div>`, '<div class="statusbar" style="background:var(--g);color:#fff">18:10</div>'),
+]);
+
+const nav = (open) => `<div class="nav">${LOGO}${acc('dark', open)}</div>`;
+const E = section('5 · En la compu', 'mismos accesos en todas las pantallas', 'Hoy Mis turnos es una columna angosta en una pantalla vacía, sin logo ni forma de moverse. Ahora todas llevan la misma cabecera (en el club, los accesos van sobre la foto) y el menú se abre debajo del círculo.', [
+  desk('5.1 Portada con el menú abierto', 'se cierra con Esc o tocando afuera', 'pelotaya.com.ar', nav(true) + `<div class="hero" style="padding:20px 48px 34px"><h1 style="font-size:66px;max-width:720px">Encontrá tu club y <em>reservá</em></h1></div><div style="padding:24px 48px" class="stack"><div style="max-width:470px">${next('Tu próximo turno', 'Club Los Aromos · Fútbol 5')}</div><div class="search" style="max-width:720px">${ic('search')} Buscá por club o ciudad</div><div class="three" style="gap:20px;margin-top:6px">${clubCard('futbol5-piso', 'Club Los Aromos', 'Fútbol 5, Pádel, Tenis')}${clubCard('padel-piso', 'Pádel Norte', 'Pádel')}${clubCard('tenis-piso', 'Tenis del Parque', 'Tenis')}</div></div><div class="drop" style="right:48px;top:78px">${menu()}</div>`),
+  desk('5.2 Mis turnos', 'por jugar a la izquierda, anteriores a la derecha', 'pelotaya.com.ar/mis-turnos', nav() + `<div class="wrapc"><h1 style="font-size:38px">Mis turnos</h1><div class="cols"><div class="stack"><p class="lbl">Por jugar</p>${ticket(cx)}${pend}</div><div class="stack"><p class="lbl">Anteriores</p>${past}<p class="sm mute">Los turnos que te anotó el club y los turnos fijos no aparecen acá.</p></div></div></div>`),
+  desk('5.3 Página del club', 'los accesos van sobre la foto', 'pelotaya.com.ar/los-aromos', `<div class="ch" style="${foto('futbol5-piso')};height:290px"><div class="tp" style="padding:16px 48px">${acc('dark')}</div><div class="inf" style="padding:0 48px 24px"><span class="lg">LA</span><div><h1 style="font-size:44px">Club Los Aromos</h1><p>Av. San Martín 1450</p></div></div></div><div class="wrapc" style="padding-top:22px;margin:0 48px"><div style="max-width:470px">${next('Ya tenés turno acá', 'Fútbol 5 · hasta las 22:00')}</div><div class="chips"><span class="on">Fútbol 5</span><span>Pádel</span><span>Tenis</span></div><p class="lbl">Libres hoy, lun 30/11</p><div class="slots" style="max-width:470px"><span>19:00<small>$38.000</small></span><span>20:00<small>$38.000</small></span><span>22:00<small>$38.000</small></span></div><span class="btn go" style="max-width:470px">Reservar cancha</span></div>`),
+  desk('5.4 Tu cuenta', 'mismos datos, centrada', 'pelotaya.com.ar/cuenta', nav() + `<div class="wrapc" style="width:480px"><h1 style="font-size:38px">Tu cuenta</h1>${who}${data}<span class="btn">${ic('edit')} Cambiar nombre o celular</span>${outRow}</div>`),
+]);
+
+const V = `<section class="canvas-section"><h2>Hoy y con el cambio<small>toques desde cada pantalla, con la sesión abierta</small></h2><div class="vsbox"><table class="vs"><thead><tr><th>Para…</th><th>Hoy</th><th>Con el cambio</th></tr></thead><tbody>
+<tr><td><b>Ver Mis turnos desde el club</b></td><td>No hay acceso</td><td>1 toque</td></tr>
+<tr><td><b>Ver Mis turnos desde la portada</b></td><td>1 toque, en un texto gris sin ícono</td><td>1 toque, en un botón con ícono o en tu próximo turno</td></tr>
+<tr><td><b>Ver tu cuenta desde la portada</b></td><td>2 toques: Mis turnos → Tu cuenta</td><td>2 toques: círculo → Tu cuenta</td></tr>
+<tr><td><b>Cerrar sesión desde la portada</b></td><td>3 toques: Mis turnos → Tu cuenta → Cerrar sesión</td><td>2 toques: círculo → Cerrar sesión</td></tr>
+<tr><td><b>Cerrar sesión desde el club</b></td><td>Solo si empezás una reserva</td><td>2 toques</td></tr>
+<tr><td><b>Corregir tu celular</b></td><td>Solo dentro de una reserva</td><td>Desde Tu cuenta</td></tr>
+</tbody></table></div></section>`;
+document.getElementById('out').innerHTML = A + B + C + D + E + V;
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ Solo lo abierto. Lo terminado se mueve a `hechos.md`. Prioridades y cómo escrib
 - [ ] 🟢 **Fase 3:** buscador entre clubes con mapa.
 - [ ] 🟡 **Centrar "Confirmá tu turno" en desktop.** En la compu, el resumen, los campos y el botón ocupaban todo el ancho de la pantalla. Van en la misma columna angosta y centrada que la pantalla del turno, incluidos la carga y los avisos de error. **Está lista cuando** en tablet y compu se ve centrada, y en el celular no cambió nada.
 - [ ] 🟡 **Link de un día pasado: que el jugador tenga salida.** Quien abría un link viejo a "Confirmá tu turno" veía "No pudimos cargar el turno" con un "Reintentar" que nunca iba a funcionar, y no podía volver al club. Ahora dice "Ese día ya pasó" (o que todavía no se puede reservar, si es muy adelante) y lleva a los horarios libres. **Está lista cuando** con un link viejo se llega a la grilla en un toque, y un error de conexión sigue ofreciendo "Reintentar".
+- [ ] 🟡 **Publicar la cuenta del jugador** (menú, Tu cuenta, próximo turno y Mis turnos). Está hecha en local, rama `feat/account-menu` en API, admin y web. Orden: confirmar en producción que ningún club use el link `cuenta`, publicar API y admin, y después la web. **Está lista cuando** está en producción y un jugador con sesión llega a sus turnos en 1 toque y cierra sesión en 2.
 
 ### Optimización (análisis del 2026-12-23)
 
