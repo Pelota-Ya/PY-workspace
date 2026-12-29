@@ -2,6 +2,8 @@
 
 Cómo publicar las cuatro apps en servicios gratuitos. Está pensado para los clubes piloto: cuando haya clientes que pagan, se pasa a los planes pagos (Vercel Hobby no permite uso comercial).
 
+**¿Va todo a AWS?** Esa guía es [deploy-aws.md](deploy-aws.md).
+
 
 | Parte | Dónde | Dirección |
 |---|---|---|
