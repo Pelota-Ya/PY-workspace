@@ -4,6 +4,11 @@ Archivo de lo terminado, por repo. No hace falta leerlo para trabajar.
 
 ## Workspace / infraestructura
 
+- [x] 🔴 **Decidir si los repos tienen que ser públicos.** Decidido el 2026-12-29: los cinco (`PY-workspace`, `PY-backend`, `PY-frontend`, `PY-dashboard` y `PY-admin`) son públicos a propósito.
+- [x] 🔴 **WhatsApp del equipo.** Número oficial de Pelota Ya: 2473 401772 (2026-12-29). Se carga como `+5492473401772` en `NEXT_PUBLIC_SUPPORT_WHATSAPP`, en el paso 11 de `docs/deploy-aws.md`; ahí "Escribinos" pasa a ser un link.
+- [x] 🔴 **Registrar la marca en el INPI** (mixta). Solicitud hecha, confirmado el 2026-12-29. En la lista "Info" de Trello queda controlar que se acredite el pago y salga el número de acta, y sumar la clase 9 cuando la app sea descargable.
+- [x] 🔴 **Deploy en Vercel, Render y Supabase.** Publicado con `docs/deploy.md`; las cuatro direcciones respondían el 2026-12-29. Lo reemplaza AWS.
+- [x] 🔴 **Decidir dónde van las webs y la API (Vercel Hobby, Render gratis o Starter).** Decidido el 2026-12-29: todo a AWS.
 - [x] 🔴 **Subir los repos a GitHub.** Hecho el 2026-11-30: repos privados en la organización `Pelota-Ya`: `PY-backend` (api), `PY-frontend`, `PY-dashboard` y `PY-admin`, con `main` y `develop`.
 - [x] 🟡 **Versionar la raíz del workspace y `pelota-ya-diseno`.** Hecho el 2026-11-30: repo `Pelota-Ya/PY-workspace`, con `npm run setup` para clonar los repos de código y `npm run dev` para levantar todo.
 - [x] 🔴 **CI con GitHub Actions** en cada repo: lint, typecheck, tests y build con Node 24. En la API, también los tests de integración con un servicio de Postgres. Hecho el 2026-12-01 (PR #1 de cada repo, en `develop` y `main`). La API además prueba que las migraciones se puedan revertir. El lint de la API se sumó el 2026-12-05 (PY-backend#8).
@@ -11,6 +16,7 @@ Archivo de lo terminado, por repo. No hace falta leerlo para trabajar.
 
 ## pelota-ya-api
 
+- [x] 🔴 **Link para que el dueño cree o cambie su contraseña.** Mergeado en `develop` el 2026-12-09 (PY-backend#28, PY-dashboard#27 y PY-admin#15; plan en `docs/planes/2026-12-09-link-contrasena-dueno.md`): link de un solo uso que dura 72 h, con motivo y auditado. Al desplegar: `NEXT_PUBLIC_PANEL_URL` en el admin.
 ### Seguridad (señalado en la revisión del 2026-11-30)
 
 - [x] 🔴 **Freno al acaparamiento de turnos.** Hoy alguien con números de teléfono al azar puede llenar las canchas de un club con reservas falsas. Decidido el 2026-12-01, plan en `docs/planes/2026-12-01-freno-acaparamiento.md`:
@@ -72,6 +78,7 @@ Archivo de lo terminado, por repo. No hace falta leerlo para trabajar.
 
 ## pelota-ya-dashboard (club)
 
+- [x] 🔴 **Turno manual cargado dos veces en canchas distintas.** Mergeado en `develop` el 2026-12-19 (PY-backend#91 y PY-dashboard#114): cada turno nuevo manda una clave única, así que reintentar después de un corte devuelve el turno ya creado. Investigación en `docs/handoffs/2026-12-18-1623-turno-manual-duplicado.md`.
 - [x] 🟡 **Turnos fijos: "Volver a agendar" falla en fechas canceladas por un bloqueo.** Hecho el 2026-12-24 (rama `fix/recurring-unskip-blocked` en PY-backend y PY-dashboard). La API manda `courtBlocked` en cada fecha de `upcoming`: con un bloqueo encima, la fecha salteada dice "Salteado: la cancha está bloqueada" y no ofrece el botón, que vuelve al quitar el bloqueo. Además, bloquear o desbloquear desde la agenda actualiza los turnos fijos, y una fecha movida a la madrugada ya se puede saltear y volver a agendar.
 - [x] 🟡 **Borrar una cancha.** En revisión el 2026-12-08 (PY-backend#20 y PY-dashboard#19). Lo decidió el dueño: se borra de verdad y no hay Deshacer. Con la cancha se van sus horarios, todos sus turnos (jugados y por jugar), los bloqueos y los turnos fijos. Antes de confirmar, el panel muestra todo lo que se pierde. Después de borrar, ofrece avisarle por WhatsApp a cada jugador que tenía turno. Los jugadores no pierden su nivel de confianza, porque sus "vino" y "no vino" se guardan en `customer_outcomes`. En el mismo PR del panel entraron cuatro cambios más:
   - En el celular, las hojas ocupan toda la pantalla.
@@ -145,6 +152,7 @@ Archivo de lo terminado, por repo. No hace falta leerlo para trabajar.
 
 ## pelota-ya-admin (backoffice del equipo)
 
+- [x] 🔴 **2FA obligatorio para entrar al admin (TOTP), antes del deploy.** Mergeado en `develop` el 2026-12-06 (PY-backend#18 y PY-admin#6; plan en `docs/planes/2026-12-06-admin-2fa.md`). Al desplegar: cada persona del equipo configura la app enseguida, porque la primera que escanea el QR se queda con el segundo factor.
 - [x] 🟡 **Cobrar la cuota más alta del mes y poder ajustarla.** Hecho y mergeado en `develop` el 2026-12-28 (PY-backend#128, PY-admin#66 y PY-dashboard#130). Borrar una cancha o bajar un precio recién baja la cuota del mes siguiente, y el admin muestra "A cobrar" y deja cambiar el monto de un mes, con motivo. Falta publicarlo en `main`, primero la API (pide Postgres 15 o más nuevo). Plan en `docs/planes/2026-12-28-cuota-mas-alta-del-mes.md`.
 - [x] 🟢 **Turnos por semana en el Inicio.** Hecho el 2026-12-20 (rama `feat/weekly-bookings-trend` en API y admin; plan en `docs/planes/2026-12-20-tendencia-semanal-admin.md`): últimas 12 semanas por origen, todos los clubes o uno. Se publica primero la API.
 - [x] 🟡 **Ocupación por club.** Hecho el 2026-12-20 y en `main`: rama `feat/admin-club-occupancy` en API y admin: `GET /admin/stats/occupancy` y tarjeta "Ocupación de los clubes" en el Inicio, con el mismo cálculo que el resumen del panel. Se publica primero la API. Porcentaje de horas vendidas sobre las horas abiertas según las franjas de precio, por club, cancha y franja (día y hora). Es el número que más le importa al dueño ("el jueves de 19 a 23 llenás, el martes a la tarde estás al 20%") y el mejor argumento de venta. Sale de datos que ya existen (`bookings` + `price_rules`), sin migraciones. API + admin.

@@ -69,6 +69,8 @@ Los créditos corren desde que creás los recursos, no desde que entra el primer
 
 Estos cambios van **antes** de publicar. Con ellos la app ya no depende de Vercel.
 
+**Ya están hechos** (2026-12-29), falta mergearlos a `develop`: PY-backend#135, PY-frontend#74, PY-dashboard#134 y PY-admin#70. Lo de abajo queda como referencia.
+
 **a) En `pelota-ya-frontend`, `pelota-ya-dashboard` y `pelota-ya-admin`:** crear `Dockerfile`.
 
 ```dockerfile
@@ -655,7 +657,7 @@ for r in PY-frontend PY-admin; do
   gh variable set NEXT_PUBLIC_SITE_URL -R Pelota-Ya/$r --body https://pelotaya.com.ar
 done
 for r in PY-frontend PY-dashboard; do
-  gh variable set NEXT_PUBLIC_SUPPORT_WHATSAPP -R Pelota-Ya/$r --body "<+549…>"
+  gh variable set NEXT_PUBLIC_SUPPORT_WHATSAPP -R Pelota-Ya/$r --body "+5492473401772"
 done
 gh variable set NEXT_PUBLIC_PANEL_URL -R Pelota-Ya/PY-admin --body https://panel.pelotaya.com.ar
 gh variable set NEXT_PUBLIC_TURNSTILE_SITE_KEY -R Pelota-Ya/PY-frontend --body "<site key real>"
