@@ -73,6 +73,7 @@ const ROUTES = {
     ['sistema', '/sistema', true],
     ['configuracion', '/configuracion', true],
     ['suscripciones', '/suscripciones', true],
+    ['calculadora', '/calculadora', true],
     ['ventas', '/ventas', true],
     ['comunicaciones', '/comunicaciones', true],
   ],

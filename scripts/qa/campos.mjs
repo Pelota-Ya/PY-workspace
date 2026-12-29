@@ -93,6 +93,7 @@ const SCREENS = [
   ['admin', 'Datos del club', `/clubes/${s.club.id}`, (page) => click(page, /editar datos/i)],
   ['admin', 'Cancha', `/clubes/${s.club.id}`, (page) => click(page, /agregar cancha/i)],
   ['admin', 'Buscador de clubes', '/clubes'],
+  ['admin', 'Calculadora', '/calculadora'],
 ];
 
 async function checkFields(page) {

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Calculadora de mensualidad — Pelota Ya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../base/canvas.css">
+<script src="../base/icons.js" defer></script>
+<style>
+/* Lienzo: acá las maquetas se usan, así que también tiene que andar en pantallas angostas. */
+.desktop::before{content:"admin.pelotaya.com.ar/calculadora"}
+.frames{flex-wrap:nowrap;overflow-x:auto;padding-bottom:40px}
+.frame{flex:none}
+.canvas-section>p{max-width:860px;margin:-8px 0 18px;font-size:15px;line-height:1.5;color:#444}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.jump a{background:#fff;border-radius:10px;padding:12px 16px;color:#1b1b1b;font-size:14px;font-weight:600;text-decoration:none}
+@media(max-width:800px){body.canvas{padding:16px}.canvas-head{grid-template-columns:1fr;padding:20px}}
+
+/* Tokens de pelota-ya-admin/app/globals.css (modo claro) */
+.app{--fg:#0a0a0a;--card:#fff;--mute:#737373;--muted:#f5f5f5;--line:#e5e5e5;--pri:#171717;--red:#c4372c;--ok:#0f7a3d;
+  background:#fff;color:var(--fg);font:400 15px/1.45 Geist,system-ui,sans-serif;container-type:inline-size}
+.app h1,.app h3,.app p{margin:0}
+.app h1{font-size:24px;font-weight:600;line-height:1.2}
+.app h3{font-size:15px;font-weight:600}
+.app .mute{color:var(--mute)} .app .sm{font-size:13px} .app .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.app .side{display:none}
+.app .nav{display:flex;gap:4px;overflow:hidden;border-bottom:1px solid var(--line);padding:4px 12px;flex:none}
+.app .nav span{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;font-size:14px;color:var(--mute);white-space:nowrap}
+.app .nav .on{background:var(--muted);color:var(--fg);font-weight:500}
+.app .main{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
+.app .body{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
+.app .cols{display:flex;flex-direction:column;gap:16px}
+.app .stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.app .card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:12px}
+.app .between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* controles */
+.app button,.app .btn{font:500 14px Geist,system-ui,sans-serif;color:var(--fg);background:#fff;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}
+.app button:hover{background:var(--muted)}
+.app button.go{background:var(--pri);border-color:var(--pri);color:#fafafa}
+.app button.ghost{border-color:transparent;color:var(--mute);padding:0;width:44px;flex:none}
+.app button:disabled{opacity:.4;cursor:default}
+.app :is(button,input,select,a):focus-visible{outline:3px solid #a3a3a3;outline-offset:1px}
+.app input:not([type=checkbox]),.app select{font:500 16px Geist,system-ui,sans-serif;color:var(--fg);background:#fff;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.app .pesos{position:relative;display:block;width:122px;flex:none}
+.app .pesos::before{content:"$";position:absolute;left:11px;top:11px;color:var(--mute)}
+.app .pesos input{padding-left:26px}
+.app .step{display:flex;align-items:center;flex:none}
+.app .step button{width:44px;padding:0;font-size:20px}
+.app .step b{width:36px;text-align:center;font-size:18px;font-weight:600}
+.app .chips{display:flex;flex-wrap:wrap;gap:8px}
+.app .seg{display:flex;background:var(--muted);border-radius:12px;padding:3px}
+.app .seg button{flex:1;border:0;background:transparent;color:var(--mute);padding:0 8px}
+.app .seg [aria-pressed=true]{background:#fff;color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.app .chips [aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fafafa}
+.app .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer} .app .check input{width:20px;height:20px;accent-color:var(--pri)}
+/* A: renglón por deporte */
+.app .sport{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.app .sport:first-child{padding-top:0} .app .sport:last-child{border:0;padding-bottom:0}
+.app .sport .nm{flex:1;min-width:0;align-self:center;font-weight:500}
+.app .sport.wrap{flex-wrap:wrap;gap:4px 10px} .app .sport.wrap .nm{flex-basis:100%}
+/* resultado */
+.app .big{font-size:42px;font-weight:700;line-height:1.05;letter-spacing:-.03em}
+.app .foot{flex:none;border-top:1px solid var(--line);padding:12px 16px 30px;background:#fff;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 20px -14px rgba(0,0,0,.25)}
+.app .foot .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.app .pre{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.app .pre>div{background:var(--muted);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.app .pre b{display:block;font-size:19px;font-weight:600;color:var(--fg)}
+.app .tip{background:var(--muted);border-radius:10px;padding:10px 12px;font-size:14px}
+/* B: la cuenta */
+.app .court{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.app .court .f{display:flex;gap:8px;align-items:center}
+.app .bar{height:8px;border-radius:99px;background:var(--muted);overflow:hidden} .app .bar i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.app .add{border-style:dashed;min-height:56px;width:100%;justify-content:space-between}
+/* C: tabla */
+.app table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.app th{font-size:13px;font-weight:500;color:var(--mute);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.app td{text-align:right;padding:4px;border-bottom:1px solid var(--line);height:50px;white-space:nowrap;font-size:14px}
+.app td b{font-size:16px;font-weight:600} .app td small{display:block;color:var(--mute);font-size:12px}
+.app :is(th,td):first-child{text-align:left} .app td button{width:44px;padding:0;font-weight:600;font-size:16px}
+.app tr.on td{background:var(--muted)} .app tr.on button{background:var(--pri);color:#fafafa;border-color:var(--pri)}
+/* D: mensaje y pantalla para mostrar */
+.app .wa{background:#efe7dd;border-radius:14px;padding:14px}
+.app .wa p{background:#d9fdd3;border-radius:12px 0 12px 12px;padding:10px 12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:#111b21}
+.app .show{background:#14231a;color:#fff;border-radius:18px;padding:24px 20px;display:flex;flex-direction:column;gap:18px}
+.app .show .big{font-size:58px;color:#c8f25a} .app .show .mute{color:#c3d4c8}
+.app .show .ln{display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
+/* E: hoy y con el cambio */
+.app .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.app .vs b{display:block;font-size:27px;font-weight:700;letter-spacing:-.02em} .app .vs .was{color:var(--mute)}
+.app .out{opacity:.55} .app .out .nm{text-decoration:line-through}
+.app .up{color:var(--fg);font-weight:600} .app .down{color:var(--ok);font-weight:600}
+.app .toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);background:var(--pri);color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;z-index:70;white-space:nowrap}
+/* compu: menú al costado, resultado a la derecha */
+@container (min-width:900px){
+  .app .shell{flex-direction:row!important}
+  .app .side{display:flex;flex-direction:column;gap:2px;width:220px;flex:none;border-right:1px solid var(--line);background:#fafafa;padding:16px 12px;font-size:14px}
+  .app .side img{height:24px;align-self:flex-start;margin:0 8px 16px}
+  .app .side span{padding:8px;border-radius:8px;color:#444} .app .side .on{background:#f0f0f0;font-weight:500;color:var(--fg)}
+  .app .nav,.app .statusbar,.app .homebar{display:none}
+  .app .main{flex-direction:row}
+  .app .body{padding:28px}
+  .app .foot{width:380px;border-top:0;border-left:1px solid var(--line);box-shadow:none;padding:28px 24px;gap:16px}
+  .app .big{font-size:54px}
+  .app .cols{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+}
+.app .shell{display:flex;flex-direction:column;height:100%}
+</style>
+</head>
+<body class="canvas">
+<a class="canvas-back" href="../index.html">← Todas las propuestas</a>
+<header class="canvas-head">
+  <div>
+    <h1>Calculadora de mensualidad</h1>
+    <p class="concept">Para contestar “¿cuánto me saldría por mes?” en la visita, por teléfono o por WhatsApp. Son 5 modelos y todos se pueden usar: tocá los botones y cambiá los precios.</p>
+    <h3>Cómo se calcula (igual que en Suscripciones)</h3>
+    <ul class="pros">
+      <li>Se ordenan las canchas por su turno más caro: la 1ª paga el 100%, la 2ª el 60%, la 3ª el 40% y de la 4ª en adelante el 20%.</li>
+      <li>La suma se redondea hacia abajo a los $1.000.</li>
+      <li>6 meses: 10% de descuento. 1 año: se pagan 10 meses.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Qué le sumé a la idea</h3>
+    <ul class="pros">
+      <li>Pide el precio del turno además de la cantidad: sin eso la cuota no se puede calcular.</li>
+      <li>Mezcla deportes, cada uno con su precio.</li>
+      <li>Precio por 6 meses y por año, con lo que se ahorra.</li>
+      <li>“Se paga con 3 turnos al mes”: el argumento de venta.</li>
+      <li>Mensaje listo para copiar o mandar por WhatsApp.</li>
+      <li>Cuánto suma una cancha más, y simular cambios en un club que ya es cliente.</li>
+    </ul>
+    <h3>Datos</h3>
+    <p style="font-size:14px;margin:0">Clubes y precios de ejemplo. El celular y la compu de cada modelo están conectados.</p>
+  </div>
+</header>
+<nav class="jump" aria-label="Modelos"></nav>
+<main></main>
+
+<script>
+{
+const SPORTS=['Fútbol 5','Fútbol 7','Pádel','Tenis','Vóley','Básquet','Otro'];
+const PCT=[100,60,40,20], MAX=30;
+const $=n=>'$\u00a0'+Math.round(n).toLocaleString('es-AR');
+const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const floor=n=>Math.floor(n/1000)*1000;
+/* La misma cuenta que clubFee() en pelota-ya-api/src/billing/core/fee.ts */
+function fee(courts){
+  const list=courts.filter(c=>c.p>0).sort((a,b)=>b.p-a.p).map((c,i)=>({c,pct:PCT[Math.min(i,3)]}));
+  const month=floor(list.reduce((t,x)=>t+x.c.p*x.pct,0)/100);
+  return {list,month,sem:floor(month*54/10),year:month*10,top:list[0]?.c.p||0,turns:list[0]?Math.ceil(month/list[0].c.p):0};
+}
+const groups=()=>[{s:'Fútbol 5',q:2,p:38000},{s:'Pádel',q:2,p:24000},{s:'Tenis',q:1,p:18000}];
+const expand=g=>g.flatMap(x=>Array.from({length:x.q},()=>({s:x.s,p:x.p})));
+const CLUBS={'Club Los Aromos':expand(groups()),'Pádel Norte':expand([{s:'Pádel',q:3,p:26000}]),'La Canchita':expand([{s:'Fútbol 5',q:1,p:40000}])};
+const load=name=>CLUBS[name].map((c,i)=>({...c,was:c.p,name:`Cancha ${i+1}`}));
+const st={
+  A:{g:groups()}, B:{c:expand(groups())}, C:{p:40000,n:3},
+  D:{g:groups(),club:'Club Los Aromos',view:'msg',adv:true,how:true,trial:false},
+  E:{club:'Club Los Aromos',c:load('Club Los Aromos')}
+};
+
+/* piezas */
+const btn=(act,label,cls='',extra='')=>`<button type="button" data-a="${act}" class="${cls}" ${extra}>${label}</button>`;
+const ic=n=>`<i data-i="${n}"></i>`;
+const price=(k,v,label)=>`<span class="pesos"><input data-k="${k}" inputmode="numeric" value="${v?v.toLocaleString('es-AR'):''}" placeholder="0" aria-label="${esc(label)}"></span>`;
+const stepper=(i,q,s)=>`<span class="step">${btn('dec:'+i,'−','',`aria-label="Una cancha menos de ${s}" ${q?'':'disabled'}`)}<b class="n">${q}</b>${btn('inc:'+i,'+','',`aria-label="Una cancha más de ${s}"`)}</span>`;
+const sportSelect=(k,v)=>`<select data-k="${k}" aria-label="Deporte">${SPORTS.map(s=>`<option ${s===v?'selected':''}>${s}</option>`).join('')}</select>`;
+const count=c=>pl(c.length,'cancha','canchas');
+const turnsLine=f=>`Se paga con <b class="n">${pl(f.turns,'turno','turnos')}</b> de ${$(f.top)} al mes.`;
+const prepaid=f=>`<div class="pre"><div>6 meses<b class="n">${$(f.sem)}</b>ahorra ${$(f.month*6-f.sem)}</div><div>1 año<b class="n">${$(f.year)}</b>2 meses gratis</div></div>`;
+const result=(f,n)=>f.month
+  ?`<div><p class="mute sm">${n}</p><p class="big n" aria-live="polite">${$(f.month)}</p><p class="mute">por mes</p></div>`
+  :`<div><p class="big">—</p><p class="mute">${n==='0 canchas'?'Agregá al menos una cancha.':'Poné el precio del turno más caro.'}</p></div>`;
+const groupRows=g=>`<div class="card" style="gap:0">${g.map((x,i)=>`<div class="sport wrap"><div class="nm">${x.s}</div>${stepper(i,x.q,x.s)}${price(`g.${i}.p`,x.p,'Turno más caro de '+x.s)}</div>`).join('')}</div>
+  ${SPORTS.some(s=>!g.some(x=>x.s===s))?`<select data-k="addsport" aria-label="Agregar otro deporte"><option value="">+ Agregar otro deporte</option>${SPORTS.filter(s=>!g.some(x=>x.s===s)).map(s=>`<option>${s}</option>`).join('')}</select>`:''}`;
+const priceHint='<p class="mute sm">Precio: el del turno más caro (en general, la noche).</p>';
+const sends=dis=>`<div class="btnrow">${btn('copy',ic('copy')+'Copiar','',dis)}${btn('wa',ic('chat')+'WhatsApp','go',dis)}</div>`;
+
+function message(courts,o={}){
+  const f=fee(courts),by={};
+  f.list.forEach(({c})=>by[c.s]=(by[c.s]||0)+1);
+  const kinds=Object.entries(by).map(([s,n])=>`${n} de ${s.toLowerCase()}`);
+  const mix=kinds.length>1?kinds.slice(0,-1).join(', ')+' y '+kinds.at(-1):kinds[0];
+  return [
+    `¡Hola! Te paso lo que sale Pelota Ya${o.club?` para ${o.club}`:''}:`,
+    `*${$(f.month)} por mes* con ${count(f.list)} (${mix}).`,
+    o.adv!==false&&`Si pagás por adelantado:\n• 6 meses: ${$(f.sem)}\n• 1 año: ${$(f.year)} (pagás 10 meses y usás 12)`,
+    o.how&&`La cuenta sale del turno más caro de cada cancha, de la más cara a la más barata: la primera paga el 100%, la segunda el 60%, la tercera el 40% y las demás el 20%.`,
+    `Con ${pl(f.turns,'turno','turnos')} de ${$(f.top)} al mes ya está paga.`,
+    o.trial&&`Antes de pagar, la probás gratis.`,
+  ].filter(Boolean).join('\n\n');
+}
+const courtsOf=m=>({A:()=>expand(st.A.g),B:()=>st.B.c,C:()=>expand([{s:'Fútbol 5',q:st.C.n,p:st.C.p}]),D:()=>expand(st.D.g),E:()=>st.E.c.filter(c=>!c.off)})[m]();
+const messageOf=m=>{
+  if(m==='C'){const f=fee(courtsOf('C'));return `¡Hola! Pelota Ya con ${pl(st.C.n,'cancha','canchas')} de hasta ${$(st.C.p)} el turno sale *${$(f.month)} por mes*.\n\nPor adelantado: ${$(f.sem)} los 6 meses o ${$(f.year)} el año.`;}
+  if(m==='E'){const a=fee(CLUBS[st.E.club]),b=fee(courtsOf('E'));return `¡Hola! Con ese cambio, la cuota de ${st.E.club} pasaría de ${$(a.month)} a *${$(b.month)} por mes* (${count(b.list)}).`;}
+  return message(courtsOf(m),m==='D'?st.D:{});
+};
+
+/* cada modelo devuelve [contenido, pie con el resultado] */
+const view={
+  A(){
+    const c=expand(st.A.g),f=fee(c);
+    return [`<h1>Calculadora</h1>${groupRows(st.A.g)}${priceHint}${f.month?`<div class="tip">${turnsLine(f)}</div>`:''}`,
+      `${result(f,count(c))}${f.month?prepaid(f):''}${sends(f.month?'':'disabled')}`];
+  },
+  B(){
+    const c=st.B.c,f=fee(c),last=c.at(-1)||{s:'Fútbol 5',p:38000},more=fee([...c,{...last}]).month-f.month;
+    return [`<h1>Calculadora</h1><div class="stack">${c.map((x,i)=>{
+        const r=f.list.find(l=>l.c===x);
+        return `<div class="court"><div class="f">${sportSelect(`c.${i}.s`,x.s)}${price(`c.${i}.p`,x.p,'Turno más caro de la cancha '+(i+1))}${btn('del:'+i,ic('trash'),'ghost',`aria-label="Sacar la cancha ${i+1}"`)}</div>
+          <div class="between sm"><span class="mute">${r?`Paga el ${r.pct}% de su turno más caro`:'Falta el precio'}</span><b class="n">${r?$(x.p*r.pct/100):'—'}</b></div><div class="bar"><i style="width:${r?r.pct:0}%"></i></div></div>`}).join('')}
+      ${btn('add',`<span>+ Sumar otra de ${last.s.toLowerCase()}</span><span class="n mute">+ ${$(more)} por mes</span>`,'add',c.length>=MAX?'disabled':'')}</div>`,
+      `${result(f,count(c))}${f.month?`<p class="mute sm">Suma ${$(f.list.reduce((t,x)=>t+x.c.p*x.pct/100,0))}, redondeada hacia abajo a los $\u00a01.000. 6 meses: ${$(f.sem)} · 1 año: ${$(f.year)}.</p>`:''}${sends(f.month?'':'disabled')}`];
+  },
+  C(){
+    const {p,n}=st.C,row=q=>fee(expand([{s:'Fútbol 5',q,p}])),f=row(n);
+    return [`<h1>Calculadora</h1><div class="between"><h3>Turno más caro</h3>${price('p',p,'Turno más caro')}</div>
+      <div class="chips">${[20000,30000,40000,50000].map(v=>btn('price:'+v,$(v),'',`aria-pressed="${v===p}"`)).join('')}</div>
+      <table><thead><tr><th>Canchas</th><th>Por mes</th><th>6 meses</th><th>1 año</th></tr></thead><tbody>${Array.from({length:10},(_,i)=>{
+        const q=i+1,r=row(q),d=r.month-(i?row(i).month:0);
+        return `<tr class="${q===n?'on':''}"><td>${btn('row:'+q,q,'',`aria-pressed="${q===n}" aria-label="Elegir ${pl(q,'cancha','canchas')}"`)}</td><td><b>${$(r.month)}</b>${i?`<small>+ ${$(d)}</small>`:''}</td><td>${$(r.sem)}</td><td>${$(r.year)}</td></tr>`}).join('')}</tbody></table>
+      <p class="mute sm">El “+” es lo que suma esa cancha. Vale si todas tienen el mismo precio.</p>`,
+      `<div class="between"><div><p class="mute sm">${pl(n,'cancha','canchas')} a ${$(p)}</p><p class="n" style="font-size:28px;font-weight:700">${$(f.month)} <span class="mute sm" style="font-weight:400">por mes</span></p></div></div>${sends(f.month?'':'disabled')}`];
+  },
+  D(){
+    const d=st.D,c=expand(d.g),f=fee(c);
+    const chk=(k,l)=>`<label class="check"><input type="checkbox" data-k="${k}" ${d[k]?'checked':''}>${l}</label>`;
+    const preview=!f.month?'<p class="mute">Agregá una cancha con su precio para armar la propuesta.</p>':d.view==='msg'
+      ?`<div class="wa"><p>${esc(message(c,d)).replace(/\*(.+?)\*/g,'<b>$1</b>')}</p></div><div>${chk('adv','Incluir 6 meses y 1 año')}${chk('how','Explicar cómo se calcula')}${chk('trial','Mencionar la prueba gratis')}</div>`
+      :`<div class="show"><div><p>${esc(d.club||'Tu club')} · ${count(c)}</p><p class="big n">${$(f.month)}</p><p class="mute">por mes</p></div><p style="font-size:18px">${turnsLine(f)}</p><div class="ln"><span class="mute">6 meses, 10% menos</span><b class="n">${$(f.sem)}</b></div><div class="ln"><span class="mute">1 año, 2 meses gratis</span><b class="n">${$(f.year)}</b></div></div>`;
+    return [`<h1>Propuesta para un club</h1><div class="cols"><div class="stack"><input data-k="club" value="${esc(d.club)}" maxlength="60" placeholder="Nombre del club (opcional)" aria-label="Nombre del club">${groupRows(d.g)}${priceHint}</div>
+      <div class="stack"><div class="seg">${btn('view:msg','Mensaje','',`aria-pressed="${d.view==='msg'}"`)}${btn('view:show','Para mostrar','',`aria-pressed="${d.view==='show'}"`)}</div>${preview}</div></div>`,
+      `${result(f,count(c)).replace('class="big n"','class="n" style="font-size:28px;font-weight:700"')}${sends(f.month?'':'disabled')}`];
+  },
+  E(){
+    const e=st.E,now=fee(CLUBS[e.club]),live=courtsOf('E'),f=fee(live),d=f.month-now.month;
+    const when=!d?'Cambiá un precio, sacá o sumá una cancha para ver la diferencia.':d>0
+      ?'La suba entra en el próximo cobro.'
+      :`El próximo cobro sigue en ${$(now.month)}: se cobra la cuota más alta del último mes. Baja en el siguiente.`;
+    return [`<h1>¿Y si cambia algo?</h1><select data-k="simclub" aria-label="Club">${Object.keys(CLUBS).map(n=>`<option ${n===e.club?'selected':''}>${n}</option>`).join('')}</select>
+      <div class="card" style="gap:0">${e.c.map((x,i)=>`<div class="sport ${x.off?'out':''}"><div class="nm">${x.name}<span class="mute sm" style="display:block;font-weight:400">${x.s}${x.isNew?' · nueva':x.p!==x.was?` · hoy ${$(x.was)}`:''}</span></div>${x.off?'':price(`c.${i}.p`,x.p,'Turno más caro de '+x.name)}${btn('toggle:'+i,x.off?'Volver':ic('trash'),x.off?'':'ghost',`aria-label="${x.off?'Volver a poner':'Sacar'} ${x.name}"`)}</div>`).join('')}</div>
+      <div class="between"><select data-k="simadd" aria-label="Sumar una cancha"><option value="">+ Sumar una cancha</option>${SPORTS.map(s=>`<option>${s}</option>`).join('')}</select>${btn('reset','Empezar de nuevo','','style="flex:none"')}</div>
+      <p class="mute sm">Es una simulación: no cambia nada del club.</p>`,
+      `<div class="vs"><div class="was"><span class="sm">Hoy</span><b class="n">${$(now.month)}</b></div>${ic('arrow')}<div><span class="sm mute">Con el cambio</span><b class="n" aria-live="polite">${$(f.month)}</b></div></div>
+      ${d?`<p class="${d>0?'up':'down'} n">${d>0?'Paga '+$(d)+' más':'Paga '+$(-d)+' menos'} por mes</p>`:''}<p class="mute sm">${when}</p>${sends(d&&f.month?'':'disabled')}`];
+  }
+};
+
+const MODELS=[
+  ['A','Rápida','Un renglón por deporte: cuántas canchas y cuánto sale el turno. El resultado queda siempre a la vista. La mejor para contestar en segundos.'],
+  ['B','La cuenta','Cancha por cancha, con qué parte paga cada una y cuánto sumaría la próxima. La mejor cuando el club pregunta “¿y de dónde sale ese número?”. Con muchas canchas se hace larga.'],
+  ['C','Tabla','Ponés un solo precio y ves de 1 a 10 canchas de una mirada. La mejor para hablar por teléfono. No sirve si el club mezcla deportes con precios distintos.'],
+  ['D','Propuesta','Lo mismo que la Rápida, pero termina en un mensaje armado o en una pantalla para mostrarle al dueño en la visita. La mejor para vender.'],
+  ['E','¿Y si cambia algo?','Para un club que ya es cliente: arranca con sus canchas y precios de hoy, y compara lo que paga con lo que pagaría. También avisa desde cuándo rige el cambio.'],
+];
+const NAV=['Inicio','Clubes','Calculadora','Embudo','Jugadores','Suscripciones'];
+const frame=(m,kind,label)=>`<div class="frame"><div class="${kind}"><div class="screen app" data-m="${m}"><div class="shell w100">
+  ${kind==='phone'?'<div class="statusbar">21:04</div>':''}
+  <div class="side"><img src="../design-system/logo/logo-claro.svg" alt="Pelota Ya">${NAV.map(n=>`<span class="${n==='Calculadora'?'on':''}">${n}</span>`).join('')}</div>
+  <div class="nav">${NAV.slice(1).map(n=>`<span class="${n==='Calculadora'?'on':''}">${n}</span>`).join('')}</div>
+  <div class="main"><div class="body"></div><div class="foot"></div></div></div>${kind==='phone'?'<div class="homebar"></div>':''}</div></div><p class="frame-label">${label}</p></div>`;
+document.querySelector('.jump').innerHTML=MODELS.map(([m,t])=>`<a href="#${m}">${m} · ${t}</a>`).join('');
+document.querySelector('main').innerHTML=MODELS.map(([m,t,d])=>`<section class="canvas-section" id="${m}"><h2>${m} · ${t}</h2><p>${d}</p><div class="frames">${frame(m,'phone','Celular')}${frame(m,'desktop','Compu')}</div></section>`).join('');
+
+function draw(m){
+  const [body,foot]=view[m]();
+  const a=document.activeElement,k=a?.dataset?.k||a?.dataset?.a,root=k&&a.closest('.app');
+  const end=a?.selectionStart!=null?a.value.length-a.selectionStart:null;
+  document.querySelectorAll(`.app[data-m=${m}]`).forEach(s=>{s.querySelector('.body').innerHTML=body;s.querySelector('.foot').innerHTML=foot;});
+  window.PYIcons?.render();
+  const again=root&&root.querySelector(`[data-k="${k}"],[data-a="${k}"]`);
+  if(again){again.focus({preventScroll:true});if(end!=null&&again.setSelectionRange){const p=Math.max(0,again.value.length-end);again.setSelectionRange(p,p);}}
+}
+function toast(app,t){app.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;app.append(d);setTimeout(()=>d.remove(),2000);}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const app=b.closest('.app'),m=app.dataset.m,s=st[m],[a,v]=b.dataset.a.split(':'),i=+v;
+  if(a==='copy'){navigator.clipboard.writeText(messageOf(m)).then(()=>toast(app,'Mensaje copiado'),()=>toast(app,'No se pudo copiar'));return;}
+  if(a==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(messageOf(m)),'_blank','noopener');return;}
+  if(a==='inc')s.g[i].q=Math.min(MAX,s.g[i].q+1);
+  if(a==='dec')s.g[i].q=Math.max(0,s.g[i].q-1);
+  if(a==='add')s.c.push({...(s.c.at(-1)||{s:'Fútbol 5',p:38000})});
+  if(a==='del')s.c.splice(i,1);
+  if(a==='price')s.p=i;
+  if(a==='row')s.n=i;
+  if(a==='view')s.view=v;
+  if(a==='toggle'){if(s.c[i].isNew)s.c.splice(i,1);else s.c[i].off=!s.c[i].off;}
+  if(a==='reset')s.c=load(s.club);
+  draw(m);
+});
+document.addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  const m=e.target.closest('.app').dataset.m,s=st[m],v=e.target.value;
+  if(k==='addsport')s.g.push({s:v,q:1,p:0});
+  else if(k==='simadd')s.c.push({s:v,p:Math.max(0,...s.c.filter(c=>c.s===v).map(c=>c.p))||30000,isNew:true,name:`Cancha ${s.c.length+1}`});
+  else if(k==='simclub'){s.club=v;s.c=load(v);}
+  else if(e.target.type==='checkbox')s[k]=e.target.checked;
+  else{
+    const path=k.split('.'),key=path.pop(),o=path.reduce((x,p)=>x[p],s);
+    o[key]=key==='p'?Number(v.replace(/\D/g,'').slice(0,7)):v;
+  }
+  draw(m);
+});
+/* Los ejemplos de fee.spec.ts: si cambia la fórmula en la API, acá salta. */
+[[1,40000,40000,216000],[2,40000,64000,345000],[6,24000,62000,334000],[10,40000,136000,734000]].forEach(([q,p,mo,se])=>{const f=fee(expand([{s:'x',q,p}]));console.assert(f.month===mo&&f.sem===se,'cuota distinta a la API',q,p,f);});
+MODELS.forEach(([m])=>draw(m));
+}
+</script>
+</body>
+</html>
