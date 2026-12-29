@@ -118,15 +118,11 @@ playwright-report
   output: 'standalone',
 ```
 
-**d) Solo en el frontend:** en `app/layout.tsx`, dentro de `export const metadata`. Sin esto, la vista previa del link en WhatsApp apunta a `localhost` y sale sin imagen.
+**d) Solo en el frontend:** los cambios de la rama `chore/leave-vercel`. La imagen del link en WhatsApp usa `NEXT_PUBLIC_SITE_URL`, `/privacidad` nombra a Amazon Web Services y Brasil, y la portada deja de adivinar la provincia.
 
-```ts
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
-```
+**Esa rama tiene que llegar a `main` recién con la mudanza (paso 11).** Mientras la web siga en Vercel, Render y Supabase, el texto nuevo de privacidad sería falso. Que el texto final lo mire quien les haga la parte legal.
 
-**e) Solo en el frontend:** en `app/privacidad/page.tsx`, la sección "Quién los ve" nombra a Vercel, Render, Supabase y Estados Unidos. Tiene que decir Amazon Web Services y Brasil. Que el texto final lo mire quien les haga la parte legal.
-
-**f) En los cuatro repos:** crear `.github/workflows/deploy.yml`. Es el mismo archivo; solo cambia `APP` (`api`, `frontend`, `dashboard` o `admin`).
+**e) En los cuatro repos:** crear `.github/workflows/deploy.yml`. Es el mismo archivo; solo cambia `APP` (`api`, `frontend`, `dashboard` o `admin`).
 
 ```yaml
 name: Deploy
