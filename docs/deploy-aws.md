@@ -69,7 +69,7 @@ Los créditos corren desde que creás los recursos, no desde que entra el primer
 
 Estos cambios van **antes** de publicar. Con ellos la app ya no depende de Vercel.
 
-**Ya están hechos** (2026-12-29), falta mergearlos a `develop`: PY-backend#135, PY-frontend#74, PY-dashboard#134 y PY-admin#70. Lo de abajo queda como referencia.
+**Ya están en `develop`** desde el 2026-12-29 (PY-backend#135, PY-frontend#74, PY-dashboard#134 y PY-admin#70), salvo el punto d, que se mergea recién con la mudanza: PY-frontend#73. Seguí desde el paso 2; lo de abajo queda como referencia.
 
 **a) En `pelota-ya-frontend`, `pelota-ya-dashboard` y `pelota-ya-admin`:** crear `Dockerfile`.
 
