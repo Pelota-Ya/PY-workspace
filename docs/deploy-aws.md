@@ -712,7 +712,7 @@ El 2FA se configura al entrar por primera vez a `admin.pelotaya.com.ar`. Los clu
 - [ ] Desde un Android y un iPhone, **con datos móviles**: reservás, aparece en el panel y lo cancelás.
 - [ ] Reiniciás el servidor (`reboot`) y en un par de minutos todo vuelve solo.
 
-**Avisos si algo se rompe.** En UptimeRobot, un monitor cada 5 minutos para cada uno: `https://api.pelotaya.com.ar/health`, `https://pelotaya.com.ar` y `https://panel.pelotaya.com.ar/login`, con aviso al celular. Y en AWS:
+**Avisos si algo se rompe.** En UptimeRobot, un monitor cada 5 minutos para cada uno: `https://api.pelotaya.com.ar/health`, `https://api.pelotaya.com.ar/health/jobs` (avisa si los turnos fijos no se están creando), `https://pelotaya.com.ar` y `https://panel.pelotaya.com.ar/login`, con aviso al celular. Y en AWS:
 
 ```bash
 # CloudShell

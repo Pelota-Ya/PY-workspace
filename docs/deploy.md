@@ -117,6 +117,8 @@ Para cada repo: *Add New* → *Project* → importás el repo y dejás todo en a
 
 El plan gratis de Render apaga la API después de 15 minutos sin uso, y la primera visita tarda casi un minuto en despertarla. Para evitarlo, creá en UptimeRobot un monitor HTTP a `https://api.pelotaya.com.ar/health` cada 5 minutos. De paso te avisa por mail si la API se cae.
 
+Creá otro igual a `https://api.pelotaya.com.ar/health/jobs`: avisa si los turnos fijos no se están creando. Los motivos quedan en los logs de la API.
+
 ## 6. Primer usuario del admin
 
 La base de producción arranca vacía: **no se corre el seed**. Para crear el primer usuario del equipo, desde tu máquina:
