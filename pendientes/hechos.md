@@ -54,6 +54,7 @@ Archivo de lo terminado, por repo. No hace falta leerlo para trabajar.
 
 ### Técnico
 
+- [x] 🔴 **Que los jobs no dependan de que la API esté despierta.** Hecho el 2026-12-30 (rama `fix/recurring-job-catch-up` de PY-backend). Al arrancar, la API crea los turnos fijos que faltaban, aunque haya estado caída a las 4:00. `GET /health/jobs` da 503 si la última pasada falló o hace más de 26 horas que no corre. **Al publicar:** sumar en UptimeRobot el monitor de `https://api.pelotaya.com.ar/health/jobs`; sin eso no llega el aviso.
 - [x] 🟢 **Limpiar pedidos de turno fijo que quedan pendientes.** Hecho el 2026-12-13 (rama `fix/clear-stale-recurring-requests` en PY-backend). La migración `ClearStaleRecurringRequests` crea un trigger que pasa `recurring_request` de `pending` a null cuando la reserva deja de estar activa, sea por el camino que sea (cancelación, rechazo, vencimiento, jugado, "no vino"), y limpia las filas que ya habían quedado colgadas. Se sacó `recurringRequestOf`: la API devuelve el valor guardado.
 - [x] 🔴 **ESLint en la API.** Hecho el 2026-12-05 (PY-backend#8): `eslint.config.mjs` con las reglas de `typescript-eslint` que usan los tipos, `npm run lint` y el paso Lint en CI.
 - [x] 🟡 **Dockerfile** para el deploy y que las migraciones corran en el pipeline (nunca a mano en producción). Hecho el 2026-12-08 (rama `chore/production-deploy`): el contenedor las corre antes de arrancar la API.
