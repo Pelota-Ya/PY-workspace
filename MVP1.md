@@ -29,7 +29,7 @@ Para pasar cambios de este archivo a Trello: `node scripts/trello-sync.mjs mvp` 
 
 12. [api] **Aviso al club cuando entra una reserva web**
 13. [dashboard] **Avisarle al jugador cuando el club cancela su turno**
-14. [dashboard] **Bloquear todo el día o varias canchas juntas (lluvia)**
+14. [dashboard] **Bloquear todo el día o varias canchas juntas (lluvia, feriado o vacaciones)**
 15. [dashboard] **Contador del turno en juego**
 16. [dashboard] **Cobro de cada turno: pagado, a medias o pendiente**
 17. [dashboard] **Botón "Cerrar sesión"**
@@ -51,7 +51,7 @@ Para pasar cambios de este archivo a Trello: `node scripts/trello-sync.mjs mvp` 
 27. [trello] **Deployar en servicios gratuitos mientras estemos en desarrollo (Vercel + Supabase)**
 28. [infra] **Prueba completa con celulares reales**
 29. [infra] **Backups de la base y aviso si algo se cae**
-30. [infra] **Deploy**
+30. [infra] **Publicar Pelota Ya en AWS para los clubes piloto**
 31. [infra] **Cargar los clubes piloto y acompañar la primera semana**
 
 ## Qué dejamos afuera a propósito

@@ -19,6 +19,7 @@
  *   node scripts/trello-sync.mjs checklist --title "…" --repo dashboard --name "Pantallas" --items "a|b|c" [--apply]
  *                                                              → agrega una checklist a una tarjeta que ya existe
  *   node scripts/trello-sync.mjs comment --title "…" --repo frontend --note "…"  → comenta sin moverla de lista
+ *   node scripts/trello-sync.mjs archive --title "…" --list "…" --note "por qué" [--apply]  → archiva una repetida (se puede recuperar)
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -240,6 +241,22 @@ async function comment(creds, { title, repo, note }) {
   console.log(`✔ comentada: ${found[0].name}`);
 }
 
+/** Archiva una tarjeta repetida, con un comentario que dice por qué. Trello la guarda: se puede volver a abrir. */
+async function archive(creds, { title, list: listName, note }, apply) {
+  if (!title || !listName || !note) fail('Uso: archive --title "…" --list "…" --note "por qué" [--apply]');
+  const list = (await trello(creds, 'GET', `/boards/${BOARD}/lists`, { filter: 'open' })).find((l) => l.name === listName);
+  if (!list) fail(`No existe la lista "${listName}".`);
+  const all = await trello(creds, 'GET', `/lists/${list.id}/cards`, { fields: 'name,badges' });
+  const found = all.filter((c) => bare(c.name) === bare(title));
+  if (found.length !== 1) fail(`Encontré ${found.length} tarjetas "${title}" en ${listName}: tiene que ser una.`);
+  const { comments, attachments, checkItems } = found[0].badges;
+  console.log(`${found[0].name}: ${comments} comentarios, ${attachments} adjuntos, ${checkItems} ítems de checklist`);
+  if (!apply) return console.log('Nada cambió (falta --apply).');
+  await trello(creds, 'POST', `/cards/${found[0].id}/actions/comments`, { text: note });
+  await trello(creds, 'PUT', `/cards/${found[0].id}`, { closed: 'true' });
+  console.log(`✔ archivada: ${found[0].name}`);
+}
+
 /**
  * Escribe las descripciones de un archivo con secciones "## repo | título exacto". Solo pisa las que generó este
  * script (o las vacías): lo que escribió o editó el equipo no se toca.
@@ -426,6 +443,8 @@ if (cmd === 'parse') {
     await log(creds, { title: flag('--title'), list: flag('--list'), repo: flag('--repo'), note: flag('--note') });
   else if (cmd === 'comment')
     await comment(creds, { title: flag('--title'), repo: flag('--repo'), note: flag('--note') });
+  else if (cmd === 'archive')
+    await archive(creds, { title: flag('--title'), list: flag('--list'), note: flag('--note') }, args.includes('--apply'));
   else if (cmd === 'describe') await describe(creds, args[0], args.includes('--apply'));
   else if (cmd === 'rename') await rename(creds, ...args);
   else if (cmd === 'mvp') await mvp(creds, args.includes('--apply'));
@@ -438,6 +457,6 @@ if (cmd === 'parse') {
     );
   else
     fail(
-      'Comandos: info | cards | parse | mvp [--apply] | rename | log | describe | sync --list "Lista" [--apply] | checklist',
+      'Comandos: info | cards | parse | mvp [--apply] | rename | log | archive | describe | sync --list "Lista" [--apply] | checklist',
     );
 }

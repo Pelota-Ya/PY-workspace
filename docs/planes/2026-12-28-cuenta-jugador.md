@@ -2,7 +2,7 @@
 
 Diseño: [`pelota-ya-diseno/propuestas/01-pasto-cuenta-jugador.html`](../../pelota-ya-diseno/propuestas/01-pasto-cuenta-jugador.html) (abrir en el navegador). Los números entre paréntesis, como (1.2), son las pantallas de esa maqueta.
 
-**Estado (2026-12-28):** los 4 pasos están hechos en local, en la rama `feat/account-menu` de API, admin y web. Falta publicarlos: primero API y admin, después la web.
+**Estado (2026-12-29):** los 4 pasos están hechos y publicados (PY-backend#126 y #127, PY-admin#63 y #64, PY-frontend#67 y #68).
 
 ## Objetivo
 

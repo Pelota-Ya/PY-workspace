@@ -2,6 +2,8 @@
 
 Cómo publicar las cuatro apps en servicios gratuitos. Está pensado para los clubes piloto: cuando haya clientes que pagan, se pasa a los planes pagos (Vercel Hobby no permite uso comercial).
 
+**¿Va todo a AWS?** Esa guía es [deploy-aws.md](deploy-aws.md).
+
 
 | Parte | Dónde | Dirección |
 |---|---|---|
@@ -114,6 +116,8 @@ Para cada repo: *Add New* → *Project* → importás el repo y dejás todo en a
 ## 5. UptimeRobot
 
 El plan gratis de Render apaga la API después de 15 minutos sin uso, y la primera visita tarda casi un minuto en despertarla. Para evitarlo, creá en UptimeRobot un monitor HTTP a `https://api.pelotaya.com.ar/health` cada 5 minutos. De paso te avisa por mail si la API se cae.
+
+Creá otro igual a `https://api.pelotaya.com.ar/health/jobs`: avisa si los turnos fijos no se están creando. Los motivos quedan en los logs de la API.
 
 ## 6. Primer usuario del admin
 
