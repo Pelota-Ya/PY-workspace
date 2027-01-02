@@ -154,6 +154,7 @@ Archivo de lo terminado, por repo. No hace falta leerlo para trabajar.
 
 ## pelota-ya-admin (backoffice del equipo)
 
+- [x] 🟢 **La tabla de `/embudo` no se alcanza con el teclado en tablet (prueba del 2026-12-22).** Hecho el 2027-01-02 (rama `fix/funnel-table-keyboard` de PY-admin). Las dos tablas de `/embudo` se enfocan con Tab y se deslizan con las flechas; axe ya no marca `scrollable-region-focusable`. Otra tabla que no entre: pasarle `scrollLabel` a `Table`.
 - [x] 🟡 **Scroll de costado en el Inicio del admin por los chips (prueba del 2026-12-22).** Hecho el 2026-12-30 (rama `fix/home-mobile-overflow` de PY-admin). No eran los chips, que se deslizan en su propia fila: era la tabla `sr-only` de "Turnos por semana", que ensanchaba la página a 370 px. Es el mismo problema de "Scroll de costado en el Inicio del admin a 360 px o menos (prueba del 2026-12-20)", que también queda cerrado.
 - [x] 🟢 **"Turnos por semana" muestra porcentajes absurdos (prueba del 2026-12-23).** Hecho el 2026-12-30 (rama `fix/home-mobile-overflow` de PY-admin). Con menos de un turno por semana de promedio antes, dice que todavía no hay con qué comparar.
 - [x] 🔴 **2FA obligatorio para entrar al admin (TOTP), antes del deploy.** Mergeado en `develop` el 2026-12-06 (PY-backend#18 y PY-admin#6; plan en `docs/planes/2026-12-06-admin-2fa.md`). Al desplegar: cada persona del equipo configura la app enseguida, porque la primera que escanea el QR se queda con el segundo factor.
